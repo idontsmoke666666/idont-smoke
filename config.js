@@ -29,9 +29,9 @@ window.IDONT_CONFIG = {
   },
   apiBase: "/api",
   fallbackBank: {
-    bankName: "ธนาคารกสิกรไทย (KBANK)",
-    bankAccount: "123-4-56789-0",
-    bankAccountName: "Idont Smoke Shop",
+    bankName: "ธนาคารไทยพานิช (SCB)",
+    bankAccount: "444-0-67899-6",
+    bankAccountName: "ธนา",
     paypalEmail: "pay@idontsmoke.example"
   }
 };
