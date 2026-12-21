@@ -5,4 +5,4 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "idont_smoke_db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "27ca9660-1e2b-4f64-af7f-4a7b41748ac6"
