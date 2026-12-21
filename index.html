@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Idont Smoke • Vape Store</title>
+<meta name="theme-color" id="themeColorMeta" content="#f5f3fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Idont Smoke">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/logo.png">
+<script src="config.js"></script>
+<script>
+  (function () {
+    const saved = localStorage.getItem("ids_theme") || "light";
+    document.documentElement.setAttribute("data-theme", saved);
+    const meta = document.getElementById("themeColorMeta");
+    if (meta) meta.setAttribute("content", saved === "dark" ? "#0e0b16" : "#f5f3fa");
+  })();
+</script>
+
+<style>
+  :root,
+  html[data-theme="light"] {
+    --bg: #f5f3fa;
+    --surface: #ffffff;
+    --surface-soft: #f2eef9;
+    --topbar-bg: rgba(245, 243, 250, 0.88);
+    --nav-bg: rgba(255, 255, 255, 0.92);
+    --text: #1c182a;
+    --muted: #6f6785;
+    --border: #e4def2;
+    --input-bg: #ffffff;
+    --input-border: #dcd4ef;
+    --primary: #7c5cbf;
+    --primary-dark: #6041a6;
+    --primary-soft: #ede7fa;
+    --danger: #e11d48;
+    --danger-bg: #ffe4e6;
+    --success: #059669;
+    --success-bg: #d1fae5;
+    --gold: #f59e0b;
+    --shadow: 0 8px 24px rgba(28, 24, 42, 0.06);
+    --google-bg: #ffffff;
+    --google-border: #d5d0e2;
+    --google-text: #1c182a;
+    --pwa-bg: rgba(255, 255, 255, 0.72);
+    --pwa-border: rgba(124, 92, 191, 0.28);
+    --pwa-text: #1c182a;
+    --pwa-sub: #5c5473;
+    --pwa-shadow: 0 14px 36px rgba(28, 24, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --pwa-wave-1: rgba(124, 92, 191, 0.14);
+    --pwa-wave-2: rgba(167, 139, 250, 0.22);
+    --pwa-close-bg: rgba(28, 24, 42, 0.08);
+    --pwa-close-text: #4a4261;
+    --pwa-btn-bg: linear-gradient(135deg, #7c5cbf, #5e3ea3);
+    --pwa-btn-text: #ffffff;
+    --strip-logged-bg: linear-gradient(90deg, #efe9fc, #ffffff);
+    --strip-logged-border: #d5c6f5;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0e0b16;
+    --surface: #171324;
+    --surface-soft: #201a32;
+    --topbar-bg: rgba(14, 11, 22, 0.88);
+    --nav-bg: rgba(20, 16, 32, 0.92);
+    --text: #f3f0fb;
+    --muted: #a197ba;
+    --border: #2c2444;
+    --input-bg: #120e1e;
+    --input-border: #362c54;
+    --primary: #9d7fe0;
+    --primary-dark: #b9a2ee;
+    --primary-soft: rgba(157, 127, 224, 0.16);
+    --danger: #fb7185;
+    --danger-bg: rgba(225, 29, 72, 0.18);
+    --success: #34d399;
+    --success-bg: rgba(16, 185, 129, 0.16);
+    --gold: #fbbf24;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    --google-bg: #1e1830;
+    --google-border: #3a3058;
+    --google-text: #f3f0fb;
+    --pwa-bg: rgba(23, 19, 36, 0.78);
+    --pwa-border: rgba(157, 127, 224, 0.36);
+    --pwa-text: #f5f2fc;
+    --pwa-sub: #b5abc9;
+    --pwa-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --pwa-wave-1: rgba(157, 127, 224, 0.18);
+    --pwa-wave-2: rgba(196, 181, 253, 0.12);
+    --pwa-close-bg: rgba(255, 255, 255, 0.1);
+    --pwa-close-text: #d7d0e8;
+    --pwa-btn-bg: linear-gradient(135deg, #9d7fe0, #7c5cbf);
+    --pwa-btn-text: #ffffff;
+    --strip-logged-bg: linear-gradient(90deg, rgba(157, 127, 224, 0.18), #171324);
+    --strip-logged-border: #3f3164;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    position: relative;
+    max-width: 540px;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .topbar {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 30;
+    background: var(--topbar-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .main-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-avatar-wrap { width: 46px; height: 46px; perspective: 600px; flex-shrink: 0; }
+  .brand-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2d2640, #5a4685);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgba(45, 38, 64, 0.25);
+    overflow: hidden;
+    border: 1.5px solid rgba(157, 127, 224, 0.5);
+    transform-style: preserve-3d;
+    animation: coinSpin 4.5s ease-in-out infinite;
+  }
+  .brand-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes coinSpin { 0%{transform:rotateY(0)} 28%{transform:rotateY(360deg)} 100%{transform:rotateY(360deg)} }
+  .brand-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .theme-mini-btn {
+    width: 34px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+    padding: 0;
+  }
+  .theme-mini-btn:active { transform: scale(0.92); }
+  .wallet-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+  }
+  .cart-btn {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+    padding: 0;
+  }
+  .cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .user-status-strip {
+    margin: 10px 16px 2px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 8px;
+  }
+  .user-status-strip.logged-in { background: var(--strip-logged-bg); border-color: var(--strip-logged-border); }
+  .user-strip-left { display: flex; align-items: center; gap: 7px; font-weight: 700; min-width: 0; }
+  .user-strip-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  .user-strip-btn {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 99px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .user-strip-btn.ghost { background: var(--primary-soft); color: var(--primary-dark); }
+
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+
+  .hero-wrap { padding: 10px 16px 6px; }
+  .hero-slider { position: relative; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 26px rgba(45, 32, 74, 0.28); }
+  .hero-track { display: flex; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); will-change: transform; }
+  .hero-slide { min-width: 100%; min-height: 140px; padding: 16px 104px 16px 18px; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
+  .hero-badge { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 9.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.3px; backdrop-filter: blur(6px); }
+  .hero-badge.commission { background: rgba(251, 191, 36, 0.22); border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a; }
+  .hero-badge.santa { background: rgba(244, 63, 94, 0.26); border: 1px solid rgba(253, 164, 175, 0.55); color: #ffe4e6; }
+  .hero-title { position: relative; z-index: 2; font-size: 16px; font-weight: 800; line-height: 1.2; margin: 0; }
+  .hero-desc { position: relative; z-index: 2; font-size: 11px; line-height: 1.38; color: rgba(255, 255, 255, 0.9); margin: 0; }
+  .hero-cta-link { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.36); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 99px; }
+  .hero-overlay-right { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .hero-emblem { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; }
+  .hero-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
+  .hero-status-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(20, 16, 32, 0.56); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(8px); border-radius: 99px; padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: greenGlow 1.8s ease-in-out infinite; }
+  @keyframes greenGlow { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.2);opacity:0.8} }
+  .hero-dots { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 0 2px; }
+  .hero-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.22s ease; }
+  .hero-dot.active { width: 20px; background: var(--primary); }
+
+  .cats-wrap { padding: 8px 16px 10px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .cats-wrap::-webkit-scrollbar { display: none; }
+  .cat-tab { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 99px; padding: 8px 15px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .cat-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(124, 92, 191, 0.32); }
+
+  .section-head { padding: 6px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title { font-size: 15px; font-weight: 800; }
+  .section-count { font-size: 12px; color: var(--muted); }
+
+  .product-grid { padding: 0 16px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); cursor: pointer; }
+  .p-visual { height: 126px; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; overflow: hidden; background: var(--primary-soft); }
+  .p-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .p-sub-badge { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, 0.92); color: #1c182a; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; z-index: 2; }
+  .p-stock-mini { position: absolute; top: 8px; right: 8px; background: var(--success-bg); color: var(--success); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 99px; z-index: 2; }
+  .p-title { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
+  .p-desc { font-size: 11px; color: var(--muted); margin: 0 0 10px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .p-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .p-price { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+  .p-select-btn { background: var(--primary-soft); color: var(--primary-dark); border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+
+  .subpage-wrap { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px; box-shadow: var(--shadow); }
+  .card-panel-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .wallet-hero { background: linear-gradient(135deg, #2b1d47 0%, #6d28d9 60%, #9b59b6 100%); color: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 24px rgba(109, 40, 217, 0.28); }
+  .wallet-hero-lbl { font-size: 12px; color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+  .wallet-hero-amt { font-size: 30px; font-weight: 900; margin: 4px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .topup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .topup-chip { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center; }
+  .topup-chip.active { background: rgba(255, 255, 255, 0.35); border-color: #fff; }
+  .custom-amt-box { display: flex; align-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 11px; padding: 0 12px; }
+  .custom-amt-input { width: 100%; border: none; outline: none; background: transparent; color: #fff; font-size: 13.5px; font-weight: 700; padding: 10px 0; }
+  .custom-amt-input::placeholder { color: rgba(255, 255, 255, 0.72); }
+
+  .pay-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .pay-tab { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--text); }
+  .pay-tab.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+  .pay-tab .pt-lbl { font-size: 10.5px; font-weight: 800; }
+  .pay-slide-wrap { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.25s ease; }
+  .pay-slide-wrap.open { max-height: 920px; opacity: 1; margin-top: 12px; }
+  .pay-detail-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+  .pay-input { width: 100%; border: 1.5px solid var(--input-border); border-radius: 10px; padding: 10px 12px; font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; }
+  .pay-input:focus { border-color: var(--primary); }
+  .slip-drop { margin-top: 10px; border: 1.5px dashed var(--primary); background: var(--input-bg); border-radius: 12px; padding: 13px; text-align: center; cursor: pointer; }
+  .slip-preview-img { max-width: 100%; max-height: 170px; border-radius: 10px; margin-top: 8px; display: none; }
+  .pay-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 12px; }
+  .btn-soft-cancel { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn-topup-confirm { border: none; background: linear-gradient(135deg, var(--primary), #6d28d9); color: #fff; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+
+  .auth-btn { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); color: var(--text); margin-bottom: 8px; }
+  .auth-btn.google { background: var(--google-bg); border-color: var(--google-border); color: var(--google-text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+  .auth-btn.primary-soft { background: var(--primary-soft); border-color: var(--border); color: var(--primary-dark); }
+  .auth-btn.danger-soft { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
+  .menu-item-btn { width: 100%; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; margin-bottom: 8px; }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 540px;
+    height: calc(66px + env(safe-area-inset-bottom));
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 40;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 10.5px; font-weight: 700; cursor: pointer; position: relative; }
+  .bnav-btn.active { color: var(--primary-dark); background: linear-gradient(180deg, rgba(124, 92, 191, 0.14) 0%, rgba(124, 92, 191, 0.02) 100%); }
+  .bnav-btn.active::after { content: ""; position: absolute; bottom: 0; left: 18%; right: 18%; height: 3px; border-radius: 99px 99px 0 0; background: var(--primary); }
+  .bnav-icon { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+  .bnav-icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .bnav-badge { position: absolute; top: -5px; right: -10px; min-width: 16px; height: 16px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 9.5px; font-weight: 800; display: none; align-items: center; justify-content: center; padding: 0 4px; }
+  .bnav-badge.show { display: flex; }
+
+  .backdrop { position: fixed; inset: 0; background: rgba(10, 8, 18, 0.68); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+  .backdrop.open { display: flex; }
+  .backdrop.center-modal { align-items: center; justify-content: center; padding: 16px; }
+  .sheet { width: 100%; max-width: 540px; max-height: 88dvh; background: var(--surface); border-radius: 24px 24px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); border: 1px solid var(--border); border-bottom: none; }
+  .sheet.center-card { max-width: 400px; border-radius: 24px; padding: 18px; border-bottom: 1px solid var(--border); animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes slideUp { from{transform:translateY(42px);opacity:0.4} to{transform:translateY(0);opacity:1} }
+  @keyframes modalPop { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+  .sheet-drag-zone { padding: 12px 0 8px; cursor: grab; flex-shrink: 0; }
+  .sheet-handle { width: 44px; height: 5px; background: var(--border); border-radius: 99px; margin: 0 auto; }
+  .sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
+  .cta-btn { width: 100%; border: none; border-radius: 13px; padding: 13px; font-size: 14.5px; font-weight: 800; color: #fff; background: var(--primary); cursor: pointer; margin-top: 8px; }
+  .modal-close-light { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .aff-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .aff-top-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .order-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .order-id { font-size: 13px; font-weight: 800; }
+  .order-status { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #b45309; }
+  .flavor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+  .f-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; color: var(--text); }
+  .f-btn.active { background: var(--primary-soft); border-color: var(--primary); }
+  .f-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  .toast { position: fixed; bottom: calc(146px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: #231f34; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 120; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .pwa-float-card {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(18px) scale(0.96);
+    z-index: 48;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(360px, calc(100vw - 28px));
+    padding: 10px 11px 10px 12px;
+    border-radius: 22px;
+    background: var(--pwa-bg);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid var(--pwa-border);
+    box-shadow: var(--pwa-shadow);
+    color: var(--pwa-text);
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pwa-float-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 0%, var(--pwa-wave-1) 30%, var(--pwa-wave-2) 50%, var(--pwa-wave-1) 70%, transparent 100%);
+    background-size: 220% 100%;
+    animation: pwaWaveFlow 4.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pwaWaveFlow {
+    0% { background-position: 120% 0; }
+    50% { background-position: -20% 0; }
+    100% { background-position: 120% 0; }
+  }
+  .pwa-float-card.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .pwa-icon-box {
+    position: relative;
+    z-index: 1;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), #5a3a9e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(124, 92, 191, 0.42);
+  }
+  .pwa-text { position: relative; z-index: 1; min-width: 0; flex: 1; }
+  .pwa-title { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pwa-sub { font-size: 10.5px; color: var(--pwa-sub); line-height: 1.28; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pwa-install-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--pwa-btn-bg);
+    color: var(--pwa-btn-text);
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(124, 92, 191, 0.35);
+  }
+  .pwa-close-btn {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--pwa-close-bg);
+    color: var(--pwa-close-text);
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .ios-step-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .ios-step-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-avatar-wrap">
+        <div class="brand-avatar"><img src="img/logo.png" alt="IDONT SMOKE" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+      </div>
+      <div>
+        <div class="brand-title">Idont Smoke</div>
+        <div class="brand-sub">Vape Store</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="theme-mini-btn" id="themeToggleBtn" aria-label="สลับโหมดมืด/สว่าง" title="สลับโหมดมืด/สว่าง" onclick="toggleTheme()"></button>
+      <div class="wallet-pill" onclick="switchBottomTab('wallet')" title="กระเป๋าคอยน์">
+        <span id="icoCoinTop"></span>
+        <span id="walletAmount">0</span>
+      </div>
+      <button class="cart-btn" id="openCartBtn" aria-label="ตะกร้าสินค้า">
+        <span id="icoCartTop"></span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main-scroll" id="mainScroll">
+    <div class="user-status-strip" id="userStatusStrip">
+      <div class="user-strip-left">
+        <span id="userStripIcon"></span>
+        <span class="user-strip-name" id="userStripText">กรุณา Login ก่อนสั่งซื้อสินค้า</span>
+      </div>
+      <button type="button" class="user-strip-btn" id="userStripAction" onclick="openLoginModal()">Login</button>
+    </div>
+
+    <section class="page-view active" id="view-home">
+      <div class="hero-wrap">
+        <div class="hero-slider" id="heroSlider">
+          <div class="hero-track" id="heroTrack"></div>
+          <div class="hero-overlay-right">
+            <div class="hero-emblem"><img src="img/logo.png" alt="Logo" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+            <span class="hero-status-pill"><span class="status-dot"></span><span id="heroStatusText">เปิดทำการปกติ</span></span>
+          </div>
+        </div>
+        <div class="hero-dots" id="heroDots"></div>
+      </div>
+
+      <nav class="cats-wrap" id="catTabs">
+        <button class="cat-tab active" data-cat="all">ทั้งหมด</button>
+        <button class="cat-tab" data-cat="disposable">ใช้แล้วทิ้ง</button>
+        <button class="cat-tab" data-cat="device">เครื่อง</button>
+        <button class="cat-tab" data-cat="pod">หัว-แทงค์</button>
+        <button class="cat-tab" data-cat="other">อื่นๆ</button>
+      </nav>
+
+      <div class="section-head">
+        <span class="section-title" id="sectionTitle">สินค้าทั้งหมด</span>
+        <span class="section-count" id="sectionCount"></span>
+      </div>
+      <main class="product-grid" id="productGrid"></main>
+    </section>
+
+    <section class="page-view" id="view-orders">
+      <div class="subpage-wrap">
+        <div class="card-panel">
+          <div class="card-panel-title"><span>ประวัติออเดอร์ของฉัน</span><span style="font-size:12px;color:var(--muted)" id="ordersCountText">0 รายการ</span></div>
+          <div id="ordersList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-view" id="view-wallet">
+      <div class="subpage-wrap">
+        <div class="wallet-hero">
+          <div class="wallet-hero-lbl">ยอดคอยน์ในกระเป๋า (1 คอยน์ = ฿1)</div>
+          <div class="wallet-hero-amt"><span id="icoCoinWallet"></span><span id="walletPageAmount">0</span></div>
+          <div class="topup-grid">
+            <button type="button" class="topup-chip" onclick="selectTopupAmount(100, this)">+100 คอยน์</button>
+            <button type="button" class="topup-chip" onclick="selectTopupAmount(300, this)">+300 คอยน์</button>
+            <button type="button" class="topup-chip" onclick="selectTopupAmount(500, this)">+500 คอยน์</button>
+          </div>
+          <div class="custom-amt-box">
+            <span style="font-weight:800;margin-right:6px">฿</span>
+            <input type="number" id="customTopupInput" class="custom-amt-input" min="1" placeholder="หรือกรอกจำนวนที่ต้องการเติมเอง..." oninput="onCustomTopupInput()">
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-panel-title">
+            <span>เติมเงิน Auto</span>
+            <span style="font-size:11.5px;color:var(--primary-dark)" id="topupSelectedLabel">ยอดเติม: ฿0</span>
+          </div>
+          <div class="pay-tabs">
+            <button type="button" class="pay-tab" data-method="qr" onclick="openPayChannel('qr', this)"><span id="icoQr"></span><span class="pt-lbl">QR CODE</span></button>
+            <button type="button" class="pay-tab" data-method="bank" onclick="openPayChannel('bank', this)"><span id="icoBank"></span><span class="pt-lbl">เลขบัญชี</span></button>
+            <button type="button" class="pay-tab" data-method="truemoney" onclick="openPayChannel('truemoney', this)"><span id="icoEnv"></span><span class="pt-lbl">ซองทรูมันนี่</span></button>
+            <button type="button" class="pay-tab" data-method="paypal" onclick="openPayChannel('paypal', this)"><span id="icoGlobe"></span><span class="pt-lbl">PayPal</span></button>
+          </div>
+
+          <div class="pay-slide-wrap" id="paySlideWrap">
+            <div class="pay-detail-card" id="payDetailContent"></div>
+            <div class="slip-drop" id="slipDropZone" onclick="document.getElementById('slipFileInput').click()">
+              <input type="file" id="slipFileInput" accept="image/*" style="display:none" onchange="handleSlipSelected(event)">
+              <div style="font-size:12.5px;font-weight:800;color:var(--primary-dark)" id="slipUploadTitle">อัปโหลดสลิป / หลักฐานการโอน</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px" id="slipFileLabel">แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ )</div>
+              <img id="slipPreviewImg" class="slip-preview-img" alt="slip preview">
+            </div>
+            <div class="pay-actions">
+              <button type="button" class="btn-soft-cancel" onclick="closePayChannel()">ยกเลิก</button>
+              <button type="button" class="btn-topup-confirm" id="confirmTopupBtn" onclick="confirmTopup()">ยืนยันการเติมเงิน</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="card-panel-title"><span>คลังคูปองของฉัน</span></div>
+          <div id="walletCouponPreview" style="font-size:12px;color:var(--muted)"></div>
+        </div>
+        <div class="card-panel">
+          <div class="card-panel-title"><span>ประวัติกระเป๋าเงินและกิจกรรม</span></div>
+          <div id="walletHistoryList" style="font-size:12px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-view" id="view-account">
+      <div class="subpage-wrap">
+        <div class="card-panel" style="display:flex;align-items:center;gap:12px">
+          <div id="accountAvatar" style="width:48px;height:48px;border-radius:14px;background:var(--primary-soft);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0"></div>
+          <div style="min-width:0;flex:1">
+            <div style="font-size:15px;font-weight:800" id="accountNameText">ยังไม่ได้ Login</div>
+            <div style="font-size:12px;color:var(--muted)" id="accountSubText">Login เพื่อสั่งซื้อสินค้าและดูรายการของคุณ</div>
+          </div>
+        </div>
+        <div class="card-panel" id="accountAuthPanel"></div>
+        <div class="card-panel">
+          <div class="card-panel-title"><span>การจัดการบัญชี</span></div>
+          <button type="button" class="menu-item-btn" onclick="switchBottomTab('orders')"><span>ประวัติออเดอร์ทั้งหมด</span><span>›</span></button>
+          <button type="button" class="menu-item-btn" onclick="switchBottomTab('wallet')"><span>กระเป๋าเงินและประวัติเติม</span><span>›</span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" class="bnav-btn active" data-tab="home" onclick="switchBottomTab('home')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span><span>หน้าแรก</span></button>
+  <button type="button" class="bnav-btn" data-tab="cart" onclick="openCartFromNav()"><span class="bnav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.2l2.1 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.45-1.15L20.5 8H6.2"/></svg><span class="bnav-badge" id="navCartBadge">0</span></span><span>ตะกร้า</span></button>
+  <button type="button" class="bnav-btn" data-tab="orders" onclick="switchBottomTab('orders')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="bnav-badge" id="navOrdersBadge">0</span></span><span>ออเดอร์</span></button>
+  <button type="button" class="bnav-btn" data-tab="wallet" onclick="switchBottomTab('wallet')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M15.5 14h2.5"/></svg></span><span>กระเป๋า</span></button>
+  <button type="button" class="bnav-btn" data-tab="account" onclick="switchBottomTab('account')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/></svg></span><span>บัญชี</span></button>
+</nav>
+
+<div class="backdrop center-modal" id="loginModal">
+  <div class="sheet center-card" style="max-width:380px">
+    <div class="aff-top-bar">
+      <span class="aff-top-title">เข้าสู่ระบบ Idont Smoke</span>
+      <button type="button" class="modal-close-light" onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45">เลือกเข้าสู่ระบบด้วยบัญชี Google (แนะนำ รวดเร็วและปลอดภัย) หรือเบอร์โทรศัพท์ OTP</p>
+    <button type="button" class="auth-btn google" id="googleLoginBtn" onclick="startGoogleLogin()">เข้าสู่ระบบด้วย Google</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin:8px 0">หรือเข้าสู่ระบบด้วยเบอร์โทรศัพท์</div>
+    <input type="tel" id="phoneInput" class="pay-input" placeholder="เบอร์โทรศัพท์ เช่น 0891234567" style="margin-bottom:8px">
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <input type="text" id="otpInput" class="pay-input" placeholder="รหัส OTP">
+      <button type="button" class="copy-btn" style="white-space:nowrap" onclick="requestPhoneOtp()">ขอ OTP</button>
+    </div>
+    <button type="button" class="cta-btn" onclick="verifyPhoneOtp()">ยืนยันรหัส OTP</button>
+  </div>
+</div>
+
+<div class="backdrop" id="productModal">
+  <div class="sheet">
+    <div class="sheet-drag-zone" data-close="productModal"><div class="sheet-handle"></div></div>
+    <div class="sheet-scroll" id="productScroll">
+      <div id="previewBox" style="border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px">
+        <div id="previewRender"></div>
+        <div>
+          <div id="previewModel" style="font-size:11px;font-weight:800;color:var(--muted)"></div>
+          <h2 id="previewFlavor" style="font-size:19px;font-weight:800;margin:2px 0 6px"></h2>
+          <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.88);color:#1c182a;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div id="sheetPrice" style="font-size:22px;font-weight:800"></div>
+        <div id="sheetStock" style="background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px"></div>
+      </div>
+      <p id="sheetSub" style="font-size:12.5px;color:var(--muted);margin:0 0 12px"></p>
+      <div class="flavor-grid" id="flavorGrid"></div>
+    </div>
+    <button class="cta-btn" id="addToCartBtn">เพิ่มลงตะกร้า</button>
+  </div>
+</div>
+
+<div class="backdrop" id="cartModal">
+  <div class="sheet">
+    <div class="sheet-drag-zone" data-close="cartModal"><div class="sheet-handle"></div></div>
+    <div class="sheet-scroll">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:18px;font-weight:800">ตะกร้าสินค้า</span>
+        <button class="p-select-btn" id="clearCartBtn">ล้างตะกร้า</button>
+      </div>
+      <div id="cartList"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <span style="font-weight:700;color:var(--muted)">ยอดรวมทั้งหมด</span>
+      <span id="cartTotal" style="font-size:20px;font-weight:800">฿0</span>
+    </div>
+    <button class="cta-btn" id="checkoutBtn">ยืนยันสั่งซื้อ</button>
+  </div>
+</div>
+
+<div class="pwa-float-card" id="pwaFloatCard" role="region" aria-label="ติดตั้งแอปลงเครื่อง">
+  <div class="pwa-icon-box" id="pwaIconBox">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+  </div>
+  <div class="pwa-text">
+    <div class="pwa-title" id="pwaTitle">ติดตั้งแอป Idont Smoke</div>
+    <div class="pwa-sub" id="pwaSub">แนะนำ </div>
+  </div>
+  <button type="button" class="pwa-install-btn" id="pwaInstallBtn" onclick="triggerPwaInstall()">ติดตั้ง</button>
+  <button type="button" class="pwa-close-btn" aria-label="ปิด" onclick="dismissPwaCard()">✕</button>
+</div>
+
+<div class="backdrop center-modal" id="iosInstallModal">
+  <div class="sheet center-card" style="max-width:360px">
+    <div class="aff-top-bar">
+      <span class="aff-top-title">ติดตั้งแอปบน iPhone / iPad</span>
+      <button type="button" class="modal-close-light" onclick="closeModal('iosInstallModal')">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.45">ระบบ iOS อุปกรณ์ของคุณคือระบบ IOS กรุณาทำตาม 2 ขั้นตอนด้านล่างครับ</p>
+    <div class="ios-step-row">
+      <div class="ios-step-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></svg>
+      </div>
+      <div style="font-size:12.5px;line-height:1.35"><b>1. แตะปุ่มแชร์ (Share)</b><div style="font-size:11px;color:var(--muted)">อยู่ด้านล่างหรือแถบ URL ของ บราวน์เซอร์</div></div>
+    </div>
+    <div class="ios-step-row">
+      <div class="ios-step-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+      </div>
+      <div style="font-size:12.5px;line-height:1.35"><b>2. เลือก "เพิ่มไปยังหน้าจอโฮม"</b><div style="font-size:11px;color:var(--muted)">จากนั้นกด "เพิ่ม" ที่มุมขวาบน</div></div>
+    </div>
+    <button type="button" class="cta-btn" onclick="closeModal('iosInstallModal')">เข้าใจแล้ว</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SVG_ICONS = {
+  coin: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" style="vertical-align:-3px;flex-shrink:0"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="12" cy="12" r="9.5" fill="url(#cg)" stroke="#92400e" stroke-width="1.2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fef9c3" stroke-width="1.1"/><path d="M12 8.2v7.6M10.2 10.2c0-.9.8-1.4 1.8-1.4s1.8.5 1.8 1.3c0 1.4-3.6 1-3.6 2.5 0 .9.8 1.4 1.8 1.4s1.8-.5 1.8-1.4" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+  cart: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/><path d="M3 4h2.2l2.1 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.45-1.15L20.5 8H6.2"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8z"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9.5" stroke="#10b981" fill="rgba(16,185,129,0.14)"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></svg>`,
+  box: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4h-1"/></svg>`,
+  bank: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5H3z"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3 20h18"/></svg>`,
+  envelope: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/></svg>`,
+  google: `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`,
+  logout: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`
+};
+
+function applyTheme(theme) {
+  const mode = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", mode);
+  localStorage.setItem("ids_theme", mode);
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", mode === "dark" ? "#0e0b16" : "#f5f3fa");
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.innerHTML = mode === "dark" ? SVG_ICONS.sun : SVG_ICONS.moon;
+}
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(current === "dark" ? "light" : "dark");
+}
+
+const SITE_CFG = window.IDONT_CONFIG || {};
+function applySiteConfig() {
+  if (SITE_CFG.brand) {
+    const bt = document.querySelector(".brand-title");
+    const bs = document.querySelector(".brand-sub");
+    if (bt && SITE_CFG.brand.name) bt.textContent = SITE_CFG.brand.name;
+    if (bs && SITE_CFG.brand.subtitle) bs.textContent = SITE_CFG.brand.subtitle;
+    if (SITE_CFG.brand.name) document.title = `${SITE_CFG.brand.name} • ${SITE_CFG.brand.subtitle || "Store"}`;
+  }
+  if (SITE_CFG.pwa) {
+    const pt = document.getElementById("pwaTitle");
+    const ps = document.getElementById("pwaSub");
+    const pb = document.getElementById("pwaInstallBtn");
+    if (pt && SITE_CFG.pwa.title) pt.textContent = SITE_CFG.pwa.title;
+    if (ps && SITE_CFG.pwa.subtitle) ps.textContent = SITE_CFG.pwa.subtitle;
+    if (pb && SITE_CFG.pwa.buttonText) pb.textContent = SITE_CFG.pwa.buttonText;
+  }
+}
+
+let deferredPrompt = null;
+function isStandaloneMode() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function showPwaCard() {
+  const card = document.getElementById("pwaFloatCard");
+  if (!card) return;
+  if (SITE_CFG.features && SITE_CFG.features.pwaInstallCard === false) return;
+  if (isStandaloneMode()) return;
+  card.classList.add("show");
+}
+function initPwa() {
+  localStorage.removeItem("ids_pwa_dismiss_until");
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  const card = document.getElementById("pwaFloatCard");
+  if (!card || isStandaloneMode()) return;
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showPwaCard();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    card.classList.remove("show");
+    showToast("ติดตั้งแอปลงเครื่องเรียบร้อยแล้ว");
+  });
+
+  setTimeout(() => {
+    showPwaCard();
+  }, 550);
+}
+async function triggerPwaInstall() {
+  const card = document.getElementById("pwaFloatCard");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      card.classList.remove("show");
+    }
+    return;
+  }
+  if (isIosDevice()) {
+    openModal("iosInstallModal");
+    return;
+  }
+  showToast("แตะเมนูจุดสามจุดของเบราว์เซอร์ แล้วเลือกติดตั้งแอป");
+}
+function dismissPwaCard() {
+  const card = document.getElementById("pwaFloatCard");
+  if (card) card.classList.remove("show");
+}
+
+const API_BASE = SITE_CFG.apiBase || "/api";
+let PRODUCTS = [];
+let STORE_SETTINGS = { storeOpen: true, bankName: "ธนาคารกสิกรไทย (KBANK)", bankAccount: "123-4-56789-0", bankAccountName: "Idont Smoke Shop", paypalEmail: "pay@idontsmoke.example" };
+let currentUser = null;
+let cart = JSON.parse(localStorage.getItem("ids_cart_v1") || "[]");
+let orders = [];
+let coupons = [];
+let walletLogs = [];
+let activeCategory = "all";
+let currentProduct = null;
+let selectedVariantIdx = 0;
+let topupAmount = 0;
+let activePayMethod = null;
+let uploadedSlipFile = null;
+let heroIndex = 0;
+
+function initIcons() {
+  document.getElementById("icoCoinTop").innerHTML = SVG_ICONS.coin;
+  document.getElementById("icoCoinWallet").innerHTML = SVG_ICONS.coin;
+  document.getElementById("icoCartTop").innerHTML = SVG_ICONS.cart;
+  document.getElementById("icoQr").innerHTML = SVG_ICONS.qr;
+  document.getElementById("icoBank").innerHTML = SVG_ICONS.bank;
+  document.getElementById("icoEnv").innerHTML = SVG_ICONS.envelope;
+  document.getElementById("icoGlobe").innerHTML = SVG_ICONS.globe;
+  document.getElementById("googleLoginBtn").innerHTML = SVG_ICONS.google + " <span>เข้าสู่ระบบด้วย Google</span>";
+}
+
+const HERO_SLIDES = [
+  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำบัญชีของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#21103b 0%,#4c1d95 55%,#7e22ce 100%)" },
+  { badge: "กิจกรรมพิเศษ", badgeClass: "santa", title: "วงล้อซานต้า 3D", desc: "หมุนวงล้อรับคอยน์และส่วนลด นำไปใช้แทนเงินสดได้ทุกรายการ", cta: "หมุนวงล้อ", bg: "linear-gradient(125deg,#3f0d1c 0%,#881337 52%,#1d4ed8 100%)" }
+];
+
+function renderHero() {
+  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map(s => `
+    <div class="hero-slide" style="background:${s.bg}">
+      <span class="hero-badge ${s.badgeClass}">${s.badge}</span>
+      <h2 class="hero-title">${s.title}</h2>
+      <p class="hero-desc">${s.desc}</p>
+      <span class="hero-cta-link">${s.cta}</span>
+    </div>`).join("");
+  document.getElementById("heroDots").innerHTML = HERO_SLIDES.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" onclick="goHero(${i})"></button>`).join("");
+  updateHero();
+}
+function updateHero() {
+  document.getElementById("heroTrack").style.transform = `translateX(-${heroIndex*100}%)`;
+  document.querySelectorAll(".hero-dot").forEach((d,i)=>d.classList.toggle("active", i===heroIndex));
+}
+function goHero(i) { heroIndex = i; updateHero(); }
+
+async function loadBootstrap() {
+  try {
+    const res = await fetch(`${API_BASE}/config`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.settings) STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
+      if (Array.isArray(data.products) && data.products.length) PRODUCTS = data.products;
+    }
+  } catch (e) {}
+  document.getElementById("heroStatusText").textContent = STORE_SETTINGS.storeOpen ? "เปิดทำการปกติ" : "ปิดปรับปรุงชั่วคราว";
+  renderGrid();
+
+  try {
+    const meRes = await fetch(`${API_BASE}/auth/me`, { credentials: "include" });
+    if (meRes.ok) {
+      const me = await meRes.json();
+      if (me.ok && me.user) {
+        currentUser = me.user;
+        orders = me.orders || [];
+        coupons = me.coupons || [];
+        walletLogs = me.walletLogs || [];
+      }
+    }
+  } catch (e) {}
+  syncUI();
+}
+
+function startGoogleLogin() {
+  const ref = new URLSearchParams(location.search).get("ref") || "";
+  location.href = `${API_BASE}/auth/google${ref ? "?ref=" + encodeURIComponent(ref) : ""}`;
+}
+
+async function requestPhoneOtp() {
+  const phone = document.getElementById("phoneInput").value.trim();
+  if (!phone) return showToast("กรุณากรอกเบอร์โทรศัพท์");
+  const res = await fetch(`${API_BASE}/auth/phone/request-otp`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone })
+  });
+  const data = await res.json();
+  showToast(data.message || data.error || "ดำเนินการแล้ว");
+}
+
+async function verifyPhoneOtp() {
+  const phone = document.getElementById("phoneInput").value.trim();
+  const otp = document.getElementById("otpInput").value.trim();
+  if (!phone || !otp) return showToast("กรุณากรอกเบอร์โทรและรหัส OTP");
+  const res = await fetch(`${API_BASE}/auth/phone/verify-otp`, {
+    method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp })
+  });
+  const data = await res.json();
+  if (!data.ok) return showToast(data.error || "ยืนยัน OTP ไม่สำเร็จ");
+  closeModal("loginModal");
+  await loadBootstrap();
+  showToast("เข้าสู่ระบบสำเร็จ");
+}
+
+async function logoutUser() {
+  await fetch(`${API_BASE}/auth/logout`, { method: "POST", credentials: "include" });
+  currentUser = null; orders = []; coupons = []; walletLogs = [];
+  syncUI(); showToast("ออกจากระบบเรียบร้อย");
+}
+
+function syncUI() {
+  const strip = document.getElementById("userStatusStrip");
+  const ico = document.getElementById("userStripIcon");
+  const txt = document.getElementById("userStripText");
+  const btn = document.getElementById("userStripAction");
+  const accAv = document.getElementById("accountAvatar");
+  const accName = document.getElementById("accountNameText");
+  const accSub = document.getElementById("accountSubText");
+  const authPanel = document.getElementById("accountAuthPanel");
+
+  if (currentUser) {
+    strip.classList.add("logged-in");
+    ico.innerHTML = SVG_ICONS.check;
+    txt.textContent = `${currentUser.name} (${currentUser.memberCode || ""})`;
+    btn.textContent = "บัญชี"; btn.classList.add("ghost"); btn.onclick = () => switchBottomTab("account");
+    accAv.innerHTML = currentUser.avatarUrl ? `<img src="${currentUser.avatarUrl}" style="width:100%;height:100%;border-radius:14px;object-fit:cover">` : currentUser.name.charAt(0).toUpperCase();
+    accName.textContent = currentUser.name;
+    accSub.textContent = `${currentUser.email || currentUser.phone || currentUser.memberCode} • ${orders.length} ออเดอร์`;
+    authPanel.innerHTML = `<div class="card-panel-title"><span>บัญชีที่กำลังใช้งาน</span></div><button type="button" class="auth-btn danger-soft" onclick="logoutUser()">${SVG_ICONS.logout} ออกจากระบบ</button>`;
+  } else {
+    strip.classList.remove("logged-in");
+    ico.innerHTML = SVG_ICONS.lock;
+    txt.textContent = "กรุณาล็อกอินก่อนสั่งซื้อสินค้า";
+    btn.textContent = "ล็อกอิน"; btn.classList.remove("ghost"); btn.onclick = () => openLoginModal();
+    accAv.innerHTML = SVG_ICONS.user;
+    accName.textContent = "ยังไม่ได้ล็อกอิน";
+    accSub.textContent = "ล็อกอินเพื่อสั่งซื้อสินค้าและดูรายการของคุณ";
+    authPanel.innerHTML = `<div class="card-panel-title"><span>เข้าสู่ระบบ</span></div><button type="button" class="auth-btn google" onclick="startGoogleLogin()">${SVG_ICONS.google} เข้าสู่ระบบด้วย Google</button><button type="button" class="auth-btn primary-soft" onclick="openLoginModal()">${SVG_ICONS.phone} เข้าสู่ระบบด้วยเบอร์โทรศัพท์ OTP</button>`;
+  }
+
+  const coins = Number(currentUser?.coins || 0).toLocaleString();
+  document.getElementById("walletAmount").textContent = coins;
+  document.getElementById("walletPageAmount").textContent = coins;
+  updateCartBadge();
+  renderOrders();
+  renderWallet();
+}
+
+function renderGrid() {
+  const grid = document.getElementById("productGrid");
+  const list = activeCategory === "all" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCategory);
+  document.getElementById("sectionCount").textContent = `${list.length} รายการ`;
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;font-size:12.5px">ยังไม่มีสินค้าในหมวดนี้ (เพิ่มสินค้าได้จากหน้าแอดมิน)</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="p-card" onclick="openProduct('${p.id}')">
+      <div>
+        <div class="p-visual">
+          <span class="p-sub-badge">${p.subTag || p.category}</span>
+          <span class="p-stock-mini">พร้อมส่ง ${p.stock || 0}</span>
+          ${p.coverImage ? `<img src="${p.coverImage}" alt="${p.name}" class="p-cover-img" loading="lazy">` : SVG_ICONS.box}
+        </div>
+        <h3 class="p-title">${p.name}</h3>
+        <p class="p-desc">${p.desc || ""}</p>
+      </div>
+      <div class="p-foot">
+        <span class="p-price">฿${Number(p.price || 0).toLocaleString()}</span>
+        <button class="p-select-btn">เลือกตัวเลือก</button>
+      </div>
+    </div>`).join("");
+}
+
+function openProduct(id) {
+  currentProduct = PRODUCTS.find(p => p.id === id);
+  if (!currentProduct) return;
+  selectedVariantIdx = 0;
+  updateProductModal();
+  openModal("productModal");
+}
+
+function updateProductModal() {
+  const p = currentProduct;
+  const vars = p.variants && p.variants.length ? p.variants : [{ code: p.sku || "STD", name: "มาตรฐาน", color: "#7c5cbf", stock: p.stock || 0 }];
+  const v = vars[selectedVariantIdx] || vars[0];
+  document.getElementById("previewBox").style.background = `linear-gradient(135deg,${v.color}18,${v.color}34)`;
+  document.getElementById("previewRender").innerHTML = (v.image || p.coverImage) ? `<img src="${v.image || p.coverImage}" style="width:88px;height:88px;object-fit:contain;border-radius:10px">` : SVG_ICONS.box;
+  document.getElementById("previewModel").textContent = p.modelCode || p.name;
+  document.getElementById("previewFlavor").textContent = v.name;
+  document.getElementById("previewCode").textContent = `รหัส: ${v.code}`;
+  document.getElementById("sheetPrice").textContent = `฿${Number(p.price || 0).toLocaleString()}`;
+  document.getElementById("sheetStock").textContent = `สต็อก ${v.stock} ชิ้น`;
+  document.getElementById("sheetSub").textContent = p.desc || "";
+  document.getElementById("flavorGrid").innerHTML = vars.map((item, idx) => `
+    <button type="button" class="f-btn ${idx===selectedVariantIdx?'active':''}" onclick="selectedVariantIdx=${idx};updateProductModal()">
+      <span style="display:flex;align-items:center;gap:6px"><span class="f-dot" style="background:${item.color}"></span><span style="font-size:12px;font-weight:700">${item.name}</span></span>
+    </button>`).join("");
+  document.getElementById("addToCartBtn").onclick = () => {
+    const key = `${p.id}_${v.code}`;
+    const found = cart.find(i => i.key === key);
+    if (found) found.qty += 1;
+    else cart.push({ key, productId: p.id, name: p.name, variant: v.name, price: Number(p.price || 0), qty: 1 });
+    localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+    updateCartBadge(); closeModal("productModal"); showToast("เพิ่มสินค้าลงตะกร้าแล้ว");
+  };
+}
+
+function updateCartBadge() {
+  const qty = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById("cartCount").textContent = qty;
+  const nb = document.getElementById("navCartBadge");
+  nb.textContent = qty; nb.classList.toggle("show", qty > 0);
+}
+
+function renderCart() {
+  const listEl = document.getElementById("cartList");
+  if (!cart.length) {
+    listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
+    document.getElementById("cartTotal").textContent = "฿0"; return;
+  }
+  listEl.innerHTML = cart.map((item, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:800">${item.name}</div><div style="font-size:12px;color:var(--muted)">${item.variant} • ฿${item.price}</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><button class="p-select-btn" onclick="chgQty(${i},-1)">-</button><b>${item.qty}</b><button class="p-select-btn" onclick="chgQty(${i},1)">+</button></div>
+    </div>`).join("");
+  document.getElementById("cartTotal").textContent = `฿${cart.reduce((s,i)=>s+i.price*i.qty,0).toLocaleString()}`;
+}
+function chgQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1); localStorage.setItem("ids_cart_v1", JSON.stringify(cart)); updateCartBadge(); renderCart(); }
+
+document.getElementById("checkoutBtn").onclick = async () => {
+  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนสั่งซื้อ"); }
+  if (!cart.length) return;
+  const res = await fetch(`${API_BASE}/orders`, {
+    method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: cart })
+  });
+  const data = await res.json();
+  if (!data.ok) return showToast(data.error || "สั่งซื้อไม่สำเร็จ");
+  cart = []; localStorage.setItem("ids_cart_v1", "[]");
+  closeModal("cartModal"); await loadBootstrap(); switchBottomTab("orders");
+  showToast(`สั่งซื้อ ${data.orderId} เรียบร้อย`);
+};
+
+function renderOrders() {
+  const el = document.getElementById("ordersList");
+  document.getElementById("ordersCountText").textContent = `${orders.length} รายการ`;
+  if (!currentUser) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">กรุณาล็อกอินเพื่อดูประวัติออเดอร์</div>`; return; }
+  if (!orders.length) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">ยังไม่มีประวัติออเดอร์</div>`; return; }
+  el.innerHTML = orders.map(o => `
+    <div class="order-card">
+      <div class="order-top"><span class="order-id">${o.id}</span><span class="order-status">${o.status}</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${o.items_summary}</div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span>${o.tracking ? `${o.courier}: ${o.tracking}` : "รอจัดส่ง"}</span><span>฿${Number(o.total).toLocaleString()}</span></div>
+    </div>`).join("");
+}
+
+function renderWallet() {
+  const cpEl = document.getElementById("walletCouponPreview");
+  const histEl = document.getElementById("walletHistoryList");
+  if (!currentUser) { cpEl.textContent = "กรุณาล็อกอินเพื่อดูคลังคูปอง"; histEl.textContent = "กรุณาล็อกอินเพื่อดูประวัติกระเป๋าเงิน"; return; }
+  cpEl.innerHTML = coupons.length ? coupons.map(c => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-weight:700"><span>${c.title}</span><span>${c.code}</span></div>`).join("") : "ยังไม่มีคูปองในคลัง";
+  histEl.innerHTML = walletLogs.length ? walletLogs.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;color:var(--text)">${t.note || t.type}</div><div style="font-size:10.5px;color:var(--muted)">${t.ref || ""}</div></div><b style="color:${t.amount>0?'var(--success)':'var(--danger)'}">${t.amount>0?'+':''}${t.amount}</b></div>`).join("") : "ยังไม่มีรายการ";
+}
+
+function selectTopupAmount(amt, btn) { topupAmount = amt; document.getElementById("customTopupInput").value = amt; document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${amt.toLocaleString()}`; }
+function onCustomTopupInput() { topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value)||0); document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${topupAmount.toLocaleString()}`; }
+function openPayChannel(m, btn) {
+  activePayMethod = m;
+  document.querySelectorAll(".pay-tab").forEach(t=>t.classList.remove("active")); btn.classList.add("active");
+  const box = document.getElementById("payDetailContent");
+  if (m === "qr") box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
+  else if (m === "bank") box.innerHTML = `<div><b>${STORE_SETTINGS.bankName}</b><div style="font-size:17px;font-weight:900;margin:4px 0">${STORE_SETTINGS.bankAccount}</div><div style="font-size:12px;color:var(--muted)">${STORE_SETTINGS.bankAccountName}</div></div>`;
+  else if (m === "truemoney") box.innerHTML = `<input type="url" id="tmnGiftInput" class="pay-input" placeholder="https://gift.truemoney.com/campaign/?v=...">`;
+  else box.innerHTML = `<div><b>PayPal</b><div style="font-size:13px;margin-top:4px">${STORE_SETTINGS.paypalEmail}</div></div>`;
+  document.getElementById("paySlideWrap").classList.add("open");
+  document.getElementById("slipDropZone").style.display = m === "truemoney" ? "none" : "block";
+}
+function closePayChannel() { document.getElementById("paySlideWrap").classList.remove("open"); document.querySelectorAll(".pay-tab").forEach(t=>t.classList.remove("active")); activePayMethod = null; }
+function handleSlipSelected(e) {
+  uploadedSlipFile = e.target.files[0]; if (!uploadedSlipFile) return;
+  document.getElementById("slipFileLabel").textContent = uploadedSlipFile.name;
+  const r = new FileReader(); r.onload = ev => { const img = document.getElementById("slipPreviewImg"); img.src = ev.target.result; img.style.display = "inline-block"; }; r.readAsDataURL(uploadedSlipFile);
+}
+
+async function confirmTopup() {
+  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเติมเงิน"); }
+  if (topupAmount <= 0) return showToast("กรุณาระบุยอดเติมเงิน");
+  if (!uploadedSlipFile && activePayMethod !== "truemoney") return showToast("กรุณาแนบไฟล์รูปสลิป");
+  const fd = new FormData();
+  fd.append("file", uploadedSlipFile);
+  fd.append("amount", String(topupAmount));
+  const btn = document.getElementById("confirmTopupBtn");
+  btn.disabled = true; btn.textContent = "กำลังตรวจสลิป...";
+  try {
+    const res = await fetch(`${API_BASE}/topup/verify-slip`, { method: "POST", credentials: "include", body: fd });
+    const data = await res.json();
+    if (!data.ok) showToast(data.error || "ตรวจสลิปไม่ผ่าน");
+    else { showToast(`เติมเงินสำเร็จ +${data.addedCoins} คอยน์`); closePayChannel(); await loadBootstrap(); }
+  } catch (e) { showToast("เชื่อมต่อระบบตรวจสลิปไม่สำเร็จ"); }
+  btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน";
+}
+
+function switchBottomTab(tab) {
+  document.querySelectorAll(".bnav-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
+  document.querySelectorAll(".page-view").forEach(v=>v.classList.toggle("active", v.id===`view-${tab}`));
+  const sc = document.getElementById("mainScroll");
+  if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openCartFromNav() { renderCart(); openModal("cartModal"); }
+function openLoginModal() { openModal("loginModal"); }
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+document.getElementById("openCartBtn").onclick = openCartFromNav;
+document.getElementById("clearCartBtn").onclick = () => { cart = []; localStorage.setItem("ids_cart_v1", "[]"); updateCartBadge(); renderCart(); };
+document.querySelectorAll(".backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeModal(el.id); }));
+document.querySelectorAll(".sheet-drag-zone").forEach(el => el.addEventListener("click", () => { const id = el.dataset.close; if (id) closeModal(id); }));
+document.querySelectorAll(".cat-tab").forEach(t => t.onclick = () => { document.querySelectorAll(".cat-tab").forEach(x=>x.classList.remove("active")); t.classList.add("active"); activeCategory = t.dataset.cat; renderGrid(); });
+
+let toastT;
+function showToast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2400); }
+
+applyTheme(localStorage.getItem("ids_theme") || "light");
+applySiteConfig();
+initIcons();
+renderHero();
+loadBootstrap();
+initPwa();
+</script>
+</body>
+</html>

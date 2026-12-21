@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Idont Smoke Admin Studio V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#e4e4e7;--primary-soft:#f4f4f5;--accent:#10b981;--accent-deep:#059669;--sky:#7dd3fc;--gold:#fbbf24;--danger:#ef4444;--black:#09090b;--ink:#fafafa;--muted:rgba(228,228,231,0.68);--glass-border:rgba(244,244,245,0.16);--sidebar-w:290px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;width:100%;overflow:hidden;background:var(--black);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Plus Jakarta Sans','Kanit',sans-serif}
+.bg-blur{position:fixed;inset:-24px;z-index:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(16,185,129,0.22) 0%,transparent 46%),radial-gradient(circle at 82% 20%,rgba(251,191,36,0.14) 0%,transparent 42%),radial-gradient(circle at 50% 85%,rgba(16,185,129,0.10) 0%,rgba(9,9,11,0.96) 70%),#09090b}
+.wrap{position:relative;z-index:2;width:100%;height:100dvh;max-width:1400px;margin:0 auto;padding:10px;display:flex;flex-direction:column}
+.glass{background:linear-gradient(155deg,rgba(244,244,245,0.12) 0%,rgba(228,228,231,0.04) 45%,rgba(9,9,11,0.84) 100%);backdrop-filter:blur(26px) saturate(155%);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 18px 36px -14px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.18)}
+.login-box{width:100%;max-width:400px;margin:auto;padding:28px 22px;text-align:center}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+.brand-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent) 0%,#065f46 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+#dashView{height:100%;width:100%;display:flex;flex-direction:column;min-height:0}
+.app-layout{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.main-col{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;gap:10px}
+.locked-header{flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.content-scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-left h1{font-size:.94rem;font-weight:800}
+.topbar-left span{font-size:.67rem;color:var(--muted);display:block}
+.kpi-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kpi-card{padding:9px 11px;border-radius:14px}
+.kpi-card span{font-size:.67rem;color:var(--muted);display:block}
+.kpi-card strong{font-size:1.02rem;font-weight:800;display:block;margin-top:1px}
+.nav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tab-btn{min-height:38px;padding:8px 13px;border-radius:12px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.68);color:var(--muted);font-family:inherit;font-size:.77rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border-color:rgba(255,255,255,0.34)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.panel{padding:14px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.panel-head h2{font-size:.9rem;font-weight:700}
+.form-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.full{grid-column:1/-1}
+.field label{font-size:.72rem;color:var(--muted)}
+input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:12px;border:1px solid rgba(244,244,245,0.18);background:rgba(9,9,11,0.65);color:#fff;font-family:inherit;font-size:.82rem;outline:none}
+.btn{min-height:38px;padding:7px 13px;border-radius:11px;border:1px solid rgba(255,255,255,0.34);background:#fff;color:var(--black);font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.accent{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff}
+.btn.ghost{background:rgba(255,255,255,0.08);color:var(--primary-soft);border-color:rgba(244,244,245,0.18)}
+.btn.danger{background:rgba(239,68,68,0.16);color:#fecaca;border-color:rgba(239,68,68,0.42)}
+.btn.xs{min-height:29px;padding:4px 9px;font-size:.67rem;border-radius:8px}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{background:rgba(9,9,11,0.52);border:1px solid rgba(244,244,245,0.13);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600}
+.msg{margin-top:6px;font-size:.75rem;min-height:18px;color:var(--muted)}
+.msg.ok{color:#6ee7b7}.msg.err{color:#fca5a5}
+.hidden{display:none!important}
+.member-sidebar{display:none;flex-direction:column;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto}
+@media(min-width:900px){
+  .app-layout{grid-template-columns:minmax(0,1fr) var(--sidebar-w)}
+  .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .member-sidebar{display:flex}
+}
+</style>
+</head>
+<body>
+<div class="bg-blur"></div>
+<div class="wrap">
+  <section id="loginView" class="glass login-box">
+    <div class="brand-row">
+      <div class="brand-logo"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+      <div style="text-align:left"><h1 style="font-size:1.1rem">IDONT SMOKE ADMIN</h1><span style="font-size:.72rem;color:var(--muted)">หลังบ้าน Production By Mammoh</span></div>
+    </div>
+    <div class="field" style="text-align:left;margin-bottom:12px">
+      <label for="adminPass">แดชบอร์ด</label>
+      <input type="password" id="adminPass" placeholder="กรอกซีเรียลโค้ดทีมงาน">
+    </div>
+    <button type="button" class="btn accent" id="loginBtn" style="width:100%">เข้าสู่ระบบแอดมิน</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section id="dashView" class="hidden">
+    <div class="app-layout">
+      <div class="main-col">
+        <div class="locked-header">
+          <header class="glass topbar">
+            <div class="topbar-left">
+              <div class="brand-logo" style="width:34px;height:34px;border-radius:10px"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+              <div><h1>IDONT SMOKE ADMIN</h1><span>By Mammoh &amp; Slip2Go</span></div>
+            </div>
+            <button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button>
+          </header>
+          <div class="kpi-strip">
+            <div class="glass kpi-card"><span>ยอดขายรวม</span><strong id="kpiSales" style="color:var(--accent)">0 ฿</strong></div>
+            <div class="glass kpi-card"><span>รอจัดส่ง</span><strong id="kpiPendingShip" style="color:var(--gold)">0 รายการ</strong></div>
+            <div class="glass kpi-card"><span>สินค้าทั้งหมด</span><strong id="kpiProducts">0 รายการ</strong></div>
+            <div class="glass kpi-card"><span>คอยน์ในระบบ</span><strong id="kpiCoins" style="color:var(--sky)">0 คอยน์</strong></div>
+          </div>
+          <nav class="nav-tabs">
+            <button type="button" class="tab-btn active" data-tab="products">สินค้า</button>
+            <button type="button" class="tab-btn" data-tab="orders">ออเดอร์ &amp; จัดส่ง</button>
+            <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; Give คอยน์</button>
+            <button type="button" class="tab-btn" data-tab="settings">ตั้งค่าร้าน</button>
+          </nav>
+        </div>
+
+        <div class="content-scroll">
+          <div id="tab-products" class="grid">
+            <div class="glass panel">
+              <div class="panel-head"><h2 id="prodFormTitle">เพิ่ม / แก้ไขสินค้า</h2></div>
+              <div class="form-grid">
+                <div class="field"><label>ชื่อสินค้า</label><input id="pName" placeholder="เช่น Marbo Bar 10K"></div>
+                <div class="field"><label>SKU</label><input id="pSku" placeholder="MARBO-10K"></div>
+                <div class="field"><label>หมวดหมู่</label><select id="pCat"><option value="disposable">ใช้แล้วทิ้ง</option><option value="device">เครื่อง</option><option value="pod">หัว-แทงค์</option><option value="other">อื่นๆ</option></select></div>
+                <div class="field"><label>ราคาขายจริง (บาท)</label><input type="number" id="pSalePrice" placeholder="320"></div>
+                <div class="field"><label>สต็อก</label><input type="number" id="pStock" value="20"></div>
+                <div class="field"><label>Path รูปสินค้า</label><input id="pImg" placeholder="img/cover_10k.PNG"></div>
+                <div class="field full"><label>รายละเอียด</label><input id="pDesc" placeholder="รายละเอียดสั้นๆ"></div>
+              </div>
+              <button type="button" class="btn accent" id="saveProdBtn" style="margin-top:10px">บันทึกสินค้า</button>
+              <div class="msg" id="prodMsg"></div>
+            </div>
+            <div class="glass panel"><div class="panel-head"><h2>รายการสินค้า</h2></div><div class="list" id="prodList"></div></div>
+          </div>
+
+          <div id="tab-orders" class="grid hidden">
+            <div class="glass panel"><div class="panel-head"><h2>ออเดอร์ &amp; เลขพัสดุ</h2></div><div class="list" id="orderList"></div></div>
+          </div>
+
+          <div id="tab-coins" class="grid hidden">
+            <div class="glass panel">
+              <div class="panel-head"><h2>แจกคอยน์ให้สมาชิก</h2></div>
+              <div class="form-grid">
+                <div class="field"><label>รหัสสมาชิก (เช่น M001)</label><input id="cMemberId"></div>
+                <div class="field"><label>จำนวนคอยน์ (+ เพิ่ม / - หัก)</label><input type="number" id="cDelta" value="50"></div>
+                <div class="field full"><label>หมายเหตุ</label><input id="cNote" placeholder="โอนตรง / ชดเชย"></div>
+              </div>
+              <button type="button" class="btn accent" id="applyCoinBtn" style="margin-top:10px">ยืนยันแจกคอยน์</button>
+              <div class="msg" id="coinMsg"></div>
+            </div>
+          </div>
+
+          <div id="tab-settings" class="grid hidden">
+            <div class="glass panel">
+              <div class="panel-head"><h2>ตั้งค่าร้าน</h2></div>
+              <div class="form-grid">
+                <div class="field full"><label>ข้อความประกาศ</label><input id="stAnnouncement"></div>
+                <div class="field"><label>ค่าส่งเริ่มต้น</label><input type="number" id="stShipFee"></div>
+                <div class="field"><label>ยอดส่งฟรี</label><input type="number" id="stFreeShipMin"></div>
+              </div>
+              <button type="button" class="btn accent" id="saveSettingsBtn" style="margin-top:10px">บันทึกตั้งค่า</button>
+              <div class="msg" id="settingsMsg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="member-sidebar">
+        <div style="font-size:.86rem;font-weight:800;margin-bottom:10px">รายชื่อสมาชิก</div>
+        <div class="list" id="sidebarMemberList"></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script>
+const API = "/api/admin";
+const $=id=>document.getElementById(id);
+let adminToken = sessionStorage.getItem("ids_admin_tok") || "";
+
+async function apiFetch(path, opts={}) {
+  const headers = { "Content-Type":"application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}), ...(opts.headers||{}) };
+  return fetch(`${API}${path}`, { credentials:"include", ...opts, headers });
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k!==btn.dataset.tab));
+});
+
+$("loginBtn").onclick = async () => {
+  const password = $("adminPass").value;
+  const res = await fetch(`${API}/login`, { method:"POST", credentials:"include", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ password }) });
+  const data = await res.json();
+  if (!data.ok) { $("loginMsg").textContent = data.error || "รหัสผ่านไม่ถูกต้อง"; $("loginMsg").className="msg err"; return; }
+  adminToken = data.token; sessionStorage.setItem("ids_admin_tok", adminToken);
+  boot();
+};
+
+$("logoutBtn").onclick = () => { sessionStorage.removeItem("ids_admin_tok"); location.reload(); };
+
+async function boot() {
+  $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
+  const [pRes, oRes, mRes] = await Promise.all([apiFetch("/products"), apiFetch("/orders"), apiFetch("/members")]);
+  const prods = (await pRes.json()).products || [];
+  const orders = (await oRes.json()).orders || [];
+  const members = (await mRes.json()).members || [];
+
+  $("kpiProducts").textContent = `${prods.length} รายการ`;
+  $("kpiPendingShip").textContent = `${orders.filter(o=>o.status==="TO_SHIP").length} รายการ`;
+  $("kpiSales").textContent = `${orders.filter(o=>o.status!=="CANCELLED").reduce((s,o)=>s+Number(o.total||0),0).toLocaleString()} ฿`;
+  $("kpiCoins").textContent = `${members.reduce((s,m)=>s+Number(m.coins||0),0).toLocaleString()} คอยน์`;
+
+  $("prodList").innerHTML = prods.map(p=>`<div class="item"><div><b>${p.name}</b> <span class="pill">${p.sku}</span><div style="font-size:.73rem;color:var(--muted)">฿${p.sale_price} • สต็อก ${p.stock}</div></div><button class="btn xs danger" onclick="delProd('${p.id}')">ลบ</button></div>`).join("");
+  $("orderList").innerHTML = orders.map(o=>`<div class="item"><div><b>${o.id}</b> <span class="pill">${o.status}</span><div style="font-size:.73rem;color:var(--muted)">${o.customer_name} • ${o.items_summary} • ฿${o.total}</div></div><div style="display:flex;gap:6px"><input style="width:140px;min-height:30px;font-size:.72rem" id="trk-${o.id}" value="${o.tracking||''}" placeholder="เลขพัสดุ"><button class="btn xs accent" onclick="saveTrk('${o.id}')">บันทึก</button></div></div>`).join("");
+  $("sidebarMemberList").innerHTML = members.map(m=>`<div class="item" style="padding:8px;cursor:pointer" onclick="$('cMemberId').value='${m.member_code}'"><div><div style="font-size:.78rem;font-weight:700">${m.name}</div><div style="font-size:.66rem;color:var(--muted)">${m.member_code} • ${m.coins} คอยน์</div></div></div>`).join("");
+}
+
+window.delProd = async id => { if (!confirm("ยืนยันลบ?")) return; await apiFetch(`/products?id=${encodeURIComponent(id)}`, { method:"DELETE" }); boot(); };
+window.saveTrk = async id => { const tracking = $(`trk-${id}`).value.trim(); await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, status:"SHIPPED" }) }); boot(); };
+
+$("saveProdBtn").onclick = async () => {
+  const body = { name:$("pName").value.trim(), sku:$("pSku").value.trim(), cat:$("pCat").value, salePrice:Number($("pSalePrice").value)||0, price:Number($("pSalePrice").value)||0, stock:Number($("pStock").value)||0, img:$("pImg").value.trim(), desc:$("pDesc").value.trim(), active:true };
+  const res = await apiFetch("/products", { method:"POST", body: JSON.stringify(body) });
+  $("prodMsg").textContent = res.ok ? "บันทึกสินค้าเรียบร้อย" : "บันทึกไม่สำเร็จ"; $("prodMsg").className = res.ok ? "msg ok" : "msg err";
+  if (res.ok) boot();
+};
+
+$("applyCoinBtn").onclick = async () => {
+  const res = await apiFetch("/coins", { method:"POST", body: JSON.stringify({ memberId:$("cMemberId").value.trim(), delta:Number($("cDelta").value)||0, note:$("cNote").value.trim() }) });
+  const d = await res.json();
+  $("coinMsg").textContent = d.ok ? `ปรับยอดสำเร็จ คงเหลือ ${d.coins}` : (d.error || "ผิดพลาด"); $("coinMsg").className = d.ok ? "msg ok" : "msg err";
+  if (d.ok) boot();
+};
+
+$("saveSettingsBtn").onclick = async () => {
+  const res = await apiFetch("/settings", { method:"POST", body: JSON.stringify({ announcement:$("stAnnouncement").value.trim(), shipFee:Number($("stShipFee").value)||0, freeShipMin:Number($("stFreeShipMin").value)||0 }) });
+  $("settingsMsg").textContent = res.ok ? "บันทึกตั้งค่าเรียบร้อย" : "ผิดพลาด"; $("settingsMsg").className = res.ok ? "msg ok" : "msg err";
+};
+
+if (adminToken) boot();
+</script>
+</body>
+</html>
