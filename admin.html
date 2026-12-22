@@ -69,19 +69,21 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .hidden{display:none!important}
 .member-sidebar{display:none;flex-direction:column;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto}
 
-/* Order filter sub-tabs (เหมือนในวิดีโอ) */
 .status-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}
 .status-tab{min-height:32px;padding:5px 12px;border-radius:99px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.6);color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}
 .status-tab.active{background:#fff;color:var(--black);border-color:#fff}
 .status-banner{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.38);color:#a7f3d0;padding:8px 12px;border-radius:12px;font-size:.74rem;margin-bottom:10px}
 .order-card{background:rgba(9,9,11,0.58);border:1px solid rgba(244,244,245,0.15);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
 .order-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.order-card-meta{font-size:.75rem;color:var(--muted);line-height:1.5}
+.order-card-meta{font-size:.75rem;color:var(--muted);line-height:1.55}
 .order-card-meta b{color:var(--ink)}
-.order-actions-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.order-ship-row{display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(244,244,245,0.1)}
+.order-actions-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.order-ship-row{display:flex;flex-direction:column;gap:7px;padding-top:8px;border-top:1px solid rgba(244,244,245,0.1)}
+.icon-act-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid transparent;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer;transition:transform .12s}
+.icon-act-btn:active{transform:scale(0.96)}
+.icon-act-btn.ok{background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.5);color:#6ee7b7}
+.icon-act-btn.bad{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fca5a5}
 
-/* Expandable Category / SKU Picker */
 .picker-trigger{width:100%;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(244,244,245,0.2);background:rgba(9,9,11,0.72);color:#fff;font-family:inherit;font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
 .picker-trigger:hover{border-color:rgba(16,185,129,0.6)}
 .picker-trigger .chevron{font-size:.7rem;color:var(--muted);transition:transform .2s}
@@ -101,7 +103,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .img-preview-box{width:39px;height:39px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(244,244,245,0.14);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted)}
 .img-preview-box img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* Member detail cards (D1 style from video) */
 .member-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .member-stat-card{background:rgba(9,9,11,0.56);border:1px solid rgba(244,244,245,0.12);border-radius:12px;padding:10px}
 .member-stat-card span{font-size:.66rem;color:var(--muted);display:block}
@@ -115,7 +116,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
   .member-sidebar{display:flex}
 }
 
-/* PWA Install Floating Card & iOS Modal */
 .pwa-float-card{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(18px) scale(0.96);z-index:90;display:flex;align-items:center;gap:10px;width:min(360px,calc(100vw - 24px));padding:10px 11px 10px 12px;border-radius:20px;background:rgba(16,18,22,0.88);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(16,185,129,0.42);box-shadow:0 16px 38px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.14);color:#fafafa;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 .pwa-float-card.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto}
 .pwa-icon-box{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(16,185,129,0.38)}
@@ -131,7 +131,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .ios-step-icon{width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.18);color:#6ee7b7;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .pwa-toast{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:#18181b;border:1px solid rgba(16,185,129,0.4);color:#fafafa;padding:9px 16px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:all .2s ease;z-index:120;white-space:nowrap}
 .pwa-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
 </style>
 </head>
 <body>
@@ -189,7 +188,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   <input id="pName" placeholder="เช่น Marbo Bar 10K">
                 </div>
 
-                <!-- 1. หมวดหมู่สินค้า -->
                 <div class="field">
                   <label>1. หมวดหมู่สินค้า</label>
                   <input type="hidden" id="pCat" value="disposable">
@@ -202,7 +200,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   </div>
                 </div>
 
-                <!-- 2. ประเภท / รุ่นสินค้า (กรองตามหมวดหมู่) -->
                 <div class="field">
                   <label>2. ประเภท / รุ่นสินค้า (กรองตามหมวด)</label>
                   <input type="hidden" id="pType" value="marbo_10k">
@@ -219,7 +216,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   </div>
                 </div>
 
-                <!-- 3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก) -->
                 <div class="field full">
                   <label>3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก)</label>
                   <div style="display:flex;gap:8px;align-items:center">
@@ -271,7 +267,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             </div>
           </div>
 
-          <!-- TAB: ORDERS & SHIPPING (นำระบบย่อยแบบในวิดีโอกลับมา) -->
+          <!-- TAB: ORDERS & SHIPPING -->
           <div id="tab-orders" class="grid hidden">
             <div class="glass panel">
               <div class="panel-head">
@@ -293,7 +289,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             </div>
           </div>
 
-          <!-- TAB: MEMBERS & COINS (นำระบบค้นหาและสรุปคอยน์แบบในวิดีโอกลับมา) -->
+          <!-- TAB: MEMBERS & COINS -->
           <div id="tab-coins" class="grid hidden">
             <div class="glass panel">
               <div class="panel-head"><h2>รายละเอียดสมาชิก &amp; คอยน์</h2></div>
@@ -352,7 +348,6 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
   </section>
 </div>
 
-
 <div class="pwa-float-card" id="pwaFloatCard" role="region" aria-label="ติดตั้งแอปแอดมิน">
   <div class="pwa-icon-box">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -393,6 +388,9 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 <script>
 const API = "/api/admin";
 const $ = id => document.getElementById(id);
+
+const SVG_CHECK = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>`;
+const SVG_X = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
 
 const CATEGORIES = [
   { key: "disposable", label: "ใช้แล้วทิ้ง", sub: "Disposable Pod", color: "#10b981" },
@@ -466,7 +464,7 @@ const ORDER_STATUS_LABEL = {
   SHIPPING: "กำลังจัดส่ง",
   SHIPPED: "สำเร็จ",
   COMPLETED: "สำเร็จ",
-  CANCELLED: "ยกเลิก"
+  CANCELLED: "ยกเลิก (คืนคอยน์แล้ว)"
 };
 
 let adminToken = sessionStorage.getItem("ids_admin_tok") || "";
@@ -489,14 +487,12 @@ function showOrderBanner(msg) {
   window._obTimer = setTimeout(() => b.classList.add("hidden"), 5000);
 }
 
-/* Main Tab switching */
 document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
 });
 
-/* Order status filter sub-tabs */
 document.querySelectorAll(".status-tab").forEach(btn => btn.onclick = () => {
   document.querySelectorAll(".status-tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
@@ -505,7 +501,6 @@ document.querySelectorAll(".status-tab").forEach(btn => btn.onclick = () => {
 });
 $("orderSearch").oninput = renderOrderList;
 
-/* Sync Stock <-> Status Dropdown */
 $("pStock").addEventListener("input", () => {
   const st = Math.max(0, Number($("pStock").value) || 0);
   $("pActive").value = st <= 0 ? "0" : "1";
@@ -518,7 +513,6 @@ $("pActive").addEventListener("change", () => {
   }
 });
 
-/* Category & SKU Expandable Pickers */
 function updateImgPreview() {
   const url = ($("pImg").value || "").trim();
   const box = $("pImgPreviewBox");
@@ -667,7 +661,6 @@ $("skuPickerBtn").onclick = () => {
   }
 };
 
-/* Login / Logout */
 $("loginBtn").onclick = async () => {
   const password = $("adminPass").value;
   const res = await fetch(`${API}/login`, { method:"POST", credentials:"include", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ password }) });
@@ -679,7 +672,6 @@ $("loginBtn").onclick = async () => {
 
 $("logoutBtn").onclick = () => { sessionStorage.removeItem("ids_admin_tok"); location.reload(); };
 
-/* Product CRUD */
 function resetProdForm() {
   editingProdId = null;
   $("prodFormTitle").textContent = "เพิ่มสินค้าใหม่";
@@ -775,7 +767,6 @@ window.editProd = id => {
   document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// เปลี่ยนจากซ่อน เป็นตั้ง "สินค้าหมด" (stock = 0, active = true) หรือเติมสต็อก
 window.toggleProdStock = async (id, makeInStock) => {
   let nextStock = 0;
   if (makeInStock) {
@@ -822,7 +813,6 @@ $("saveProdBtn").onclick = async () => {
   const imgPath = $("pImg").value.trim();
   const descText = $("pDesc").value.trim();
 
-  // ส่ง active: true เสมอเพื่อให้สินค้าหมดยังคงแสดงป้าย "สินค้าหมด" บนหน้าร้าน
   const body = {
     ...(editingProdId ? { id: editingProdId } : {}),
     name: $("pName").value.trim(),
@@ -849,7 +839,6 @@ $("saveProdBtn").onclick = async () => {
   try {
     const method = editingProdId ? "PATCH" : "POST";
     let res = await apiFetch("/products", { method, body: JSON.stringify(body) });
-    // Fallback หาก Backend ไม่รองรับ PATCH ให้ลอง POST (Upsert ตาม id/sku)
     if (method === "PATCH" && (res.status === 405 || res.status === 404)) {
       res = await apiFetch("/products", { method: "POST", body: JSON.stringify(body) });
     }
@@ -877,11 +866,11 @@ $("saveProdBtn").onclick = async () => {
   }
 };
 
-/* Orders & Shipping Subsystem (แบบในวิดีโอ) */
+/* Orders & Shipping Subsystem (แยกปุ่มและช่องกรอกตามหมวดย่อยชัดเจน) */
 function renderOrderList() {
   const q = ($("orderSearch").value || "").trim().toLowerCase();
   const filtered = allOrders.filter(o => {
-    const st = (o.status || "TO_SHIP").toUpperCase();
+    const st = (o.status || "PENDING").toUpperCase();
     const matchStatus =
       activeOrderFilter === "ALL" ||
       st === activeOrderFilter ||
@@ -889,49 +878,83 @@ function renderOrderList() {
       (activeOrderFilter === "SHIPPED" && st === "COMPLETED");
     if (!matchStatus) return false;
     if (!q) return true;
-    return `${o.id} ${o.customer_name || ""} ${o.shipping_phone || ""} ${o.tracking || ""} ${o.items_summary || ""}`.toLowerCase().includes(q);
+    return `${o.id} ${o.customer_name || ""} ${o.phone || ""} ${o.shipping_phone || ""} ${o.address || ""} ${o.shipping_address || ""} ${o.tracking || ""} ${o.items_summary || ""}`.toLowerCase().includes(q);
   });
 
   if (!filtered.length) {
-    $("orderList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;font-size:.82rem">ไม่พบรายการออเดอร์</div>`;
+    $("orderList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;font-size:.82rem">ไม่พบรายการออเดอร์ในหมวดนี้</div>`;
     return;
   }
 
   $("orderList").innerHTML = filtered.map(o => {
-    const st = (o.status || "TO_SHIP").toUpperCase();
+    const st = (o.status || "PENDING").toUpperCase();
     const stLabel = ORDER_STATUS_LABEL[st] || st;
     const pillClass = st === "CANCELLED" ? "red" : (st === "SHIPPED" || st === "COMPLETED") ? "" : st === "SHIPPING" ? "sky" : "gold";
     const curVal = o.courier || "Flash Express";
     const courierOpts = COURIER_LIST.map(c => `<option value="${c}" ${c === curVal ? "selected" : ""}>${c}</option>`).join("");
     const safeDate = o.created_at ? new Date(o.created_at).toLocaleString("th-TH") : "";
+    const phoneVal = o.phone || o.shipping_phone || "-";
+    const addrVal = o.address || o.shipping_address || "ยังไม่ได้ระบุที่อยู่จัดส่ง";
+    const paidText = o.paid_by || o.payment_method || `ชำระด้วยคอยน์ (${Number(o.total || 0).toLocaleString()} คอยน์)`;
+
+    // ปุ่มดำเนินการแยกตามแท็บที่เปิดดูอยู่
+    let actionHtml = "";
+    if (activeOrderFilter === "ALL") {
+      // แท็บ "ทั้งหมด" แสดงเฉพาะรายละเอียดและสถานะ (ซ่อนปุ่มกดทั้งหมด)
+      actionHtml = o.tracking
+        ? `<div style="font-size:.73rem;color:#7dd3fc;padding-top:4px;border-top:1px solid rgba(244,244,245,0.08)">ขนส่ง: <b>${o.courier || "-"}</b> • เลขพัสดุ: <b>${o.tracking}</b></div>`
+        : "";
+    } else if (activeOrderFilter === "PENDING") {
+      // แท็บ "รอตรวจสอบ": ป้ายชำระแล้ว + ปุ่มยืนยัน / คัดลอกที่อยู่ / ยกเลิกคืนคอยน์
+      actionHtml = `
+        <div class="order-actions-row" style="padding-top:6px;border-top:1px solid rgba(244,244,245,0.1)">
+          <button type="button" class="btn xs accent" onclick="setOrderStatus('${o.id}', 'TO_SHIP')">${SVG_CHECK} ยืนยันออเดอร์</button>
+          <button type="button" class="btn xs ghost" onclick="copyOrderAddr('${o.id}')">คัดลอกที่อยู่</button>
+          <button type="button" class="btn xs danger" onclick="cancelOrder('${o.id}')">${SVG_X} ยกเลิก (คืนคอยน์)</button>
+        </div>`;
+    } else if (activeOrderFilter === "TO_SHIP") {
+      // แท็บ "รอจัดส่ง": แสดงช่องเลือกขนส่ง + กรอกเลขพัสดุ + ปุ่มบันทึกจัดส่ง
+      actionHtml = `
+        <div class="order-ship-row">
+          <select id="cur-${o.id}">${courierOpts}</select>
+          <input id="trk-${o.id}" value="${o.tracking || ""}" placeholder="กรอกเลขพัสดุ Tracking No.">
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn accent" style="flex:1" onclick="saveTrk('${o.id}')">บันทึกจัดส่ง</button>
+            <button type="button" class="btn ghost" onclick="copyOrderAddr('${o.id}')">คัดลอกที่อยู่</button>
+          </div>
+        </div>`;
+    } else if (activeOrderFilter === "SHIPPING") {
+      // แท็บ "กำลังจัดส่ง": แสดงเลขพัสดุ + ปุ่มไอคอนถูก (สำเร็จ) และ X (ยกเลิก/มีปัญหา)
+      actionHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid rgba(244,244,245,0.1)">
+          <div style="font-size:.74rem;color:#7dd3fc">ขนส่ง: <b>${o.courier || "-"}</b> • เลขพัสดุ: <b>${o.tracking || "-"}</b></div>
+          <div style="display:flex;gap:7px">
+            <button type="button" class="icon-act-btn ok" title="ยืนยันถึงลูกค้าแล้ว" onclick="setOrderStatus('${o.id}', 'SHIPPED')">${SVG_CHECK} สำเร็จ</button>
+            <button type="button" class="icon-act-btn bad" title="มีปัญหา/ยกเลิกและคืนคอยน์" onclick="cancelOrder('${o.id}')">${SVG_X} ตีกลับ/ยกเลิก</button>
+          </div>
+        </div>`;
+    } else if (o.tracking) {
+      actionHtml = `<div style="font-size:.73rem;color:#7dd3fc;padding-top:4px;border-top:1px solid rgba(244,244,245,0.08)">ขนส่ง: <b>${o.courier || "-"}</b> • เลขพัสดุ: <b>${o.tracking}</b></div>`;
+    }
+
     return `
       <div class="order-card">
         <div class="order-card-head">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <b style="font-size:.9rem">${o.id}</b>
-            <span class="pill gold">${Number(o.total || 0).toLocaleString()} ฿</span>
+            <span class="pill gold">${Number(o.total || 0).toLocaleString()} คอยน์</span>
             <span class="pill ${pillClass}">${stLabel}</span>
+            ${(st === "PENDING" || st === "PENDING_VERIFY") ? `<span class="pill">ชำระแล้ว (ตัดคอยน์แล้ว)</span>` : ""}
           </div>
           <span style="font-size:.69rem;color:var(--muted)">${safeDate}</span>
         </div>
 
         <div class="order-card-meta">
-          <div><b>${o.customer_name || "-"}</b> (${o.shipping_phone || "-"}) • ชำระ: ${o.payment_method || "PromptPay (Slip2Go)"}</div>
+          <div><b>${o.customer_name || "-"}</b> (${phoneVal}) • ${paidText}</div>
           <div>สินค้า: <b>${o.items_summary || "-"}</b></div>
-          <div>ที่อยู่: ${o.shipping_address || "ยังไม่ได้ระบุที่อยู่จัดส่ง"}</div>
+          <div>ที่อยู่: ${addrVal}</div>
         </div>
-
-        <div class="order-actions-row">
-          <button type="button" class="btn xs ghost" onclick="setOrderStatus('${o.id}', 'TO_SHIP')">ยืนยันการชำระ</button>
-          <button type="button" class="btn xs ghost" onclick="copyOrderAddr('${o.id}')">คัดลอกที่อยู่</button>
-          <button type="button" class="btn xs danger" onclick="cancelOrder('${o.id}')">ยกเลิก</button>
-        </div>
-
-        <div class="order-ship-row">
-          <select id="cur-${o.id}">${courierOpts}</select>
-          <input id="trk-${o.id}" value="${o.tracking || ""}" placeholder="กรอกเลขพัสดุ Tracking No.">
-          <button type="button" class="btn accent" onclick="saveTrk('${o.id}')">บันทึกจัดส่ง</button>
-        </div>
+        ${actionHtml}
       </div>`;
   }).join("");
 }
@@ -939,7 +962,9 @@ function renderOrderList() {
 window.copyOrderAddr = async id => {
   const o = allOrders.find(x => String(x.id) === String(id));
   if (!o) return;
-  const text = `${o.customer_name || "-"}\nโทร: ${o.shipping_phone || "-"}\nที่อยู่: ${o.shipping_address || "-"}\nสินค้า: ${o.items_summary || "-"} (${o.id})`;
+  const phoneVal = o.phone || o.shipping_phone || "-";
+  const addrVal = o.address || o.shipping_address || "-";
+  const text = `${o.customer_name || "-"}\nโทร: ${phoneVal}\nที่อยู่: ${addrVal}\nสินค้า: ${o.items_summary || "-"} (${o.id})`;
   try {
     await navigator.clipboard.writeText(text);
     showOrderBanner(`คัดลอกที่อยู่จัดส่งของ ${o.id} เรียบร้อยแล้ว`);
@@ -950,13 +975,15 @@ window.copyOrderAddr = async id => {
 
 window.setOrderStatus = async (id, status) => {
   const res = await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, status }) });
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) { alert("อัปเดตสถานะออเดอร์ไม่สำเร็จ"); return; }
-  showOrderBanner(`อัปเดตสถานะ ${id} เป็น ${ORDER_STATUS_LABEL[status] || status} แล้ว`);
+  const extra = data.refundedCoins > 0 ? ` (คืนคอยน์ +${Number(data.refundedCoins).toLocaleString()} แล้ว)` : "";
+  showOrderBanner(`อัปเดตสถานะ ${id} เป็น ${ORDER_STATUS_LABEL[status] || status}${extra}`);
   boot();
 };
 
 window.cancelOrder = async id => {
-  if (!confirm(`ยืนยันยกเลิกออเดอร์ ${id}?`)) return;
+  if (!confirm(`ยืนยันยกเลิกออเดอร์ ${id} และคืนคอยน์ให้ลูกค้าอัตโนมัติ?`)) return;
   await window.setOrderStatus(id, "CANCELLED");
 };
 
@@ -964,13 +991,12 @@ window.saveTrk = async id => {
   const tracking = $(`trk-${id}`).value.trim();
   const courier = $(`cur-${id}`).value || "Flash Express";
   if (!tracking) { alert("กรุณากรอกเลขพัสดุ Tracking No."); return; }
-  const res = await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, courier, status:"SHIPPED" }) });
+  const res = await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, courier, status:"SHIPPING" }) });
   if (!res.ok) { alert("บันทึกเลขพัสดุไม่สำเร็จ"); return; }
-  showOrderBanner(`บันทึกเลขพัสดุ ${courier} (${tracking}) ของ ${id} แล้ว`);
+  showOrderBanner(`บันทึกเลขพัสดุ ${courier} (${tracking}) ของ ${id} แล้ว ย้ายไปหมวด 'กำลังจัดส่ง'`);
   boot();
 };
 
-/* Member search & Coins */
 function showMemberDetail(query) {
   const q = (query || "").trim().toLowerCase();
   if (!q) { $("memberDetailArea").classList.add("hidden"); return; }
@@ -1064,7 +1090,6 @@ async function boot() {
 
 if (adminToken) boot();
 
-/* PWA Install Support (Admin App) */
 let deferredAdminPrompt = null;
 function showPwaToast(m) {
   const t = document.getElementById("pwaToast");
@@ -1127,7 +1152,6 @@ async function triggerAdminPwaInstall() {
   });
   setTimeout(showAdminPwaCard, 700);
 })();
-
 </script>
 </body>
 </html>
