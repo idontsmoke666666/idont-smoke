@@ -1,5 +1,5 @@
 {
-  "name": "IDS.ADMIN",
+  "name": "IDS.Admin",
   "short_name": "IDS ADMIN",
   "description": "ระบบจัดการหลังบ้าน Idont Smoke Shop",
   "start_url": "/admin.html",
