@@ -106,20 +106,44 @@ input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:
         <div class="content-scroll">
           <div id="tab-products" class="grid">
             <div class="glass panel">
-              <div class="panel-head"><h2 id="prodFormTitle">เพิ่ม / แก้ไขสินค้า</h2></div>
+              <div class="panel-head">
+                <h2 id="prodFormTitle">เพิ่มสินค้าใหม่</h2>
+                <button type="button" class="btn ghost xs hidden" id="cancelEditBtn">ยกเลิกการแก้ไข</button>
+              </div>
               <div class="form-grid">
                 <div class="field"><label>ชื่อสินค้า</label><input id="pName" placeholder="เช่น Marbo Bar 10K"></div>
                 <div class="field"><label>SKU</label><input id="pSku" placeholder="MARBO-10K"></div>
-                <div class="field"><label>หมวดหมู่</label><select id="pCat"><option value="disposable">ใช้แล้วทิ้ง</option><option value="device">เครื่อง</option><option value="pod">หัว-แทงค์</option><option value="other">อื่นๆ</option></select></div>
+                <div class="field"><label>หมวดหมู่</label>
+                  <select id="pCat">
+                    <option value="disposable">ใช้แล้วทิ้ง</option>
+                    <option value="device">เครื่อง</option>
+                    <option value="pod">หัว-แทงค์</option>
+                    <option value="other">อื่นๆ</option>
+                  </select>
+                </div>
                 <div class="field"><label>ราคาขายจริง (บาท)</label><input type="number" id="pSalePrice" placeholder="320"></div>
+                <div class="field"><label>ราคาเต็มก่อนลด (บาท)</label><input type="number" id="pOrigPrice" placeholder="350"></div>
                 <div class="field"><label>สต็อก</label><input type="number" id="pStock" value="20"></div>
                 <div class="field"><label>Path รูปสินค้า</label><input id="pImg" placeholder="img/cover_10k.PNG"></div>
+                <div class="field"><label>สถานะการแสดงผล</label>
+                  <select id="pActive">
+                    <option value="1">แสดงหน้าร้าน</option>
+                    <option value="0">ซ่อนไว้ชั่วคราว</option>
+                  </select>
+                </div>
                 <div class="field full"><label>รายละเอียด</label><input id="pDesc" placeholder="รายละเอียดสั้นๆ"></div>
               </div>
               <button type="button" class="btn accent" id="saveProdBtn" style="margin-top:10px">บันทึกสินค้า</button>
               <div class="msg" id="prodMsg"></div>
             </div>
-            <div class="glass panel"><div class="panel-head"><h2>รายการสินค้า</h2></div><div class="list" id="prodList"></div></div>
+
+            <div class="glass panel">
+              <div class="panel-head">
+                <h2 id="prodListTitle">รายการสินค้า</h2>
+                <input id="prodSearch" placeholder="ค้นหาชื่อสินค้า, SKU, หมวด..." style="max-width:240px;min-height:34px;font-size:.76rem">
+              </div>
+              <div class="list" id="prodList"></div>
+            </div>
           </div>
 
           <div id="tab-orders" class="grid hidden">
@@ -141,11 +165,16 @@ input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:
 
           <div id="tab-settings" class="grid hidden">
             <div class="glass panel">
-              <div class="panel-head"><h2>ตั้งค่าร้าน</h2></div>
+              <div class="panel-head"><h2>ตั้งค่าร้านและการรับเงิน</h2></div>
               <div class="form-grid">
                 <div class="field full"><label>ข้อความประกาศ</label><input id="stAnnouncement"></div>
-                <div class="field"><label>ค่าส่งเริ่มต้น</label><input type="number" id="stShipFee"></div>
-                <div class="field"><label>ยอดส่งฟรี</label><input type="number" id="stFreeShipMin"></div>
+                <div class="field"><label>ค่าส่งเริ่มต้น (บาท)</label><input type="number" id="stShipFee"></div>
+                <div class="field"><label>ยอดส่งฟรี (บาท)</label><input type="number" id="stFreeShipMin"></div>
+                <div class="field"><label>เลขพร้อมเพย์ (เบอร์โทร/เลขบัตร ปปช.)</label><input id="stPromptpay" placeholder="0891234567"></div>
+                <div class="field"><label>ชื่อธนาคาร</label><input id="stBankName" placeholder="ธนาคารกสิกรไทย (KBANK)"></div>
+                <div class="field"><label>เลขบัญชี</label><input id="stBankAccount" placeholder="123-4-56789-0"></div>
+                <div class="field"><label>ชื่อบัญชี</label><input id="stBankAccName" placeholder="Idont Smoke Shop"></div>
+                <div class="field full"><label>อีเมล PayPal</label><input id="stPaypal" placeholder="pay@idontsmoke.com"></div>
               </div>
               <button type="button" class="btn accent" id="saveSettingsBtn" style="margin-top:10px">บันทึกตั้งค่า</button>
               <div class="msg" id="settingsMsg"></div>
@@ -164,8 +193,11 @@ input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:
 
 <script>
 const API = "/api/admin";
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
+const CAT_MAP = { disposable: "ใช้แล้วทิ้ง", device: "เครื่อง", pod: "หัว-แทงค์", other: "อื่นๆ" };
 let adminToken = sessionStorage.getItem("ids_admin_tok") || "";
+let allProds = [];
+let editingProdId = null;
 
 async function apiFetch(path, opts={}) {
   const headers = { "Content-Type":"application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}), ...(opts.headers||{}) };
@@ -173,9 +205,9 @@ async function apiFetch(path, opts={}) {
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
-  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k!==btn.dataset.tab));
+  ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
 });
 
 $("loginBtn").onclick = async () => {
@@ -189,32 +221,165 @@ $("loginBtn").onclick = async () => {
 
 $("logoutBtn").onclick = () => { sessionStorage.removeItem("ids_admin_tok"); location.reload(); };
 
+function resetProdForm() {
+  editingProdId = null;
+  $("prodFormTitle").textContent = "เพิ่มสินค้าใหม่";
+  $("cancelEditBtn").classList.add("hidden");
+  $("saveProdBtn").textContent = "บันทึกสินค้า";
+  ["pName","pSku","pSalePrice","pOrigPrice","pImg","pDesc"].forEach(id => $(id).value = "");
+  $("pStock").value = "20";
+  $("pCat").value = "disposable";
+  $("pActive").value = "1";
+}
+$("cancelEditBtn").onclick = resetProdForm;
+
+function renderProdList() {
+  const q = ($("prodSearch").value || "").trim().toLowerCase();
+  const list = q ? allProds.filter(p =>
+    `${p.name} ${p.sku} ${p.category || p.cat || ""} ${CAT_MAP[p.category || p.cat] || ""}`.toLowerCase().includes(q)
+  ) : allProds;
+
+  $("prodListTitle").textContent = `รายการสินค้าทั้งหมด (${list.length})`;
+  $("prodList").innerHTML = list.map(p => {
+    const isHidden = p.active === 0 || p.active === false;
+    const catKey = p.category || p.cat || "other";
+    const imgUrl = p.cover_image || p.coverImage || p.img || "";
+    const salePrice = Number(p.sale_price ?? p.salePrice ?? p.price ?? 0);
+    const origPrice = Number(p.price ?? 0);
+    return `
+      <div class="item" style="${isHidden ? 'opacity:0.55;' : ''}">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+          <div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--muted)">
+            ${imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : 'ไม่มีรูป'}
+          </div>
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <b>${p.name}</b>
+              <span class="pill">${p.sku || '-'}</span>
+              <span class="pill" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:var(--primary-soft)">${CAT_MAP[catKey] || catKey}</span>
+              <span class="pill" style="background:rgba(16,185,129,0.14);color:#6ee7b7">สต็อก ${p.stock ?? 0}</span>
+              ${isHidden ? '<span class="pill" style="background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a">ซ่อนอยู่</span>' : ''}
+            </div>
+            <div style="font-size:.73rem;color:var(--muted);margin-top:3px">
+              ราคา ${salePrice.toLocaleString()} ฿ ${origPrice > salePrice ? `<s style="opacity:.6">${origPrice.toLocaleString()} ฿</s>` : ''} • ${p.description || p.desc || 'ไม่มีรายละเอียด'}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button type="button" class="btn xs ghost" onclick="toggleProd('${p.id}', ${isHidden ? 1 : 0})">${isHidden ? 'แสดง' : 'ซ่อน'}</button>
+          <button type="button" class="btn xs ghost" onclick="editProd('${p.id}')">แก้ไข</button>
+          <button type="button" class="btn xs danger" onclick="delProd('${p.id}')">ลบ</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+$("prodSearch").oninput = renderProdList;
+
+window.editProd = id => {
+  const p = allProds.find(x => String(x.id) === String(id));
+  if (!p) return;
+  editingProdId = p.id;
+  $("prodFormTitle").textContent = `แก้ไขสินค้า: ${p.name}`;
+  $("cancelEditBtn").classList.remove("hidden");
+  $("saveProdBtn").textContent = "อัปเดตสินค้า";
+  $("pName").value = p.name || "";
+  $("pSku").value = p.sku || "";
+  $("pCat").value = p.category || p.cat || "disposable";
+  $("pSalePrice").value = p.sale_price ?? p.salePrice ?? p.price ?? "";
+  $("pOrigPrice").value = p.price ?? "";
+  $("pStock").value = p.stock ?? 0;
+  $("pImg").value = p.cover_image || p.coverImage || p.img || "";
+  $("pDesc").value = p.description || p.desc || "";
+  $("pActive").value = (p.active === 0 || p.active === false) ? "0" : "1";
+  document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.toggleProd = async (id, nextActive) => {
+  const res = await apiFetch("/products", { method:"PATCH", body: JSON.stringify({ id, active: Boolean(nextActive) }) });
+  if (!res.ok) { alert("อัปเดตสถานะไม่สำเร็จ กรุณาเช็กว่า Backend รองรับ PATCH /api/admin/products"); return; }
+  boot();
+};
+
+window.delProd = async id => { if (!confirm("ยืนยันลบสินค้านี้?")) return; await apiFetch(`/products?id=${encodeURIComponent(id)}`, { method:"DELETE" }); boot(); };
+
+$("saveProdBtn").onclick = async () => {
+  const salePrice = Number($("pSalePrice").value) || 0;
+  const origPrice = Number($("pOrigPrice").value) || salePrice;
+  const body = {
+    ...(editingProdId ? { id: editingProdId } : {}),
+    name: $("pName").value.trim(),
+    sku: $("pSku").value.trim(),
+    cat: $("pCat").value,
+    category: $("pCat").value,
+    salePrice,
+    price: origPrice,
+    stock: Number($("pStock").value) || 0,
+    img: $("pImg").value.trim(),
+    coverImage: $("pImg").value.trim(),
+    desc: $("pDesc").value.trim(),
+    active: $("pActive").value === "1"
+  };
+  const method = editingProdId ? "PATCH" : "POST";
+  const res = await apiFetch("/products", { method, body: JSON.stringify(body) });
+  $("prodMsg").textContent = res.ok ? (editingProdId ? "อัปเดตสินค้าเรียบร้อย" : "เพิ่มสินค้าเรียบร้อย") : "บันทึกไม่สำเร็จ";
+  $("prodMsg").className = res.ok ? "msg ok" : "msg err";
+  if (res.ok) { resetProdForm(); boot(); }
+};
+
+window.saveTrk = async id => {
+  const tracking = $(`trk-${id}`).value.trim();
+  const courier = $(`cur-${id}`).value.trim() || "Flash";
+  await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, courier, status:"SHIPPED" }) });
+  boot();
+};
+
 async function boot() {
   $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
   const [pRes, oRes, mRes] = await Promise.all([apiFetch("/products"), apiFetch("/orders"), apiFetch("/members")]);
-  const prods = (await pRes.json()).products || [];
+  allProds = (await pRes.json()).products || [];
   const orders = (await oRes.json()).orders || [];
   const members = (await mRes.json()).members || [];
 
-  $("kpiProducts").textContent = `${prods.length} รายการ`;
-  $("kpiPendingShip").textContent = `${orders.filter(o=>o.status==="TO_SHIP").length} รายการ`;
-  $("kpiSales").textContent = `${orders.filter(o=>o.status!=="CANCELLED").reduce((s,o)=>s+Number(o.total||0),0).toLocaleString()} ฿`;
-  $("kpiCoins").textContent = `${members.reduce((s,m)=>s+Number(m.coins||0),0).toLocaleString()} คอยน์`;
+  $("kpiProducts").textContent = `${allProds.length} รายการ`;
+  $("kpiPendingShip").textContent = `${orders.filter(o => o.status === "TO_SHIP").length} รายการ`;
+  $("kpiSales").textContent = `${orders.filter(o => o.status !== "CANCELLED").reduce((s, o) => s + Number(o.total || 0), 0).toLocaleString()} ฿`;
+  $("kpiCoins").textContent = `${members.reduce((s, m) => s + Number(m.coins || 0), 0).toLocaleString()} คอยน์`;
 
-  $("prodList").innerHTML = prods.map(p=>`<div class="item"><div><b>${p.name}</b> <span class="pill">${p.sku}</span><div style="font-size:.73rem;color:var(--muted)">฿${p.sale_price} • สต็อก ${p.stock}</div></div><button class="btn xs danger" onclick="delProd('${p.id}')">ลบ</button></div>`).join("");
-  $("orderList").innerHTML = orders.map(o=>`<div class="item"><div><b>${o.id}</b> <span class="pill">${o.status}</span><div style="font-size:.73rem;color:var(--muted)">${o.customer_name} • ${o.items_summary} • ฿${o.total}</div></div><div style="display:flex;gap:6px"><input style="width:140px;min-height:30px;font-size:.72rem" id="trk-${o.id}" value="${o.tracking||''}" placeholder="เลขพัสดุ"><button class="btn xs accent" onclick="saveTrk('${o.id}')">บันทึก</button></div></div>`).join("");
-  $("sidebarMemberList").innerHTML = members.map(m=>`<div class="item" style="padding:8px;cursor:pointer" onclick="$('cMemberId').value='${m.member_code}'"><div><div style="font-size:.78rem;font-weight:700">${m.name}</div><div style="font-size:.66rem;color:var(--muted)">${m.member_code} • ${m.coins} คอยน์</div></div></div>`).join("");
+  renderProdList();
+
+  $("orderList").innerHTML = orders.map(o => `
+    <div class="item" style="align-items:flex-start">
+      <div style="flex:1;min-width:200px">
+        <b>${o.id}</b> <span class="pill">${o.status}</span>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:3px">${o.customer_name || '-'} • ${o.items_summary} • ฿${o.total}</div>
+        ${(o.shipping_address || o.shipping_phone) ? `<div style="font-size:.72rem;color:#fde68a;margin-top:4px">ที่อยู่จัดส่ง: ${o.shipping_address || '-'} (โทร: ${o.shipping_phone || '-'})</div>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input style="width:90px;min-height:30px;font-size:.72rem" id="cur-${o.id}" value="${o.courier || 'Flash'}" placeholder="ขนส่ง">
+        <input style="width:140px;min-height:30px;font-size:.72rem" id="trk-${o.id}" value="${o.tracking || ''}" placeholder="เลขพัสดุ">
+        <button class="btn xs accent" onclick="saveTrk('${o.id}')">บันทึก</button>
+      </div>
+    </div>`).join("");
+
+  $("sidebarMemberList").innerHTML = members.map(m => `<div class="item" style="padding:8px;cursor:pointer" onclick="$('cMemberId').value='${m.member_code}'"><div><div style="font-size:.78rem;font-weight:700">${m.name}</div><div style="font-size:.66rem;color:var(--muted)">${m.member_code} • ${m.coins} คอยน์</div></div></div>`).join("");
+
+  // โหลดค่าตั้งค่าร้านปัจจุบันมาแสดงในฟอร์ม
+  try {
+    const cfgRes = await fetch("/api/config");
+    const cfg = await cfgRes.json();
+    if (cfg && cfg.settings) {
+      const s = cfg.settings;
+      $("stAnnouncement").value = s.announcement || "";
+      $("stShipFee").value = s.shipFee ?? 0;
+      $("stFreeShipMin").value = s.freeShipMin ?? 0;
+      $("stPromptpay").value = s.promptpayId || "";
+      $("stBankName").value = s.bankName || "";
+      $("stBankAccount").value = s.bankAccount || "";
+      $("stBankAccName").value = s.bankAccountName || "";
+      $("stPaypal").value = s.paypalEmail || "";
+    }
+  } catch (e) {}
 }
-
-window.delProd = async id => { if (!confirm("ยืนยันลบ?")) return; await apiFetch(`/products?id=${encodeURIComponent(id)}`, { method:"DELETE" }); boot(); };
-window.saveTrk = async id => { const tracking = $(`trk-${id}`).value.trim(); await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, status:"SHIPPED" }) }); boot(); };
-
-$("saveProdBtn").onclick = async () => {
-  const body = { name:$("pName").value.trim(), sku:$("pSku").value.trim(), cat:$("pCat").value, salePrice:Number($("pSalePrice").value)||0, price:Number($("pSalePrice").value)||0, stock:Number($("pStock").value)||0, img:$("pImg").value.trim(), desc:$("pDesc").value.trim(), active:true };
-  const res = await apiFetch("/products", { method:"POST", body: JSON.stringify(body) });
-  $("prodMsg").textContent = res.ok ? "บันทึกสินค้าเรียบร้อย" : "บันทึกไม่สำเร็จ"; $("prodMsg").className = res.ok ? "msg ok" : "msg err";
-  if (res.ok) boot();
-};
 
 $("applyCoinBtn").onclick = async () => {
   const res = await apiFetch("/coins", { method:"POST", body: JSON.stringify({ memberId:$("cMemberId").value.trim(), delta:Number($("cDelta").value)||0, note:$("cNote").value.trim() }) });
@@ -224,7 +389,16 @@ $("applyCoinBtn").onclick = async () => {
 };
 
 $("saveSettingsBtn").onclick = async () => {
-  const res = await apiFetch("/settings", { method:"POST", body: JSON.stringify({ announcement:$("stAnnouncement").value.trim(), shipFee:Number($("stShipFee").value)||0, freeShipMin:Number($("stFreeShipMin").value)||0 }) });
+  const res = await apiFetch("/settings", { method:"POST", body: JSON.stringify({
+    announcement: $("stAnnouncement").value.trim(),
+    shipFee: Number($("stShipFee").value) || 0,
+    freeShipMin: Number($("stFreeShipMin").value) || 0,
+    promptpayId: $("stPromptpay").value.trim(),
+    bankName: $("stBankName").value.trim(),
+    bankAccount: $("stBankAccount").value.trim(),
+    bankAccountName: $("stBankAccName").value.trim(),
+    paypalEmail: $("stPaypal").value.trim()
+  }) });
   $("settingsMsg").textContent = res.ok ? "บันทึกตั้งค่าเรียบร้อย" : "ผิดพลาด"; $("settingsMsg").className = res.ok ? "msg ok" : "msg err";
 };
 
