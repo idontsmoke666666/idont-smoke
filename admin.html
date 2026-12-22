@@ -163,7 +163,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               <div class="brand-logo" style="width:34px;height:34px;border-radius:10px"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
               <div><h1>IDONT SMOKE ADMIN</h1><span>By Mammoh &amp; Slip2Go</span></div>
             </div>
-            <div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn accent xs" id="topInstallBtn" onclick="triggerAdminPwaInstall()">ติดตั้งแอป</button><button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button></div>
+            <div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()" title="รีเฟรชข้อมูลล่าสุด"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>รีเฟรช</button><button type="button" class="btn accent xs" id="topInstallBtn" onclick="triggerAdminPwaInstall()">ติดตั้งแอป</button><button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button></div>
           </header>
           <div class="kpi-strip">
             <div class="glass kpi-card"><span>ยอดขายรวม</span><strong id="kpiSales" style="color:var(--accent)">0 ฿</strong></div>
@@ -175,6 +175,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             <button type="button" class="tab-btn active" data-tab="products">สินค้า</button>
             <button type="button" class="tab-btn" data-tab="orders">ออเดอร์ &amp; จัดส่ง</button>
             <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; Give คอยน์</button>
+            <button type="button" class="tab-btn" data-tab="history">ประวัติ ซื้อ/เติมเงิน</button>
             <button type="button" class="tab-btn" data-tab="settings">ตั้งค่าร้าน</button>
           </nav>
         </div>
@@ -280,6 +281,22 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               </div>
               <button type="button" class="btn accent" id="applyCoinBtn" style="margin-top:10px">ยืนยันปรับคอยน์</button>
               <div class="msg" id="coinMsg"></div>
+            </div>
+          </div>
+
+          <!-- TAB: HISTORY (PURCHASES & TOP-UPS) -->
+          <div id="tab-history" class="grid hidden">
+            <div class="glass panel">
+              <div class="panel-head">
+                <h2>ประวัติ ซื้อสินค้า / เติมเงิน</h2>
+                <input id="historySearch" placeholder="ค้นหารหัสสมาชิก, ชื่อ, เลขออเดอร์, หมายเหตุ..." style="max-width:280px;min-height:34px;font-size:.76rem">
+              </div>
+              <div class="status-tabs" id="historyFilterTabs">
+                <button type="button" class="status-tab active" data-hfilter="ALL">ทั้งหมด</button>
+                <button type="button" class="status-tab" data-hfilter="BUY">สั่งซื้อ</button>
+                <button type="button" class="status-tab" data-hfilter="TOPUP">เติมเงิน / ปรับคอยน์</button>
+              </div>
+              <div class="list" id="historyList"></div>
             </div>
           </div>
 
@@ -422,6 +439,8 @@ let allOrders = [];
 let allMembers = [];
 let editingProdId = null;
 let activeOrderFilter = "ALL";
+let activeHistoryFilter = "ALL";
+let allWalletLogs = [];
 
 /* ==================== EVENTS CAROUSEL MANAGER ==================== */
 let adminEvents = [
@@ -514,8 +533,16 @@ function loadEventsFromAnnouncement(raw) {
 }
 
 async function apiFetch(path, opts={}) {
-  const headers = { "Content-Type":"application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}), ...(opts.headers||{}) };
-  return fetch(`${API}${path}`, { credentials:"include", ...opts, headers });
+  const method = (opts.method || "GET").toUpperCase();
+  const sep = path.includes("?") ? "&" : "?";
+  const url = method === "GET" ? `${API}${path}${sep}_t=${Date.now()}` : `${API}${path}`;
+  const headers = {
+    "Content-Type": "application/json",
+    "Cache-Control": "no-cache",
+    ...(adminToken ? { "X-Admin-Token": adminToken } : {}),
+    ...(opts.headers || {})
+  };
+  return fetch(url, { credentials: "include", cache: "no-store", ...opts, headers });
 }
 function showOrderBanner(msg) {
   const b = $("orderActionBanner"); b.textContent = msg; b.classList.remove("hidden");
@@ -525,13 +552,95 @@ function showOrderBanner(msg) {
 document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
+  ["products","orders","coins","history","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
+  if (btn.dataset.tab === "history") renderHistoryList();
 });
 document.querySelectorAll(".status-tab").forEach(btn => btn.onclick = () => {
   document.querySelectorAll(".status-tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active"); activeOrderFilter = btn.dataset.status; renderOrderList();
 });
 $("orderSearch").oninput = renderOrderList;
+document.querySelectorAll("#historyFilterTabs .status-tab").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("#historyFilterTabs .status-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  activeHistoryFilter = btn.dataset.hfilter;
+  renderHistoryList();
+});
+$("historySearch").oninput = renderHistoryList;
+
+function renderHistoryList() {
+  const box = $("historyList");
+  if (!box) return;
+  const q = ($("historySearch").value || "").trim().toLowerCase();
+  const items = [];
+
+  allOrders.forEach(o => {
+    items.push({
+      kind: "BUY",
+      time: o.created_at ? new Date(o.created_at).getTime() : 0,
+      dateText: o.created_at ? new Date(o.created_at).toLocaleString("th-TH") : "-",
+      title: `สั่งซื้อ ${o.id}`,
+      member: o.customer_name || o.member_code || "-",
+      detail: o.items_summary || "-",
+      amount: -Math.abs(Number(o.total || 0)),
+      badge: ORDER_STATUS_LABEL[(o.status || "PENDING").toUpperCase()] || (o.status || "PENDING"),
+      badgeClass: (o.status || "").toUpperCase() === "CANCELLED" ? "red" : "gold"
+    });
+  });
+
+  allWalletLogs.forEach(t => {
+    const amt = Number(t.amount ?? t.delta ?? 0);
+    items.push({
+      kind: "TOPUP",
+      time: t.created_at ? new Date(t.created_at).getTime() : 0,
+      dateText: t.created_at ? new Date(t.created_at).toLocaleString("th-TH") : "-",
+      title: t.note || t.type || (amt >= 0 ? "เติมคอยน์" : "หักคอยน์"),
+      member: t.member_name || t.member_code || t.user_id || "-",
+      detail: t.ref || t.reference || t.type || "-",
+      amount: amt,
+      badge: amt >= 0 ? "เติมเงิน / เพิ่มคอยน์" : "หักคอยน์",
+      badgeClass: amt >= 0 ? "" : "red"
+    });
+  });
+
+  items.sort((a, b) => b.time - a.time);
+
+  const filtered = items.filter(it => {
+    if (activeHistoryFilter !== "ALL" && it.kind !== activeHistoryFilter) return false;
+    if (!q) return true;
+    return `${it.title} ${it.member} ${it.detail} ${it.badge}`.toLowerCase().includes(q);
+  });
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;font-size:.82rem">ยังไม่มีรายการประวัติในหมวดนี้</div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(it => {
+    const amtColor = it.amount >= 0 ? "#6ee7b7" : "#fca5a5";
+    const amtPrefix = it.amount >= 0 ? "+" : "";
+    return `
+      <div class="order-card">
+        <div class="order-card-head">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="font-size:.86rem">${escapeAttr(it.title)}</b>
+            <span class="pill ${it.badgeClass}">${escapeAttr(it.badge)}</span>
+          </div>
+          <b style="font-size:.9rem;color:${amtColor}">${amtPrefix}${Number(it.amount).toLocaleString()} คอยน์</b>
+        </div>
+        <div class="order-card-meta">
+          <div>สมาชิก: <b>${escapeAttr(it.member)}</b> • เวลา: ${escapeAttr(it.dateText)}</div>
+          <div>รายละเอียด: ${escapeAttr(it.detail)}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+window.manualRefreshAdmin = async () => {
+  showAdminToast("กำลังรีเฟรชข้อมูลล่าสุด...");
+  await boot();
+  showAdminToast("อัปเดตข้อมูลล่าสุดแล้ว");
+};
 $("pStock").addEventListener("input", () => { const st = Math.max(0, Number($("pStock").value) || 0); $("pActive").value = st <= 0 ? "0" : "1"; });
 $("pActive").addEventListener("change", () => { if ($("pActive").value === "0") $("pStock").value = "0"; else if ((Number($("pStock").value) || 0) <= 0) $("pStock").value = "10"; });
 
@@ -766,7 +875,16 @@ $("applyCoinBtn").onclick = async () => {
   const d = await res.json();
   $("coinMsg").textContent = d.ok ? `ปรับยอดสำเร็จ คงเหลือ ${d.coins} คอยน์` : (d.error || "ผิดพลาด");
   $("coinMsg").className = d.ok ? "msg ok" : "msg err";
-  if (d.ok) boot();
+  if (d.ok) {
+    allWalletLogs.unshift({
+      member_code: $("cMemberId").value.trim(),
+      amount: Number($("cDelta").value) || 0,
+      note: $("cNote").value.trim() || "แอดมินปรับคอยน์",
+      type: "ADMIN_ADJUST",
+      created_at: new Date().toISOString()
+    });
+    boot();
+  }
 };
 
 $("saveSettingsBtn").onclick = async () => {
@@ -799,15 +917,32 @@ async function boot() {
   $("loginView").classList.add("hidden"); $("dashView").classList.remove("hidden");
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
   const [pRes, oRes, mRes] = await Promise.all([apiFetch("/products"), apiFetch("/orders"), apiFetch("/members")]);
-  allProds = (await pRes.json()).products || []; allOrders = (await oRes.json()).orders || []; allMembers = (await mRes.json()).members || [];
+  const pData = await pRes.json().catch(() => ({}));
+  const oData = await oRes.json().catch(() => ({}));
+  const mData = await mRes.json().catch(() => ({}));
+  allProds = pData.products || [];
+  allOrders = oData.orders || [];
+  allMembers = mData.members || [];
+  // ดึงประวัติเติมเงิน/ปรับคอยน์จากหลังบ้าน (ถ้ามี)
+  try {
+    const wRes = await apiFetch("/wallet-logs");
+    if (wRes.ok) {
+      const wData = await wRes.json().catch(() => ({}));
+      allWalletLogs = wData.logs || wData.walletLogs || [];
+    } else if (Array.isArray(mData.walletLogs)) {
+      allWalletLogs = mData.walletLogs;
+    }
+  } catch (e) {
+    if (Array.isArray(mData.walletLogs)) allWalletLogs = mData.walletLogs;
+  }
   $("kpiProducts").textContent = `${allProds.length} รายการ`;
   $("kpiSales").textContent = `${allOrders.filter(o => o.status !== "CANCELLED").reduce((s,o)=>s+Number(o.total||0),0).toLocaleString()} ฿`;
   $("kpiPendingShip").textContent = `${allOrders.filter(o => ["PENDING","PENDING_VERIFY","TO_SHIP"].includes((o.status||"").toUpperCase())).length} รายการ`;
   $("kpiCoins").textContent = `${allMembers.reduce((s,m)=>s+Number(m.coins||0),0).toLocaleString()} คอยน์`;
-  renderProdList(); renderOrderList();
+  renderProdList(); renderOrderList(); renderHistoryList();
   $("sidebarMemberList").innerHTML = allMembers.map(m => `<div class="item" style="padding:9px 11px;cursor:pointer" onclick="$('cMemberId').value='${m.member_code}';showMemberDetail('${m.member_code}')"><div><b style="font-size:.8rem">${m.name}</b><div style="font-size:.66rem;color:var(--muted)">${m.member_code} • ${m.phone || m.email || "-"}</div></div><span class="pill gold">${Number(m.coins||0).toLocaleString()}</span></div>`).join("");
   try {
-    const cfg = await (await fetch("/api/config", { cache: "no-store" })).json();
+    const cfg = await (await fetch(`/api/config?_t=${Date.now()}`, { cache: "no-store" })).json();
     const s = cfg.settings || {};
     loadEventsFromAnnouncement(s.announcement || "");
     $("stShipFee").value = s.shipFee ?? 50;
