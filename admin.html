@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Idont Smoke Admin Studio V3</title>
+<title>Idont Smoke Admin Studio V4</title>
 <meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,7 +242,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 
                 <div class="field"><label>ราคาขายจริง (บาท)</label><input type="number" id="pSalePrice" placeholder="320"></div>
                 <div class="field"><label>ราคาเต็มก่อนลด (บาท)</label><input type="number" id="pOrigPrice" placeholder="350"></div>
-                <div class="field"><label>สต็อก</label><input type="number" id="pStock" value="20"></div>
+                <div class="field"><label>สต็อก (ตัดยอดอัตโนมัติเมื่อลูกค้าสั่งซื้อ)</label><input type="number" id="pStock" min="0" value="20"></div>
                 <div class="field">
                   <label>Path รูปสินค้า (เชื่อมอัตโนมัติเมื่อเลือก SKU)</label>
                   <div class="img-preview-row">
@@ -250,10 +250,10 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                     <input id="pImg" placeholder="img/cover_10k.PNG" style="flex:1">
                   </div>
                 </div>
-                <div class="field"><label>สถานะการแสดงผล</label>
+                <div class="field"><label>สถานะสินค้า</label>
                   <select id="pActive">
-                    <option value="1">แสดงหน้าร้าน</option>
-                    <option value="0">ซ่อนไว้ชั่วคราว</option>
+                    <option value="1">พร้อมส่ง (แสดงหน้าร้าน)</option>
+                    <option value="0">สินค้าหมด (แสดงป้ายหมดหน้าร้าน)</option>
                   </select>
                 </div>
                 <div class="field"><label>รายละเอียด</label><input id="pDesc" placeholder="รายละเอียดสั้นๆ"></div>
@@ -403,7 +403,6 @@ const CATEGORIES = [
 
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
 
-// 2. ประเภท / รุ่นสินค้า แยกตามหมวดหมู่ (อิงโฟลเดอร์จริงใน GitHub: mbar_10k/, mswitch_pod/, mswitch_kit/, img/)
 const PRODUCT_TYPES = {
   disposable: [
     { key: "marbo_10k", label: "Marbo Bar 10K", sub: "10,000 คำ • mbar_10k/", cover: "img/cover_10k.PNG", folder: "mbar_10k", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
@@ -420,8 +419,6 @@ const PRODUCT_TYPES = {
   ]
 };
 
-// 3. กลิ่น / รสชาติ / สี แยกตามประเภท (ผูก Path รูปอัตโนมัติ)
-// หมายเหตุ: สามารถเพิ่มหรือแก้ชื่อไฟล์รูปให้ตรงกับไฟล์จริงในโฟลเดอร์ mbar_10k/, mswitch_pod/, mswitch_kit/ ได้ทันที
 const FLAVOR_PRESETS = {
   marbo_10k: [
     { name: "All Berry (รวมเบอร์รี่)",  sku: "MBAR10K-ALL-BERRY",  img: "mbar_10k/mbar10k_all_berry.png",  color: "#c084fc" },
@@ -508,6 +505,19 @@ document.querySelectorAll(".status-tab").forEach(btn => btn.onclick = () => {
 });
 $("orderSearch").oninput = renderOrderList;
 
+/* Sync Stock <-> Status Dropdown */
+$("pStock").addEventListener("input", () => {
+  const st = Math.max(0, Number($("pStock").value) || 0);
+  $("pActive").value = st <= 0 ? "0" : "1";
+});
+$("pActive").addEventListener("change", () => {
+  if ($("pActive").value === "0") {
+    $("pStock").value = "0";
+  } else if ((Number($("pStock").value) || 0) <= 0) {
+    $("pStock").value = "10";
+  }
+});
+
 /* Category & SKU Expandable Pickers */
 function updateImgPreview() {
   const url = ($("pImg").value || "").trim();
@@ -586,7 +596,6 @@ window.selectCategory = key => {
   $("catPickerDrawer").classList.remove("open");
   $("catPickerBtn").classList.remove("open");
   $("skuPickerDrawer").classList.remove("open");
-  // เปิดขั้นที่ 2 (ประเภท/รุ่น) ต่อให้อัตโนมัติ
   $("typePickerDrawer").classList.add("open");
   $("typePickerBtn").classList.add("open");
 };
@@ -604,7 +613,6 @@ window.selectType = typeKey => {
   }
   $("typePickerDrawer").classList.remove("open");
   $("typePickerBtn").classList.remove("open");
-  // เปิดขั้นที่ 3 (กลิ่น/รสชาติ) ต่อให้อัตโนมัติ
   $("skuPickerDrawer").classList.add("open");
 };
 
@@ -702,13 +710,14 @@ function renderProdList() {
 
   $("prodListTitle").textContent = `รายการสินค้าทั้งหมด (${list.length})`;
   $("prodList").innerHTML = list.map(p => {
-    const isHidden = p.active === 0 || p.active === false;
+    const stockNum = Number(p.stock ?? 0);
+    const isOutOfStock = stockNum <= 0 || p.active === 0 || p.active === false;
     const catKey = p.category || p.cat || "other";
     const imgUrl = p.cover_image || p.coverImage || p.img || "";
     const salePrice = Number(p.sale_price ?? p.salePrice ?? p.price ?? 0);
     const origPrice = Number(p.price ?? 0);
     return `
-      <div class="item" style="${isHidden ? 'opacity:0.55;' : ''}">
+      <div class="item" style="${isOutOfStock ? 'opacity:0.78;' : ''}">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
           <div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--muted)">
             ${imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : 'ไม่มีรูป'}
@@ -718,8 +727,9 @@ function renderProdList() {
               <b>${p.name}</b>
               <span class="pill">${p.sku || '-'}</span>
               <span class="pill muted">${CAT_MAP[catKey] || catKey}</span>
-              <span class="pill">สต็อก ${p.stock ?? 0}</span>
-              ${isHidden ? '<span class="pill gold">ซ่อนอยู่</span>' : ''}
+              ${isOutOfStock
+                ? '<span class="pill red">สินค้าหมด</span>'
+                : `<span class="pill">สต็อก ${stockNum}</span>`}
             </div>
             <div style="font-size:.73rem;color:var(--muted);margin-top:3px">
               ราคา ${salePrice.toLocaleString()} ฿ ${origPrice > salePrice ? `<s style="opacity:.6">${origPrice.toLocaleString()} ฿</s>` : ''} • ${p.description || p.desc || 'ไม่มีรายละเอียด'}
@@ -727,7 +737,7 @@ function renderProdList() {
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-shrink:0">
-          <button type="button" class="btn xs ghost" onclick="toggleProd('${p.id}', ${isHidden ? 1 : 0})">${isHidden ? 'แสดง' : 'ซ่อน'}</button>
+          <button type="button" class="btn xs ${isOutOfStock ? 'accent' : 'warn'}" onclick="toggleProdStock('${p.id}', ${isOutOfStock ? 1 : 0})">${isOutOfStock ? 'เติมสต็อก' : 'ตั้งหมด'}</button>
           <button type="button" class="btn xs ghost" onclick="editProd('${p.id}')">แก้ไข</button>
           <button type="button" class="btn xs danger" onclick="delProd('${p.id}')">ลบ</button>
         </div>
@@ -748,11 +758,11 @@ window.editProd = id => {
   $("pCat").value = p.category || p.cat || "disposable";
   $("pSalePrice").value = p.sale_price ?? p.salePrice ?? p.price ?? "";
   $("pOrigPrice").value = p.price ?? "";
-  $("pStock").value = p.stock ?? 0;
+  const st = Number(p.stock ?? 0);
+  $("pStock").value = st;
   $("pImg").value = p.cover_image || p.coverImage || p.img || "";
   $("pDesc").value = p.description || p.desc || "";
-  $("pActive").value = (p.active === 0 || p.active === false) ? "0" : "1";
-  // เดาประเภทสินค้าจาก SKU หรือใช้ค่าแรกของหมวด
+  $("pActive").value = (st <= 0 || p.active === 0 || p.active === false) ? "0" : "1";
   const editCat = $("pCat").value;
   const editSku = ($("pSku").value || "").toUpperCase();
   const catTypes = PRODUCT_TYPES[editCat] || [];
@@ -765,9 +775,40 @@ window.editProd = id => {
   document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
 };
 
-window.toggleProd = async (id, nextActive) => {
-  const res = await apiFetch("/products", { method:"PATCH", body: JSON.stringify({ id, active: Boolean(nextActive) }) });
-  if (!res.ok) { alert("อัปเดตสถานะไม่สำเร็จ กรุณาเช็กว่า Backend รองรับ PATCH /api/admin/products"); return; }
+// เปลี่ยนจากซ่อน เป็นตั้ง "สินค้าหมด" (stock = 0, active = true) หรือเติมสต็อก
+window.toggleProdStock = async (id, makeInStock) => {
+  let nextStock = 0;
+  if (makeInStock) {
+    const val = prompt("กรอกจำนวนสต็อกที่ต้องการเติม:", "20");
+    if (val === null) return;
+    nextStock = Math.max(1, Math.floor(Number(val) || 0));
+  }
+  const p = allProds.find(x => String(x.id) === String(id));
+  const payload = {
+    id,
+    stock: nextStock,
+    active: true,
+    ...(p ? {
+      name: p.name,
+      sku: p.sku,
+      cat: p.category || p.cat || "other",
+      category: p.category || p.cat || "other",
+      price: Number(p.price ?? 0),
+      salePrice: Number(p.sale_price ?? p.salePrice ?? p.price ?? 0),
+      img: p.cover_image || p.coverImage || p.img || "",
+      coverImage: p.cover_image || p.coverImage || p.img || "",
+      desc: p.description || p.desc || ""
+    } : {})
+  };
+  let res = await apiFetch("/products", { method:"PATCH", body: JSON.stringify(payload) });
+  if (res.status === 405 || res.status === 404) {
+    res = await apiFetch("/products", { method:"POST", body: JSON.stringify(payload) });
+  }
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    alert(`อัปเดตสถานะไม่สำเร็จ (${res.status}): ${errText.slice(0, 120)}`);
+    return;
+  }
   boot();
 };
 
@@ -776,25 +817,64 @@ window.delProd = async id => { if (!confirm("ยืนยันลบสิน�
 $("saveProdBtn").onclick = async () => {
   const salePrice = Number($("pSalePrice").value) || 0;
   const origPrice = Number($("pOrigPrice").value) || salePrice;
+  const isOut = $("pActive").value === "0";
+  const stock = isOut ? 0 : Math.max(0, Math.floor(Number($("pStock").value) || 0));
+  const imgPath = $("pImg").value.trim();
+  const descText = $("pDesc").value.trim();
+
+  // ส่ง active: true เสมอเพื่อให้สินค้าหมดยังคงแสดงป้าย "สินค้าหมด" บนหน้าร้าน
   const body = {
     ...(editingProdId ? { id: editingProdId } : {}),
     name: $("pName").value.trim(),
-    sku: $("pSku").value.trim(),
+    sku: $("pSku").value.trim().toUpperCase(),
     cat: $("pCat").value,
     category: $("pCat").value,
     salePrice,
+    sale_price: salePrice,
     price: origPrice,
-    stock: Number($("pStock").value) || 0,
-    img: $("pImg").value.trim(),
-    coverImage: $("pImg").value.trim(),
-    desc: $("pDesc").value.trim(),
-    active: $("pActive").value === "1"
+    stock,
+    img: imgPath,
+    coverImage: imgPath,
+    cover_image: imgPath,
+    desc: descText,
+    description: descText,
+    active: true
   };
-  const method = editingProdId ? "PATCH" : "POST";
-  const res = await apiFetch("/products", { method, body: JSON.stringify(body) });
-  $("prodMsg").textContent = res.ok ? (editingProdId ? "อัปเดตสินค้าเรียบร้อย" : "เพิ่มสินค้าเรียบร้อย") : "บันทึกไม่สำเร็จ";
-  $("prodMsg").className = res.ok ? "msg ok" : "msg err";
-  if (res.ok) { resetProdForm(); boot(); }
+
+  const btn = $("saveProdBtn");
+  btn.disabled = true;
+  $("prodMsg").textContent = "กำลังบันทึก...";
+  $("prodMsg").className = "msg";
+
+  try {
+    const method = editingProdId ? "PATCH" : "POST";
+    let res = await apiFetch("/products", { method, body: JSON.stringify(body) });
+    // Fallback หาก Backend ไม่รองรับ PATCH ให้ลอง POST (Upsert ตาม id/sku)
+    if (method === "PATCH" && (res.status === 405 || res.status === 404)) {
+      res = await apiFetch("/products", { method: "POST", body: JSON.stringify(body) });
+    }
+    const raw = await res.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch (e) {}
+
+    if (res.ok && data.ok !== false) {
+      $("prodMsg").textContent = stock === 0
+        ? "บันทึกสำเร็จ • ตั้งสถานะเป็น 'สินค้าหมด' เรียบร้อย"
+        : (editingProdId ? "อัปเดตสินค้าเรียบร้อย" : "เพิ่มสินค้าเรียบร้อย");
+      $("prodMsg").className = "msg ok";
+      resetProdForm();
+      boot();
+    } else {
+      const reason = data.error || raw.slice(0, 140) || "ไม่ทราบสาเหตุ";
+      $("prodMsg").textContent = `บันทึกไม่สำเร็จ (${res.status}): ${reason}`;
+      $("prodMsg").className = "msg err";
+    }
+  } catch (err) {
+    $("prodMsg").textContent = `บันทึกไม่สำเร็จ: ${err.message}`;
+    $("prodMsg").className = "msg err";
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 /* Orders & Shipping Subsystem (แบบในวิดีโอ) */
