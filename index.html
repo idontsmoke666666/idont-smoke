@@ -486,6 +486,41 @@
   }
   .addr-select:focus { border-color: var(--primary); }
   .addr-select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* การ์ดแสดงที่อยู่ที่บันทึกไว้ในหน้าตะกร้า */
+  .saved-addr-card {
+    background: var(--surface-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .saved-addr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .saved-addr-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .saved-addr-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .addr-change-btn {
+    border: 1px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .addr-status-note {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
 </style>
 </head>
 <body>
@@ -632,20 +667,20 @@
             <input type="tel" id="accShipPhone" class="pay-input" placeholder="เบอร์โทรศัพท์ติดต่อ">
             <input type="text" id="accAddrLine" class="pay-input" placeholder="บ้านเลขที่ หมู่ ซอย ถนน">
             <div class="addr-row-2">
-              <select id="accProvince" class="addr-select" onchange="onProvinceChange()">
+              <select id="accProvince" class="addr-select" onchange="onCascadingProvinceChange('acc')">
                 <option value="">เลือกจังหวัด</option>
               </select>
-              <select id="accDistrict" class="addr-select" onchange="onDistrictChange()" disabled>
+              <select id="accDistrict" class="addr-select" onchange="onCascadingDistrictChange('acc')" disabled>
                 <option value="">เลือกอำเภอ/เขต</option>
               </select>
             </div>
             <div class="addr-row-2">
-              <select id="accSubdistrict" class="addr-select" onchange="onSubdistrictChange()" disabled>
+              <select id="accSubdistrict" class="addr-select" onchange="onCascadingSubdistrictChange('acc')" disabled>
                 <option value="">เลือกตำบล/แขวง</option>
               </select>
               <input type="text" id="accZipcode" class="pay-input" placeholder="รหัสไปรษณีย์" readonly>
             </div>
-            <button type="button" class="cta-btn" style="margin-top:4px" onclick="saveAccountAddress()">บันทึกที่อยู่จัดส่ง</button>
+            <button type="button" class="cta-btn" style="margin-top:4px" onclick="saveAddressFromPrefix('acc')">บันทึกที่อยู่จัดส่ง</button>
           </div>
         </div>
         <div class="card-panel">
@@ -718,11 +753,44 @@
         <button class="p-select-btn" id="clearCartBtn">ล้างตะกร้า</button>
       </div>
       <div id="cartList"></div>
-      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:7px">
-        <div style="font-size:12.5px;font-weight:800">ข้อมูลจัดส่ง</div>
-        <input type="text" id="shipNameInput" class="pay-input" placeholder="ชื่อผู้รับ">
-        <input type="tel" id="shipPhoneInput" class="pay-input" placeholder="เบอร์โทรศัพท์ติดต่อ">
-        <textarea id="shipAddrInput" class="pay-input" rows="2" placeholder="ที่อยู่จัดส่ง (บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์)"></textarea>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:12.5px;font-weight:800">ข้อมูลจัดส่ง</span>
+          <button type="button" class="addr-change-btn hidden" id="cartChangeAddrBtn" onclick="toggleCartAddressEdit(true)">เปลี่ยนที่อยู่</button>
+        </div>
+
+        <div id="cartSavedAddrCard" class="saved-addr-card hidden">
+          <div class="saved-addr-head">
+            <span class="saved-addr-name" id="cartSavedName"></span>
+          </div>
+          <div class="saved-addr-text" id="cartSavedPhone"></div>
+          <div class="saved-addr-text" id="cartSavedAddr"></div>
+        </div>
+
+        <div id="cartAddrEditForm" class="addr-form-grid">
+          <input type="text" id="cartShipName" class="pay-input" placeholder="ชื่อผู้รับ">
+          <input type="tel" id="cartShipPhone" class="pay-input" placeholder="เบอร์โทรศัพท์ติดต่อ">
+          <input type="text" id="cartAddrLine" class="pay-input" placeholder="บ้านเลขที่ หมู่ ซอย ถนน">
+          <div class="addr-row-2">
+            <select id="cartProvince" class="addr-select" onchange="onCascadingProvinceChange('cart')">
+              <option value="">เลือกจังหวัด</option>
+            </select>
+            <select id="cartDistrict" class="addr-select" onchange="onCascadingDistrictChange('cart')" disabled>
+              <option value="">เลือกอำเภอ/เขต</option>
+            </select>
+          </div>
+          <div class="addr-row-2">
+            <select id="cartSubdistrict" class="addr-select" onchange="onCascadingSubdistrictChange('cart')" disabled>
+              <option value="">เลือกตำบล/แขวง</option>
+            </select>
+            <input type="text" id="cartZipcode" class="pay-input" placeholder="รหัสไปรษณีย์" readonly>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:2px">
+            <button type="button" class="btn-soft-cancel hidden" id="cartCancelAddrBtn" onclick="toggleCartAddressEdit(false)" style="flex:1;padding:10px">ยกเลิก</button>
+            <button type="button" class="cta-btn" style="margin-top:0;flex:2;padding:10px;font-size:13px" onclick="saveAddressFromPrefix('cart')">ใช้ที่อยู่นี้</button>
+          </div>
+        </div>
+        <div id="addrDataSourceNote" class="addr-status-note"></div>
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
@@ -1350,14 +1418,7 @@ function updateCartBadge() {
 
 function renderCart() {
   const listEl = document.getElementById("cartList");
-  try {
-    const last = JSON.parse(localStorage.getItem("ids_last_addr") || "null");
-    if (last) {
-      if (!document.getElementById("shipNameInput").value) document.getElementById("shipNameInput").value = last.shippingName || "";
-      if (!document.getElementById("shipPhoneInput").value) document.getElementById("shipPhoneInput").value = last.shippingPhone || "";
-      if (!document.getElementById("shipAddrInput").value) document.getElementById("shipAddrInput").value = last.shippingAddress || "";
-    }
-  } catch (e) {}
+  syncCartAddressView();
 
   if (!cart.length) {
     listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
@@ -1375,13 +1436,19 @@ function chgQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1)
 document.getElementById("checkoutBtn").onclick = async () => {
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนสั่งซื้อ"); }
   if (!cart.length) return;
-  const shippingName = document.getElementById("shipNameInput").value.trim();
-  const shippingPhone = document.getElementById("shipPhoneInput").value.trim();
-  const shippingAddress = document.getElementById("shipAddrInput").value.trim();
-  if (!shippingName || !shippingPhone || !shippingAddress) {
-    return showToast("กรุณากรอกชื่อ เบอร์โทร และที่อยู่จัดส่งให้ครบ");
+
+  const editForm = document.getElementById("cartAddrEditForm");
+  let saved = getSavedAddress();
+  if (editForm && !editForm.classList.contains("hidden")) {
+    const ok = saveAddressFromPrefix("cart", true);
+    if (!ok) return;
+    saved = getSavedAddress();
   }
-  localStorage.setItem("ids_last_addr", JSON.stringify({ shippingName, shippingPhone, shippingAddress }));
+  if (!saved || !saved.shippingName || !saved.shippingPhone || !saved.shippingAddress) {
+    toggleCartAddressEdit(true);
+    return showToast("กรุณากรอกและเลือกที่อยู่จัดส่งให้ครบ");
+  }
+  const { shippingName, shippingPhone, shippingAddress } = saved;
 
   const res = await fetch(`${API_BASE}/orders`, {
     method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
@@ -1446,29 +1513,39 @@ function renderOrders() {
   }).join("");
 }
 
-// ข้อมูลที่อยู่ไทยสำหรับ Cascading Dropdown (จังหวัด > อำเภอ > ตำบล > รหัสไปรษณีย์)
-const TH_ADDR_DATA = [
+// ข้อมูลที่อยู่ไทยสำหรับ Cascading Dropdown (ดึงครบ 77 จังหวัดจาก JSON มาตรฐาน พร้อมข้อมูลสำรอง)
+let TH_ADDR_DATA = [
+  {
+    province: "สระบุรี",
+    districts: [
+      { name: "เมืองสระบุรี", subdistricts: [{ name: "ปากเพรียว", zip: "18000" }, { name: "ดาวเรือง", zip: "18000" }, { name: "ตะกุด", zip: "18000" }, { name: "นาโฉง", zip: "18000" }, { name: "โคกสว่าง", zip: "18000" }, { name: "หนองโน", zip: "18000" }, { name: "หนองยาว", zip: "18000" }] },
+      { name: "พระพุทธบาท", subdistricts: [{ name: "พระพุทธบาท", zip: "18120" }, { name: "พุกร่าง", zip: "18120" }, { name: "ขุนโขลน", zip: "18120" }, { name: "ธารเกษม", zip: "18120" }, { name: "นายาว", zip: "18120" }, { name: "หนองแก", zip: "18120" }, { name: "ห้วยป่าหวาย", zip: "18120" }, { name: "เขาวง", zip: "18120" }] },
+      { name: "แก่งคอย", subdistricts: [{ name: "แก่งคอย", zip: "18110" }, { name: "ทับกวาง", zip: "18260" }, { name: "บ้านป่า", zip: "18110" }, { name: "ตาลเดี่ยว", zip: "18110" }] },
+      { name: "หนองแค", subdistricts: [{ name: "หนองแค", zip: "18140" }, { name: "หินกอง", zip: "18230" }, { name: "ห้วยขมิ้น", zip: "18230" }] },
+      { name: "มวกเหล็ก", subdistricts: [{ name: "มวกเหล็ก", zip: "18180" }, { name: "มิตรภาพ", zip: "18180" }] }
+    ]
+  },
   {
     province: "กรุงเทพมหานคร",
     districts: [
       { name: "ปทุมวัน", subdistricts: [{ name: "ลุมพินี", zip: "10330" }, { name: "ปทุมวัน", zip: "10330" }, { name: "รองเมือง", zip: "10330" }] },
       { name: "จตุจักร", subdistricts: [{ name: "ลาดยาว", zip: "10900" }, { name: "จอมพล", zip: "10900" }, { name: "จตุจักร", zip: "10900" }] },
-      { name: "วัฒนา", subdistricts: [{ name: "คลองเตยเหนือ", zip: "10110" }, { name: "คลองตันเหนือ", zip: "10110" }, { name: "พระโขนงเหนือ", zip: "10110" }] }
-    ]
-  },
-  {
-    province: "สระบุรี",
-    districts: [
-      { name: "เมืองสระบุรี", subdistricts: [{ name: "ปากเพรียว", zip: "18000" }, { name: "ดาวเรือง", zip: "18000" }, { name: "ตะกุด", zip: "18000" }] },
-      { name: "แก่งคอย", subdistricts: [{ name: "แก่งคอย", zip: "18110" }, { name: "ทับกวาง", zip: "18260" }, { name: "บ้านป่า", zip: "18110" }] },
-      { name: "หนองแค", subdistricts: [{ name: "หนองแค", zip: "18140" }, { name: "หินกอง", zip: "18230" }] }
+      { name: "วัฒนา", subdistricts: [{ name: "คลองเตยเหนือ", zip: "10110" }, { name: "คลองตันเหนือ", zip: "10110" }, { name: "พระโขนงเหนือ", zip: "10110" }] },
+      { name: "บางรัก", subdistricts: [{ name: "สีลม", zip: "10500" }, { name: "สุริยวงศ์", zip: "10500" }, { name: "มหาพฤฒาราม", zip: "10500" }] }
     ]
   },
   {
     province: "นนทบุรี",
     districts: [
-      { name: "เมืองนนทบุรี", subdistricts: [{ name: "สวนใหญ่", zip: "11000" }, { name: "บางกระสอ", zip: "11000" }] },
-      { name: "ปากเกร็ด", subdistricts: [{ name: "ปากเกร็ด", zip: "11120" }, { name: "บางพูด", zip: "11120" }] }
+      { name: "เมืองนนทบุรี", subdistricts: [{ name: "สวนใหญ่", zip: "11000" }, { name: "บางกระสอ", zip: "11000" }, { name: "ท่าทราย", zip: "11000" }] },
+      { name: "ปากเกร็ด", subdistricts: [{ name: "ปากเกร็ด", zip: "11120" }, { name: "บางพูด", zip: "11120" }, { name: "คลองเกลือ", zip: "11120" }] }
+    ]
+  },
+  {
+    province: "ปทุมธานี",
+    districts: [
+      { name: "คลองหลวง", subdistricts: [{ name: "คลองหนึ่ง", zip: "12120" }, { name: "คลองสอง", zip: "12120" }] },
+      { name: "ธัญบุรี", subdistricts: [{ name: "ประชาธิปัตย์", zip: "12130" }, { name: "บึงยี่โถ", zip: "12130" }] }
     ]
   },
   {
@@ -1478,34 +1555,80 @@ const TH_ADDR_DATA = [
     ]
   }
 ];
+let TH_ADDR_LOADED_FULL = false;
+
+function getSavedAddress() {
+  try {
+    return JSON.parse(localStorage.getItem("ids_last_addr") || "null");
+  } catch (e) {
+    return null;
+  }
+}
+
+async function loadFullThaiAddressData() {
+  if (TH_ADDR_LOADED_FULL) return;
+  try {
+    const res = await fetch("https://raw.githubusercontent.com/kongvut/thai-province-data/master/api_province_with_amphure_tambon.json");
+    if (!res.ok) return;
+    const raw = await res.json();
+    if (!Array.isArray(raw) || !raw.length) return;
+    TH_ADDR_DATA = raw.map(p => ({
+      province: p.name_th,
+      districts: (p.amphure || []).map(d => ({
+        name: d.name_th,
+        subdistricts: (d.tambon || []).map(s => ({
+          name: s.name_th,
+          zip: String(s.zip_code || "")
+        }))
+      }))
+    })).sort((a, b) => a.province.localeCompare(b.province, "th"));
+    TH_ADDR_LOADED_FULL = true;
+    const note = document.getElementById("addrDataSourceNote");
+    if (note) note.textContent = "ฐานข้อมูลที่อยู่ครบ 77 จังหวัด";
+    populateAddressForm("acc", getSavedAddress());
+    populateAddressForm("cart", getSavedAddress());
+  } catch (e) {
+    // ใช้ข้อมูลสำรองในเครื่องต่อไปหากโหลดออนไลน์ไม่สำเร็จ
+  }
+}
 
 function initAccountAddressForm() {
-  const provEl = document.getElementById("accProvince");
+  populateAddressForm("acc", getSavedAddress());
+  populateAddressForm("cart", getSavedAddress());
+  syncCartAddressView();
+  loadFullThaiAddressData();
+}
+
+function populateAddressForm(prefix, saved) {
+  const provEl = document.getElementById(prefix + "Province");
   if (!provEl) return;
 
   provEl.innerHTML = `<option value="">เลือกจังหวัด</option>` +
     TH_ADDR_DATA.map(p => `<option value="${p.province}">${p.province}</option>`).join("");
 
-  try {
-    const saved = JSON.parse(localStorage.getItem("ids_last_addr") || "null");
-    if (saved) {
-      document.getElementById("accShipName").value = saved.shippingName || "";
-      document.getElementById("accShipPhone").value = saved.shippingPhone || "";
-      document.getElementById("accAddrLine").value = saved.addressLine || "";
-      if (saved.province) {
-        provEl.value = saved.province;
-        onProvinceChange(saved.district || "", saved.subdistrict || "", saved.zipcode || "");
-      }
-      document.getElementById("addrSavedBadge").textContent = "บันทึกแล้ว";
+  if (saved) {
+    const nameEl = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName");
+    const phoneEl = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone");
+    const lineEl = document.getElementById(prefix + "AddrLine");
+    if (nameEl) nameEl.value = saved.shippingName || "";
+    if (phoneEl) phoneEl.value = saved.shippingPhone || "";
+    if (lineEl) lineEl.value = saved.addressLine || "";
+    if (saved.province) {
+      provEl.value = saved.province;
+      onCascadingProvinceChange(prefix, saved.district || "", saved.subdistrict || "", saved.zipcode || "");
     }
-  } catch (e) {}
+    if (prefix === "acc") {
+      const badge = document.getElementById("addrSavedBadge");
+      if (badge) badge.textContent = "บันทึกแล้ว";
+    }
+  }
 }
 
-function onProvinceChange(presetDistrict = "", presetSubdistrict = "", presetZip = "") {
-  const provName = document.getElementById("accProvince").value;
-  const distEl = document.getElementById("accDistrict");
-  const subEl = document.getElementById("accSubdistrict");
-  const zipEl = document.getElementById("accZipcode");
+function onCascadingProvinceChange(prefix, presetDistrict = "", presetSubdistrict = "", presetZip = "") {
+  const provName = document.getElementById(prefix + "Province").value;
+  const distEl = document.getElementById(prefix + "District");
+  const subEl = document.getElementById(prefix + "Subdistrict");
+  const zipEl = document.getElementById(prefix + "Zipcode");
 
   subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`;
   subEl.disabled = true;
@@ -1524,15 +1647,15 @@ function onProvinceChange(presetDistrict = "", presetSubdistrict = "", presetZip
 
   if (presetDistrict) {
     distEl.value = presetDistrict;
-    onDistrictChange(presetSubdistrict, presetZip);
+    onCascadingDistrictChange(prefix, presetSubdistrict, presetZip);
   }
 }
 
-function onDistrictChange(presetSubdistrict = "", presetZip = "") {
-  const provName = document.getElementById("accProvince").value;
-  const distName = document.getElementById("accDistrict").value;
-  const subEl = document.getElementById("accSubdistrict");
-  const zipEl = document.getElementById("accZipcode");
+function onCascadingDistrictChange(prefix, presetSubdistrict = "", presetZip = "") {
+  const provName = document.getElementById(prefix + "Province").value;
+  const distName = document.getElementById(prefix + "District").value;
+  const subEl = document.getElementById(prefix + "Subdistrict");
+  const zipEl = document.getElementById(prefix + "Zipcode");
 
   zipEl.value = "";
   const provObj = TH_ADDR_DATA.find(p => p.province === provName);
@@ -1554,26 +1677,27 @@ function onDistrictChange(presetSubdistrict = "", presetZip = "") {
   }
 }
 
-function onSubdistrictChange() {
-  const subEl = document.getElementById("accSubdistrict");
-  document.getElementById("accZipcode").value = subEl.selectedOptions[0]?.dataset?.zip || "";
+function onCascadingSubdistrictChange(prefix) {
+  const subEl = document.getElementById(prefix + "Subdistrict");
+  document.getElementById(prefix + "Zipcode").value = subEl.selectedOptions[0]?.dataset?.zip || "";
 }
 
-function saveAccountAddress() {
-  const shippingName = document.getElementById("accShipName").value.trim();
-  const shippingPhone = document.getElementById("accShipPhone").value.trim();
-  const addressLine = document.getElementById("accAddrLine").value.trim();
-  const province = document.getElementById("accProvince").value;
-  const district = document.getElementById("accDistrict").value;
-  const subdistrict = document.getElementById("accSubdistrict").value;
-  const zipcode = document.getElementById("accZipcode").value.trim();
+function saveAddressFromPrefix(prefix, silent = false) {
+  const shippingName = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName").value.trim();
+  const shippingPhone = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone").value.trim();
+  const addressLine = document.getElementById(prefix + "AddrLine").value.trim();
+  const province = document.getElementById(prefix + "Province").value;
+  const district = document.getElementById(prefix + "District").value;
+  const subdistrict = document.getElementById(prefix + "Subdistrict").value;
+  const zipcode = document.getElementById(prefix + "Zipcode").value.trim();
 
   if (!shippingName || !shippingPhone || !addressLine || !province || !district || !subdistrict || !zipcode) {
-    return showToast("กรุณากรอกและเลือกที่อยู่ให้ครบทุกช่อง");
+    showToast("กรุณากรอกและเลือกที่อยู่ให้ครบทุกช่อง");
+    return false;
   }
 
   const shippingAddress = `${addressLine} ต.${subdistrict} อ.${district} จ.${province} ${zipcode}`;
-  localStorage.setItem("ids_last_addr", JSON.stringify({
+  const obj = {
     shippingName,
     shippingPhone,
     addressLine,
@@ -1582,10 +1706,57 @@ function saveAccountAddress() {
     subdistrict,
     zipcode,
     shippingAddress
-  }));
+  };
+  localStorage.setItem("ids_last_addr", JSON.stringify(obj));
 
-  document.getElementById("addrSavedBadge").textContent = "บันทึกแล้ว";
-  showToast("บันทึกที่อยู่จัดส่งเรียบร้อยแล้ว");
+  const badge = document.getElementById("addrSavedBadge");
+  if (badge) badge.textContent = "บันทึกแล้ว";
+  populateAddressForm("acc", obj);
+  populateAddressForm("cart", obj);
+  syncCartAddressView();
+  if (!silent) showToast("บันทึกที่อยู่จัดส่งเรียบร้อยแล้ว");
+  return true;
+}
+
+function syncCartAddressView() {
+  const saved = getSavedAddress();
+  const card = document.getElementById("cartSavedAddrCard");
+  const form = document.getElementById("cartAddrEditForm");
+  const changeBtn = document.getElementById("cartChangeAddrBtn");
+  const cancelBtn = document.getElementById("cartCancelAddrBtn");
+  if (!card || !form) return;
+
+  if (saved && saved.shippingName && saved.shippingPhone && saved.shippingAddress) {
+    document.getElementById("cartSavedName").textContent = saved.shippingName;
+    document.getElementById("cartSavedPhone").textContent = `โทร: ${saved.shippingPhone}`;
+    document.getElementById("cartSavedAddr").textContent = saved.shippingAddress;
+    card.classList.remove("hidden");
+    form.classList.add("hidden");
+    changeBtn.classList.remove("hidden");
+    cancelBtn.classList.remove("hidden");
+  } else {
+    card.classList.add("hidden");
+    form.classList.remove("hidden");
+    changeBtn.classList.add("hidden");
+    cancelBtn.classList.add("hidden");
+  }
+}
+
+function toggleCartAddressEdit(editing) {
+  const saved = getSavedAddress();
+  const card = document.getElementById("cartSavedAddrCard");
+  const form = document.getElementById("cartAddrEditForm");
+  const changeBtn = document.getElementById("cartChangeAddrBtn");
+  const cancelBtn = document.getElementById("cartCancelAddrBtn");
+  if (editing) {
+    populateAddressForm("cart", saved);
+    card.classList.add("hidden");
+    form.classList.remove("hidden");
+    changeBtn.classList.add("hidden");
+    if (saved) cancelBtn.classList.remove("hidden");
+  } else {
+    syncCartAddressView();
+  }
 }
 
 function renderWallet() {
