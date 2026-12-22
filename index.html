@@ -1565,6 +1565,19 @@ function getSavedAddress() {
   }
 }
 
+function getThText(item, keys) {
+  if (!item || typeof item !== "object") return "";
+  for (const k of keys) {
+    const val = item[k];
+    if (typeof val === "string" && val.trim()) return val.trim();
+    if (val && typeof val === "object") {
+      if (typeof val.th === "string" && val.th.trim()) return val.th.trim();
+      if (typeof val.name_th === "string" && val.name_th.trim()) return val.name_th.trim();
+    }
+  }
+  return "";
+}
+
 async function loadFullThaiAddressData() {
   if (TH_ADDR_LOADED_FULL) return;
 
@@ -1596,12 +1609,12 @@ async function loadFullThaiAddressData() {
       }
 
       const mapped = list.map(p => ({
-        province: String(p?.name_th || p?.province || p?.name || p?.PROVINCE_NAME || "").trim(),
-        districts: (p?.districts || p?.amphure || []).map(d => ({
-          name: String(d?.name_th || d?.district || d?.name || d?.AMPHUR_NAME || "").trim(),
-          subdistricts: (d?.sub_districts || d?.tambon || []).map(s => ({
-            name: String(s?.name_th || s?.subdistrict || s?.name || s?.DISTRICT_NAME || "").trim(),
-            zip: String(s?.zip_code || s?.zip || s?.POSTCODE || "").trim()
+        province: getThText(p, ["name_th", "PROVINCE_NAME", "name", "province"]),
+        districts: (Array.isArray(p?.districts) ? p.districts : (Array.isArray(p?.amphure) ? p.amphure : [])).map(d => ({
+          name: getThText(d, ["name_th", "AMPHUR_NAME", "name", "district"]),
+          subdistricts: (Array.isArray(d?.sub_districts) ? d.sub_districts : (Array.isArray(d?.tambon) ? d.tambon : [])).map(s => ({
+            name: getThText(s, ["name_th", "DISTRICT_NAME", "name", "subdistrict", "tambon"]),
+            zip: String(s?.zip_code ?? s?.zip ?? s?.POSTCODE ?? "").trim()
           })).filter(s => s.name)
         })).filter(d => d.name)
       })).filter(p => p.province);
