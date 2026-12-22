@@ -298,16 +298,18 @@
   .section-count { font-size: 12px; color: var(--muted); }
 
   .product-grid { padding: 0 16px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); cursor: pointer; }
+  .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease; }
+  .p-card:active { transform: scale(0.98); }
   .p-visual { height: 126px; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; overflow: hidden; background: var(--primary-soft); }
   .p-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .p-sub-badge { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, 0.92); color: #1c182a; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; z-index: 2; }
-  .p-stock-mini { position: absolute; top: 8px; right: 8px; background: var(--success-bg); color: var(--success); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 99px; z-index: 2; }
+  .p-sub-badge { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, 0.94); color: #1c182a; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .p-stock-mini { position: absolute; top: 8px; right: 8px; background: var(--success-bg); color: var(--success); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; z-index: 2; }
+  .p-stock-mini.out { background: var(--danger-bg); color: var(--danger); }
   .p-title { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
   .p-desc { font-size: 11px; color: var(--muted); margin: 0 0 10px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .p-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+  .p-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 6px; }
   .p-price { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
-  .p-select-btn { background: var(--primary-soft); color: var(--primary-dark); border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .p-select-btn { background: var(--primary-soft); color: var(--primary-dark); border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
   .subpage-wrap { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
   .card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px; box-shadow: var(--shadow); }
@@ -380,6 +382,7 @@
   .sheet-handle { width: 44px; height: 5px; background: var(--border); border-radius: 99px; margin: 0 auto; }
   .sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
   .cta-btn { width: 100%; border: none; border-radius: 13px; padding: 13px; font-size: 14.5px; font-weight: 800; color: #fff; background: var(--primary); cursor: pointer; margin-top: 8px; }
+  .cta-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
   .modal-close-light { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .aff-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .aff-top-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -387,10 +390,18 @@
   .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .order-id { font-size: 13px; font-weight: 800; }
   .order-status { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #b45309; }
+
+  /* Flavor Grid (แบบเก่าตามภาพอ้างอิง 3) */
+  .flavor-label { font-size: 13px; font-weight: 800; margin: 0 0 8px; color: var(--text); }
   .flavor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-  .f-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; color: var(--text); }
-  .f-btn.active { background: var(--primary-soft); border-color: var(--primary); }
-  .f-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  .f-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.14s ease; min-height: 44px; }
+  .f-btn.active { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 2px 10px rgba(124, 92, 191, 0.18); }
+  .f-btn.out { opacity: 0.52; background: var(--surface-soft); }
+  .f-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .f-name { font-size: 12px; font-weight: 700; line-height: 1.25; }
+  .f-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .f-tag-new { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #fef3c7; color: #b45309; }
+  .f-tag-out { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--danger-bg); color: var(--danger); }
 
   .toast { position: fixed; bottom: calc(146px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: #231f34; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 120; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -434,79 +445,15 @@
     50% { background-position: -20% 0; }
     100% { background-position: 120% 0; }
   }
-  .pwa-float-card.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-    pointer-events: auto;
-  }
-  .pwa-icon-box {
-    position: relative;
-    z-index: 1;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary), #5a3a9e);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: 0 5px 14px rgba(124, 92, 191, 0.42);
-  }
+  .pwa-float-card.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); pointer-events: auto; }
+  .pwa-icon-box { position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), #5a3a9e); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 5px 14px rgba(124, 92, 191, 0.42); }
   .pwa-text { position: relative; z-index: 1; min-width: 0; flex: 1; }
   .pwa-title { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pwa-sub { font-size: 10.5px; color: var(--pwa-sub); line-height: 1.28; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pwa-install-btn {
-    position: relative;
-    z-index: 1;
-    border: none;
-    border-radius: 12px;
-    padding: 8px 13px;
-    font-size: 11.5px;
-    font-weight: 800;
-    background: var(--pwa-btn-bg);
-    color: var(--pwa-btn-text);
-    cursor: pointer;
-    flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(124, 92, 191, 0.35);
-  }
-  .pwa-close-btn {
-    position: relative;
-    z-index: 1;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: none;
-    background: var(--pwa-close-bg);
-    color: var(--pwa-close-text);
-    font-size: 11px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    padding: 0;
-  }
-  .ios-step-row {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 11px 12px;
-    border-radius: 13px;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    margin-bottom: 8px;
-  }
-  .ios-step-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--primary-soft);
-    color: var(--primary-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+  .pwa-install-btn { position: relative; z-index: 1; border: none; border-radius: 12px; padding: 8px 13px; font-size: 11.5px; font-weight: 800; background: var(--pwa-btn-bg); color: var(--pwa-btn-text); cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(124, 92, 191, 0.35); }
+  .pwa-close-btn { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--pwa-close-bg); color: var(--pwa-close-text); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
+  .ios-step-row { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 13px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 8px; }
+  .ios-step-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -679,23 +626,25 @@
   </div>
 </div>
 
+<!-- Product Detail Modal (แยกกลุ่มตามภาพอ้างอิง 3) -->
 <div class="backdrop" id="productModal">
   <div class="sheet">
     <div class="sheet-drag-zone" data-close="productModal"><div class="sheet-handle"></div></div>
     <div class="sheet-scroll" id="productScroll">
-      <div id="previewBox" style="border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px">
-        <div id="previewRender"></div>
-        <div>
-          <div id="previewModel" style="font-size:11px;font-weight:800;color:var(--muted)"></div>
-          <h2 id="previewFlavor" style="font-size:19px;font-weight:800;margin:2px 0 6px"></h2>
-          <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.88);color:#1c182a;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
+      <div id="previewBox" style="border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px">
+        <div id="previewRender" style="flex-shrink:0"></div>
+        <div style="min-width:0">
+          <div id="previewModel" style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px"></div>
+          <h2 id="previewFlavor" style="font-size:18px;font-weight:800;margin:2px 0 6px;line-height:1.25"></h2>
+          <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.9);color:#1c182a;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
         <div id="sheetPrice" style="font-size:22px;font-weight:800"></div>
         <div id="sheetStock" style="background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px"></div>
       </div>
-      <p id="sheetSub" style="font-size:12.5px;color:var(--muted);margin:0 0 12px"></p>
+      <p id="sheetSub" style="font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.4"></p>
+      <div class="flavor-label" id="flavorGridLabel">เลือกกลิ่น / ตัวเลือก:</div>
       <div class="flavor-grid" id="flavorGrid"></div>
     </div>
     <button class="cta-btn" id="addToCartBtn">เพิ่มลงตะกร้า</button>
@@ -782,6 +731,210 @@ const SVG_ICONS = {
   logout: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`
 };
 
+/* =========================================================
+   นิยามรุ่น/ประเภทสินค้า สำหรับจัดกลุ่มแบบเก่า (ภาพอ้างอิง 2, 3)
+   ระบบจะจับกลุ่มสินค้าที่ดึงจาก /api/config เข้าใต้การ์ดรุ่นเดียวกันอัตโนมัติ
+   ========================================================= */
+const MODEL_CATALOG = [
+  {
+    key: "marbo_10k",
+    matchPrefixes: ["MBAR10K", "MARBO10K", "MARBO-10K"],
+    matchKeywords: ["10k", "10000", "แสนk"],
+    name: "Marbo Bar 10K",
+    modelCode: "MARBO 10K",
+    subTag: "10K",
+    cat: "disposable",
+    coverImage: "img/cover_10k.PNG",
+    desc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม",
+    actionWord: "เลือกกลิ่น"
+  },
+  {
+    key: "marbo_9k",
+    matchPrefixes: ["MBAR9K", "MARBO9K", "MARBO-9K"],
+    matchKeywords: ["9k", "9000"],
+    name: "Marbo Bar 9K",
+    modelCode: "MARBO 9K",
+    subTag: "9K",
+    cat: "disposable",
+    coverImage: "img/cover_9k.PNG",
+    desc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้",
+    actionWord: "เลือกกลิ่น"
+  },
+  {
+    key: "mswitch_pod",
+    matchPrefixes: ["MSWPOD", "MSW-POD"],
+    matchKeywords: ["m switch pod", "mswitch pod", "หัวพอต"],
+    name: "M Switch Pod",
+    modelCode: "MSWITCH POD",
+    subTag: "POD",
+    cat: "pod",
+    coverImage: "img/cover_pod.PNG",
+    desc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด",
+    actionWord: "เลือกกลิ่น"
+  },
+  {
+    key: "mswitch_kit",
+    matchPrefixes: ["MSWKIT", "MSW-KIT"],
+    matchKeywords: ["m switch kit", "mswitch kit", "ตัวเครื่อง"],
+    name: "M Switch Kit",
+    modelCode: "MSWITCH KIT",
+    subTag: "KIT",
+    cat: "device",
+    coverImage: "img/cover_kit.PNG",
+    desc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม",
+    actionWord: "เลือกสี"
+  }
+];
+
+const FLAVOR_COLOR_MAP = [
+  { kw: ["บลู", "blue"], color: "#3b82f6" },
+  { kw: ["เมนทอล", "menthol", "มิ้นต์", "mint", "ice"], color: "#10b981" },
+  { kw: ["แตงโม", "watermelon"], color: "#f43f5e" },
+  { kw: ["องุ่น", "grape", "เคียวโฮ"], color: "#8b5cf6" },
+  { kw: ["เบอร์รี่", "berry", "พิงก์"], color: "#ec4899" },
+  { kw: ["สตรอว์", "strawberry", "กีวี"], color: "#84cc16" },
+  { kw: ["โคล่า", "cola"], color: "#b45309" },
+  { kw: ["มะม่วง", "mango", "ส้ม", "orange", "พีช", "peach"], color: "#f59e0b" },
+  { kw: ["ลิ้นจี่", "lychee"], color: "#f472b6" },
+  { kw: ["มัทฉะ", "matcha", "ชาเขียว"], color: "#16a34a" },
+  { kw: ["ดำ", "black"], color: "#3f3f46" },
+  { kw: ["เงิน", "silver"], color: "#94a3b8" },
+  { kw: ["ม่วง", "purple"], color: "#a855f7" }
+];
+
+function guessFlavorColor(text, idx) {
+  const lower = String(text || "").toLowerCase();
+  for (const entry of FLAVOR_COLOR_MAP) {
+    if (entry.kw.some(k => lower.includes(k))) return entry.color;
+  }
+  const palette = ["#7c5cbf", "#3b82f6", "#ec4899", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
+  return palette[idx % palette.length];
+}
+
+function detectModelMeta(p) {
+  const skuUp = String(p.sku || "").toUpperCase();
+  const nameLo = String(p.name || "").toLowerCase();
+  const cat = p.category || p.cat || "other";
+
+  for (const m of MODEL_CATALOG) {
+    if (m.matchPrefixes.some(pre => skuUp.startsWith(pre))) return m;
+  }
+  for (const m of MODEL_CATALOG) {
+    if (m.matchKeywords.some(kw => nameLo.includes(kw))) return m;
+  }
+  // กรณีรุ่นใหม่ที่ไม่ได้อยู่ใน CATALOG: แยกจากเครื่องหมาย " - " ในชื่อสินค้า
+  const parts = String(p.name || "สินค้าทั่วไป").split(/\s*[-–]\s*/);
+  const baseName = parts[0].trim() || "สินค้าทั่วไป";
+  return {
+    key: `custom_${cat}_${baseName.toLowerCase().replace(/\s+/g, "_")}`,
+    name: baseName,
+    modelCode: baseName.toUpperCase(),
+    subTag: cat === "disposable" ? "POD" : cat === "device" ? "DEVICE" : cat === "pod" ? "TANK" : "ITEM",
+    cat,
+    coverImage: p.coverImage || p.cover_image || p.img || "",
+    desc: p.desc || p.description || "",
+    actionWord: "เลือกตัวเลือก"
+  };
+}
+
+function extractFlavorName(rawName, modelName) {
+  const s = String(rawName || "").trim();
+  const split = s.split(/\s*[-–]\s*/);
+  if (split.length >= 2) return split.slice(1).join(" - ").trim();
+  if (modelName && s.toLowerCase().startsWith(modelName.toLowerCase())) {
+    const rest = s.slice(modelName.length).replace(/^[\s\-–:]+/, "").trim();
+    if (rest) return rest;
+  }
+  return s || "มาตรฐาน";
+}
+
+function buildGroupedProducts(flatList) {
+  const visible = (flatList || []).filter(p => p.active !== 0 && p.active !== false);
+  const groupMap = new Map();
+
+  for (const p of visible) {
+    // ถ้า Backend ส่งมาเป็นก้อนที่มี variants อยู่แล้ว ให้ใช้ตรงๆ
+    if (Array.isArray(p.variants) && p.variants.length > 0) {
+      const gid = `srv_${p.id}`;
+      const totalStock = p.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+      groupMap.set(gid, {
+        id: gid,
+        isGroup: true,
+        name: p.name,
+        modelCode: p.modelCode || p.name.toUpperCase(),
+        subTag: p.subTag || p.category || p.cat || "ITEM",
+        category: p.category || p.cat || "other",
+        coverImage: p.coverImage || p.cover_image || p.img || "",
+        desc: p.desc || p.description || "",
+        price: Number(p.salePrice || p.sale_price || p.price || 0),
+        stock: totalStock || Number(p.stock || 0),
+        actionWord: "เลือกกลิ่น",
+        variants: p.variants.map((v, i) => ({
+          productId: v.productId || p.id,
+          code: v.code || p.sku || `V${i + 1}`,
+          name: v.name || "มาตรฐาน",
+          color: v.color || guessFlavorColor(v.name, i),
+          stock: Number(v.stock ?? 0),
+          price: Number(v.price ?? p.salePrice ?? p.sale_price ?? p.price ?? 0),
+          image: v.image || p.coverImage || p.cover_image || p.img || "",
+          isNew: Boolean(v.isNew)
+        }))
+      });
+      continue;
+    }
+
+    const meta = detectModelMeta(p);
+    if (!groupMap.has(meta.key)) {
+      groupMap.set(meta.key, {
+        id: meta.key,
+        isGroup: true,
+        name: meta.name,
+        modelCode: meta.modelCode,
+        subTag: meta.subTag,
+        category: meta.cat || p.category || p.cat || "other",
+        coverImage: meta.coverImage || p.coverImage || p.cover_image || p.img || "",
+        desc: meta.desc || p.desc || p.description || "",
+        price: Number(p.salePrice || p.sale_price || p.price || 0),
+        stock: 0,
+        actionWord: meta.actionWord || "เลือกกลิ่น",
+        variants: []
+      });
+    }
+
+    const g = groupMap.get(meta.key);
+    const vPrice = Number(p.salePrice || p.sale_price || p.price || 0);
+    const vStock = Number(p.stock ?? 0);
+    const flavorName = extractFlavorName(p.name, meta.name);
+    const vImg = p.coverImage || p.cover_image || p.img || g.coverImage || "";
+
+    g.stock += vStock;
+    if (g.price === 0 || (vPrice > 0 && vPrice < g.price)) g.price = vPrice;
+    if (!g.coverImage && vImg) g.coverImage = vImg;
+
+    g.variants.push({
+      productId: p.id,
+      code: p.sku || `SKU-${p.id}`,
+      name: flavorName,
+      color: guessFlavorColor(`${flavorName} ${p.sku || ""}`, g.variants.length),
+      stock: vStock,
+      price: vPrice,
+      image: vImg,
+      desc: p.desc || p.description || "",
+      isNew: Boolean(p.isNew)
+    });
+  }
+
+  return Array.from(groupMap.values());
+}
+
+const CAT_LABELS = {
+  all: "สินค้าทั้งหมด",
+  disposable: "ใช้แล้วทิ้ง",
+  device: "เครื่อง",
+  pod: "หัว-แทงค์",
+  other: "อื่นๆ"
+};
+
 function applyTheme(theme) {
   const mode = theme === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", mode);
@@ -849,9 +1002,7 @@ function initPwa() {
     showToast("ติดตั้งแอปลงเครื่องเรียบร้อยแล้ว");
   });
 
-  setTimeout(() => {
-    showPwaCard();
-  }, 550);
+  setTimeout(() => { showPwaCard(); }, 550);
 }
 async function triggerPwaInstall() {
   const card = document.getElementById("pwaFloatCard");
@@ -859,15 +1010,10 @@ async function triggerPwaInstall() {
     deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     deferredPrompt = null;
-    if (choice && choice.outcome === "accepted") {
-      card.classList.remove("show");
-    }
+    if (choice && choice.outcome === "accepted") card.classList.remove("show");
     return;
   }
-  if (isIosDevice()) {
-    openModal("iosInstallModal");
-    return;
-  }
+  if (isIosDevice()) { openModal("iosInstallModal"); return; }
   showToast("แตะเมนูจุดสามจุดของเบราว์เซอร์ แล้วเลือกติดตั้งแอป");
 }
 function dismissPwaCard() {
@@ -877,6 +1023,7 @@ function dismissPwaCard() {
 
 const API_BASE = SITE_CFG.apiBase || "/api";
 let PRODUCTS = [];
+let GROUPED_PRODUCTS = [];
 let STORE_SETTINGS = {
   storeOpen: true,
   promptpayId: "",
@@ -937,9 +1084,10 @@ async function loadBootstrap() {
     if (res.ok) {
       const data = await res.json();
       if (data.settings) STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
-      if (Array.isArray(data.products) && data.products.length) PRODUCTS = data.products;
+      if (Array.isArray(data.products)) PRODUCTS = data.products;
     }
   } catch (e) {}
+  GROUPED_PRODUCTS = buildGroupedProducts(PRODUCTS);
   document.getElementById("heroStatusText").textContent = STORE_SETTINGS.storeOpen ? "เปิดทำการปกติ" : "ปิดปรับปรุงชั่วคราว";
   renderGrid();
 
@@ -1031,67 +1179,115 @@ function syncUI() {
   renderWallet();
 }
 
+/* แสดงการ์ดสินค้าที่จัดกลุ่มแล้ว (หมวด > ประเภท/รุ่น) ตามภาพอ้างอิง 2 */
 function renderGrid() {
   const grid = document.getElementById("productGrid");
-  const visible = PRODUCTS.filter(p => p.active !== 0 && p.active !== false);
-  const list = activeCategory === "all" ? visible : visible.filter(p => (p.category || p.cat) === activeCategory);
+  const titleEl = document.getElementById("sectionTitle");
+  if (titleEl) titleEl.textContent = CAT_LABELS[activeCategory] || "สินค้าทั้งหมด";
+
+  const list = activeCategory === "all"
+    ? GROUPED_PRODUCTS
+    : GROUPED_PRODUCTS.filter(g => g.category === activeCategory);
+
   document.getElementById("sectionCount").textContent = `${list.length} รายการ`;
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;font-size:12.5px">ยังไม่มีสินค้าในหมวดนี้ (เพิ่มสินค้าได้จากหน้าแอดมิน)</div>`;
     return;
   }
-  grid.innerHTML = list.map(p => `
-    <div class="p-card" onclick="openProduct('${p.id}')">
-      <div>
-        <div class="p-visual">
-          <span class="p-sub-badge">${p.subTag || p.category || p.cat}</span>
-          <span class="p-stock-mini">พร้อมส่ง ${p.stock || 0}</span>
-          ${(p.coverImage || p.img) ? `<img src="${p.coverImage || p.img}" alt="${p.name}" class="p-cover-img" loading="lazy">` : SVG_ICONS.box}
+
+  grid.innerHTML = list.map(g => {
+    const vCount = g.variants.length;
+    const stockNum = Number(g.stock || 0);
+    const outClass = stockNum <= 0 ? "out" : "";
+    const stockText = stockNum > 0 ? `พร้อมส่ง ${stockNum.toLocaleString()}` : "หมด";
+    const descLine = g.desc ? `${g.desc} (${vCount} ${g.actionWord === 'เลือกสี' ? 'สี' : 'กลิ่น'})` : `มี ${vCount} ตัวเลือกพร้อมส่ง`;
+    return `
+      <div class="p-card" onclick="openProduct('${g.id}')">
+        <div>
+          <div class="p-visual">
+            <span class="p-sub-badge">${g.subTag}</span>
+            <span class="p-stock-mini ${outClass}">${stockText}</span>
+            ${g.coverImage ? `<img src="${g.coverImage}" alt="${g.name}" class="p-cover-img" loading="lazy" onerror="this.style.display='none'">` : SVG_ICONS.box}
+          </div>
+          <h3 class="p-title">${g.name}</h3>
+          <p class="p-desc">${descLine}</p>
         </div>
-        <h3 class="p-title">${p.name}</h3>
-        <p class="p-desc">${p.desc || p.description || ""}</p>
-      </div>
-      <div class="p-foot">
-        <span class="p-price">฿${Number(p.salePrice || p.sale_price || p.price || 0).toLocaleString()}</span>
-        <button class="p-select-btn">เลือกตัวเลือก</button>
-      </div>
-    </div>`).join("");
+        <div class="p-foot">
+          <span class="p-price">฿${Number(g.price || 0).toLocaleString()}</span>
+          <button class="p-select-btn" type="button">${g.actionWord} (${vCount})</button>
+        </div>
+      </div>`;
+  }).join("");
 }
 
-function openProduct(id) {
-  currentProduct = PRODUCTS.find(p => String(p.id) === String(id));
+function openProduct(groupId) {
+  currentProduct = GROUPED_PRODUCTS.find(g => String(g.id) === String(groupId));
   if (!currentProduct) return;
-  selectedVariantIdx = 0;
+  const firstInStock = currentProduct.variants.findIndex(v => v.stock > 0);
+  selectedVariantIdx = firstInStock >= 0 ? firstInStock : 0;
   updateProductModal();
   openModal("productModal");
 }
 
+/* หน้าต่างเลือกกลิ่น/รสชาติแบบเก่า ตามภาพอ้างอิง 3 */
 function updateProductModal() {
-  const p = currentProduct;
-  const vars = p.variants && p.variants.length ? p.variants : [{ code: p.sku || "STD", name: "มาตรฐาน", color: "#7c5cbf", stock: p.stock || 0 }];
+  const g = currentProduct;
+  const vars = g.variants;
   const v = vars[selectedVariantIdx] || vars[0];
-  const img = v.image || p.coverImage || p.img || "";
-  const unitPrice = Number(p.salePrice || p.sale_price || p.price || 0);
-  document.getElementById("previewBox").style.background = `linear-gradient(135deg,${v.color}18,${v.color}34)`;
-  document.getElementById("previewRender").innerHTML = img ? `<img src="${img}" style="width:88px;height:88px;object-fit:contain;border-radius:10px">` : SVG_ICONS.box;
-  document.getElementById("previewModel").textContent = p.modelCode || p.name;
+  const img = v.image || g.coverImage || "";
+  const unitPrice = Number(v.price || g.price || 0);
+  const vStock = Number(v.stock ?? 0);
+
+  document.getElementById("previewBox").style.background = `linear-gradient(135deg,${v.color}1c,${v.color}36)`;
+  document.getElementById("previewRender").innerHTML = img
+    ? `<img src="${img}" alt="${v.name}" style="width:92px;height:92px;object-fit:cover;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,0.14)" onerror="this.style.display='none'">`
+    : `<div style="width:82px;height:82px;border-radius:14px;background:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center">${SVG_ICONS.box}</div>`;
+
+  document.getElementById("previewModel").textContent = g.modelCode || g.name;
   document.getElementById("previewFlavor").textContent = v.name;
-  document.getElementById("previewCode").textContent = `รหัส: ${v.code}`;
+  document.getElementById("previewCode").textContent = `รหัสกลิ่น: ${v.code}`;
   document.getElementById("sheetPrice").textContent = `฿${unitPrice.toLocaleString()}`;
-  document.getElementById("sheetStock").textContent = `สต็อก ${v.stock} ชิ้น`;
-  document.getElementById("sheetSub").textContent = p.desc || p.description || "";
-  document.getElementById("flavorGrid").innerHTML = vars.map((item, idx) => `
-    <button type="button" class="f-btn ${idx===selectedVariantIdx?'active':''}" onclick="selectedVariantIdx=${idx};updateProductModal()">
-      <span style="display:flex;align-items:center;gap:6px"><span class="f-dot" style="background:${item.color}"></span><span style="font-size:12px;font-weight:700">${item.name}</span></span>
-    </button>`).join("");
-  document.getElementById("addToCartBtn").onclick = () => {
-    const key = `${p.id}_${v.code}`;
-    const found = cart.find(i => i.key === key);
-    if (found) found.qty += 1;
-    else cart.push({ key, productId: p.id, name: p.name, variant: v.name, price: unitPrice, qty: 1 });
-    localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
-    updateCartBadge(); closeModal("productModal"); showToast("เพิ่มสินค้าลงตะกร้าแล้ว");
-  };
+  document.getElementById("sheetStock").textContent = vStock > 0 ? `สต็อก ${vStock} ชิ้น` : "สินค้าหมด";
+  document.getElementById("sheetStock").style.background = vStock > 0 ? "var(--primary-soft)" : "var(--danger-bg)";
+  document.getElementById("sheetStock").style.color = vStock > 0 ? "var(--primary-dark)" : "var(--danger)";
+  document.getElementById("sheetSub").textContent = v.desc || g.desc || "";
+  document.getElementById("flavorGridLabel").textContent = `${g.actionWord} (${vars.length}):`;
+
+  document.getElementById("flavorGrid").innerHTML = vars.map((item, idx) => {
+    const isOut = Number(item.stock ?? 0) <= 0;
+    return `
+      <button type="button" class="f-btn ${idx === selectedVariantIdx ? 'active' : ''} ${isOut ? 'out' : ''}" onclick="selectedVariantIdx=${idx};updateProductModal()">
+        <span style="display:flex;align-items:center;gap:7px;min-width:0">
+          <span class="f-dot" style="background:${item.color}"></span>
+          <span class="f-name">${idx + 1}. ${item.name}</span>
+        </span>
+        <span class="f-badges">
+          ${item.isNew ? '<span class="f-tag-new">NEW</span>' : ''}
+          ${isOut ? '<span class="f-tag-out">หมด</span>' : ''}
+        </span>
+      </button>`;
+  }).join("");
+
+  const addBtn = document.getElementById("addToCartBtn");
+  if (vStock <= 0) {
+    addBtn.disabled = true;
+    addBtn.textContent = `สินค้าหมด • ${v.name}`;
+    addBtn.onclick = null;
+  } else {
+    addBtn.disabled = false;
+    addBtn.textContent = `เพิ่มลงตะกร้า • ${v.name}`;
+    addBtn.onclick = () => {
+      const pid = v.productId || g.id;
+      const key = `${pid}_${v.code}`;
+      const found = cart.find(i => i.key === key);
+      if (found) found.qty += 1;
+      else cart.push({ key, productId: pid, name: g.name, variant: v.name, price: unitPrice, qty: 1 });
+      localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+      updateCartBadge();
+      closeModal("productModal");
+      showToast(`เพิ่ม ${v.name} ลงตะกร้าแล้ว`);
+    };
+  }
 }
 
 function updateCartBadge() {
@@ -1103,7 +1299,6 @@ function updateCartBadge() {
 
 function renderCart() {
   const listEl = document.getElementById("cartList");
-  // ดึงที่อยู่จัดส่งล่าสุดที่เคยกรอกมาใส่ให้อัตโนมัติ
   try {
     const last = JSON.parse(localStorage.getItem("ids_last_addr") || "null");
     if (last) {
