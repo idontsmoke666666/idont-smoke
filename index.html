@@ -1595,17 +1595,23 @@ async function loadFullThaiAddressData() {
         continue;
       }
 
-      TH_ADDR_DATA = list.map(p => ({
-        province: p.name_th || p.province || p.name,
-        districts: (p.districts || p.amphure || []).map(d => ({
-          name: d.name_th || d.district || d.name,
-          subdistricts: (d.sub_districts || d.tambon || []).map(s => ({
-            name: s.name_th || s.subdistrict || s.name,
-            zip: String(s.zip_code || s.zip || "")
-          }))
-        }))
-      })).sort((a, b) => a.province.localeCompare(b.province, "th"));
+      const mapped = list.map(p => ({
+        province: String(p?.name_th || p?.province || p?.name || p?.PROVINCE_NAME || "").trim(),
+        districts: (p?.districts || p?.amphure || []).map(d => ({
+          name: String(d?.name_th || d?.district || d?.name || d?.AMPHUR_NAME || "").trim(),
+          subdistricts: (d?.sub_districts || d?.tambon || []).map(s => ({
+            name: String(s?.name_th || s?.subdistrict || s?.name || s?.DISTRICT_NAME || "").trim(),
+            zip: String(s?.zip_code || s?.zip || s?.POSTCODE || "").trim()
+          })).filter(s => s.name)
+        })).filter(d => d.name)
+      })).filter(p => p.province);
 
+      if (mapped.length < 70) {
+        lastErr = `อ่านชื่อจังหวัดได้เพียง ${mapped.length} รายการ`;
+        continue;
+      }
+
+      TH_ADDR_DATA = mapped.sort((a, b) => a.province.localeCompare(b.province, "th"));
       TH_ADDR_LOADED_FULL = true;
       if (note) {
         note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`;
