@@ -1,7 +1,7 @@
 {
-  "name": "Idont Smoke Store",
-  "short_name": "Idont Smoke",
-  "description": "Idont Smoke Vape Store — สั่งซื้อสินค้าและจัดการออเดอร์ได้สะดวกขึ้นบนมือถือ",
+  "name": "IDS.Store",
+  "short_name": "IDS STORE",
+  "description": "สั่งซื้อสินค้าและจัดการออเดอร์ได้สะดวกขึ้นบนมือถือ",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -9,7 +9,7 @@
   "background_color": "#f4f2f8",
   "theme_color": "#8b68c7",
   "icons": [
-    { "src": "img/logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "img/IMG_5677.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/IMG_5677.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
