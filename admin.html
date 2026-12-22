@@ -383,11 +383,14 @@ const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
 const PRODUCT_TYPES = {
   disposable: [
     { key: "marbo_10k", label: "Marbo Bar 10K", sub: "10,000 คำ • mbar_10k/", cover: "img/cover_10k.PNG", folder: "mbar_10k", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
-    { key: "marbo_9k",  label: "Marbo Bar 9K",  sub: "9,000 คำ • img/cover_9k.PNG", cover: "img/cover_9k.PNG", folder: "mbar_9k", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
+    { key: "marbo_9k",  label: "Marbo Bar 9K",  sub: "9,000 คำ • mbar_9k/", cover: "img/cover_9k.PNG", folder: "mbar_9k", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
   ],
   pod: [{ key: "mswitch_pod", label: "M Switch Pod", sub: "หัวพอต • mswitch_pod/", cover: "img/cover_pod.PNG", folder: "mswitch_pod", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }],
   device: [{ key: "mswitch_kit", label: "M Switch Kit", sub: "ตัวเครื่อง • mswitch_kit/", cover: "img/cover_kit.PNG", folder: "mswitch_kit", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }],
-  other: [{ key: "accessories", label: "สินค้าราคาขายส่ง", sub: "ใช้แล้วทิ้ง / แทงค์ / เครื่อง", cover: "img/logo.png", folder: "img", prefix: "ACC", color: "#fbbf24", defaultPrice: 69, defaultOrig: 99 }]
+  other: [
+    { key: "marbo_10k_wholesale", label: "10K ราคาส่ง", sub: "ราคาตัวแทน • mbar_10k/", cover: "img/cover_10k.PNG", folder: "mbar_10k", prefix: "WS10K", color: "#fbbf24", defaultPrice: 250, defaultOrig: 320 },
+    { key: "marbo_9k_wholesale",  label: "9K ราคาส่ง",  sub: "ราคาตัวแทน • mbar_9k/",  cover: "img/cover_9k.PNG",  folder: "mbar_9k",  prefix: "WS9K",  color: "#f59e0b", defaultPrice: 220, defaultOrig: 290 }
+  ]
 };
 const FLAVOR_PRESETS = {
   marbo_10k: [
@@ -402,29 +405,74 @@ const FLAVOR_PRESETS = {
     { name: "Mango (มะม่วง)", sku: "MBAR10K-MANGO", img: "mbar_10k/mbar10k_mango.png", color: "#facc15" }
   ],
   marbo_9k: [
-    { name: "Grape (องุ่น)", sku: "MBAR9K-GRAPE", img: "img/cover_9k.PNG", color: "#8b5cf6" },
-    { name: "Blue Ice (บลูไอซ์)", sku: "MBAR9K-BLUE-ICE", img: "img/cover_9k.PNG", color: "#38bdf8" },
-    { name: "Watermelon (แตงโม)", sku: "MBAR9K-WATERMELON", img: "img/cover_9k.PNG", color: "#fb7185" },
-    { name: "Cola (โคล่า)", sku: "MBAR9K-COLA", img: "img/cover_9k.PNG", color: "#d97706" },
-    { name: "Lychee (ลิ้นจี่)", sku: "MBAR9K-LYCHEE", img: "img/cover_9k.PNG", color: "#f472b6" },
-    { name: "Mint (มิ้นต์)", sku: "MBAR9K-MINT", img: "img/cover_9k.PNG", color: "#34d399" }
+    { name: "All Berry (รวมเบอร์รี่)", sku: "MBAR9K-ALL-BERRY", img: "mbar_9k/mbar9k_all_berry.png", color: "#c084fc" },
+    { name: "Blue Ice (บลูไอซ์)", sku: "MBAR9K-BLUE-ICE", img: "mbar_9k/mbar9k_blue_ice.png", color: "#38bdf8" },
+    { name: "Grape (องุ่น)", sku: "MBAR9K-GRAPE", img: "mbar_9k/mbar9k_grape.png", color: "#8b5cf6" },
+    { name: "Watermelon (แตงโม)", sku: "MBAR9K-WATERMELON", img: "mbar_9k/mbar9k_watermelon.png", color: "#fb7185" },
+    { name: "Cola (โคล่า)", sku: "MBAR9K-COLA", img: "mbar_9k/mbar9k_cola.png", color: "#d97706" },
+    { name: "Lychee (ลิ้นจี่)", sku: "MBAR9K-LYCHEE", img: "mbar_9k/mbar9k_lychee.png", color: "#f472b6" },
+    { name: "Mint (มิ้นต์)", sku: "MBAR9K-MINT", img: "mbar_9k/mbar9k_mint.png", color: "#34d399" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "MBAR9K-STRAWBERRY", img: "mbar_9k/mbar9k_strawberry.png", color: "#ef4444" },
+    { name: "Mango (มะม่วง)", sku: "MBAR9K-MANGO", img: "mbar_9k/mbar9k_mango.png", color: "#facc15" }
   ],
   mswitch_pod: [
-    { name: "หัวพอต องุ่น (Grape)", sku: "MSWPOD-GRAPE", img: "img/cover_pod.PNG", color: "#8b5cf6" },
-    { name: "หัวพอต บลูไอซ์ (Blue Ice)", sku: "MSWPOD-BLUE-ICE", img: "img/cover_pod.PNG", color: "#38bdf8" },
-    { name: "หัวพอต แตงโม (Watermelon)", sku: "MSWPOD-WATERMELON", img: "img/cover_pod.PNG", color: "#fb7185" },
-    { name: "หัวพอต โคล่า (Cola)", sku: "MSWPOD-COLA", img: "img/cover_pod.PNG", color: "#d97706" },
-    { name: "หัวพอต มิ้นต์ (Mint)", sku: "MSWPOD-MINT", img: "img/cover_pod.PNG", color: "#34d399" }
+    { name: "Apple Aloe (แอปเปิ้ลอโลเวร่า)", sku: "MSWPOD-APPLE-ALOE", img: "mswitch_pod/mswitch_pod_apple_aloe.png", color: "#86efac" },
+    { name: "Black Berry (แบล็คเบอร์รี่)", sku: "MSWPOD-BLACK-BERRY", img: "mswitch_pod/mswitch_pod_black_berry.png", color: "#6d28d9" },
+    { name: "Blue Ice (บลูไอซ์)", sku: "MSWPOD-BLUE-ICE", img: "mswitch_pod/mswitch_pod_blue_ice.png", color: "#38bdf8" },
+    { name: "Cola (โคล่า)", sku: "MSWPOD-COLA", img: "mswitch_pod/mswitch_pod_cola.png", color: "#d97706" },
+    { name: "Doublemint (ดับเบิ้ลมิ้นต์)", sku: "MSWPOD-DOUBLEMINT", img: "mswitch_pod/mswitch_pod_doublemint.png", color: "#34d399" },
+    { name: "Grape (องุ่น)", sku: "MSWPOD-GRAPE", img: "mswitch_pod/mswitch_pod_grape.png", color: "#8b5cf6" },
+    { name: "Grape Aloe (องุ่นอโลเวร่า)", sku: "MSWPOD-GRAPE-ALOE", img: "mswitch_pod/mswitch_pod_grape_aloe.png", color: "#a78bfa" },
+    { name: "Grape Lychee (องุ่นลิ้นจี่)", sku: "MSWPOD-GRAPE-LYCHEE", img: "mswitch_pod/mswitch_pod_grape_lychee.png", color: "#e879f9" },
+    { name: "Kyoho Grape (องุ่นเคียวโฮ)", sku: "MSWPOD-KYOHO-GRAPE", img: "mswitch_pod/mswitch_pod_kyoho_grape.png", color: "#7c3aed" },
+    { name: "Mango Passion (มะม่วงเสาวรส)", sku: "MSWPOD-MANGO-PASSION", img: "mswitch_pod/mswitch_pod_mango_passion.png", color: "#facc15" },
+    { name: "Mixberry (มิกซ์เบอร์รี่)", sku: "MSWPOD-MIXBERRY", img: "mswitch_pod/mswitch_pod_mixberry.png", color: "#c084fc" },
+    { name: "Peach Strawberry (พีชสตรอว์เบอร์รี่)", sku: "MSWPOD-PEACH-STRAWBERRY", img: "mswitch_pod/mswitch_pod_peach_strawberry.png", color: "#fb923c" },
+    { name: "Pink Berry (พิงค์เบอร์รี่)", sku: "MSWPOD-PINK-BERRY", img: "mswitch_pod/mswitch_pod_pink_berry.png", color: "#f472b6" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "MSWPOD-STRAWBERRY", img: "mswitch_pod/mswitch_pod_strawberry.png", color: "#ef4444" },
+    { name: "Strawberry Watermelon (สตรอว์เบอร์รี่แตงโม)", sku: "MSWPOD-STRAWBERRY-WATERMELON", img: "mswitch_pod/mswitch_pod_strawberry_watermelon.png", color: "#f43f5e" },
+    { name: "Watermelon (แตงโม)", sku: "MSWPOD-WATERMELON", img: "mswitch_pod/mswitch_pod_watermelon.png", color: "#fb7185" },
+    { name: "Watermelon Bubblegum (แตงโมหมากฝรั่ง)", sku: "MSWPOD-WATERMELON-BUBBLEGUM", img: "mswitch_pod/mswitch_pod_watermelon_bubblegum.png", color: "#ec4899" }
   ],
   mswitch_kit: [
-    { name: "สีดำ (Black)", sku: "MSWKIT-BLK", img: "img/cover_kit.PNG", color: "#3f3f46" },
-    { name: "สีเงิน (Silver)", sku: "MSWKIT-SLV", img: "img/cover_kit.PNG", color: "#d4d4d8" },
-    { name: "สีม่วง (Purple)", sku: "MSWKIT-PRP", img: "img/cover_kit.PNG", color: "#a78bfa" }
+    { name: "Apple Aloe (แอปเปิ้ลอโลเวร่า)", sku: "MSWKIT-APPLE-ALOE", img: "mswitch_kit/mswitch_kit_apple_aloe.png", color: "#86efac" },
+    { name: "Black Berry (แบล็คเบอร์รี่)", sku: "MSWKIT-BLACK-BERRY", img: "mswitch_kit/mswitch_kit_black_berry.png", color: "#6d28d9" },
+    { name: "Blue Ice (บลูไอซ์)", sku: "MSWKIT-BLUE-ICE", img: "mswitch_kit/mswitch_kit_blue_ice.png", color: "#38bdf8" },
+    { name: "Cola (โคล่า)", sku: "MSWKIT-COLA", img: "mswitch_kit/mswitch_kit_cola.png", color: "#d97706" },
+    { name: "Doublemint (ดับเบิ้ลมิ้นต์)", sku: "MSWKIT-DOUBLEMINT", img: "mswitch_kit/mswitch_kit_doublemint.png", color: "#34d399" },
+    { name: "Grape (องุ่น)", sku: "MSWKIT-GRAPE", img: "mswitch_kit/mswitch_kit_grape.png", color: "#8b5cf6" },
+    { name: "Grape Aloe (องุ่นอโลเวร่า)", sku: "MSWKIT-GRAPE-ALOE", img: "mswitch_kit/mswitch_kit_grape_aloe.png", color: "#a78bfa" },
+    { name: "Grape Lychee (องุ่นลิ้นจี่)", sku: "MSWKIT-GRAPE-LYCHEE", img: "mswitch_kit/mswitch_kit_grape_lychee.png", color: "#e879f9" },
+    { name: "Mango Passion (มะม่วงเสาวรส)", sku: "MSWKIT-MANGO-PASSION", img: "mswitch_kit/mswitch_kit_mango_passion.png", color: "#facc15" },
+    { name: "Mixberry (มิกซ์เบอร์รี่)", sku: "MSWKIT-MIXBERRY", img: "mswitch_kit/mswitch_kit_mixberry.png", color: "#c084fc" },
+    { name: "Peach Strawberry (พีชสตรอว์เบอร์รี่)", sku: "MSWKIT-PEACH-STRAWBERRY", img: "mswitch_kit/mswitch_kit_peach_strawberry.png", color: "#fb923c" },
+    { name: "Pink Berry (พิงค์เบอร์รี่)", sku: "MSWKIT-PINK-BERRY", img: "mswitch_kit/mswitch_kit_pink_berry.png", color: "#f472b6" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "MSWKIT-STRAWBERRY", img: "mswitch_kit/mswitch_kit_strawberry.png", color: "#ef4444" },
+    { name: "Strawberry Watermelon (สตรอว์เบอร์รี่แตงโม)", sku: "MSWKIT-STRAWBERRY-WATERMELON", img: "mswitch_kit/mswitch_kit_strawberry_watermelon.png", color: "#f43f5e" },
+    { name: "Watermelon (แตงโม)", sku: "MSWKIT-WATERMELON", img: "mswitch_kit/mswitch_kit_watermelon.png", color: "#fb7185" },
+    { name: "Watermelon Bubblegum (แตงโมหมากฝรั่ง)", sku: "MSWKIT-WATERMELON-BUBBLEGUM", img: "mswitch_kit/mswitch_kit_watermelon_bubblegum.png", color: "#ec4899" }
   ],
-  accessories: [
-    { name: "สายคล้องคอ (Lanyard)", sku: "ACC-LANYARD", img: "img/logo.png", color: "#fbbf24" },
-    { name: "สายชาร์จ Type-C", sku: "ACC-TYPEC", img: "img/logo.png", color: "#60a5fa" },
-    { name: "ซิลิโคนกันกระแทก", sku: "ACC-CASE", img: "img/logo.png", color: "#f472b6" }
+  marbo_10k_wholesale: [
+    { name: "All Berry (รวมเบอร์รี่)", sku: "WS10K-ALL-BERRY", img: "mbar_10k/mbar10k_all_berry.png", color: "#c084fc" },
+    { name: "Blue Ice (บลูไอซ์)", sku: "WS10K-BLUE-ICE", img: "mbar_10k/mbar10k_blue_ice.png", color: "#38bdf8" },
+    { name: "Grape (องุ่น)", sku: "WS10K-GRAPE", img: "mbar_10k/mbar10k_grape.png", color: "#8b5cf6" },
+    { name: "Watermelon (แตงโม)", sku: "WS10K-WATERMELON", img: "mbar_10k/mbar10k_watermelon.png", color: "#fb7185" },
+    { name: "Cola (โคล่า)", sku: "WS10K-COLA", img: "mbar_10k/mbar10k_cola.png", color: "#d97706" },
+    { name: "Lychee (ลิ้นจี่)", sku: "WS10K-LYCHEE", img: "mbar_10k/mbar10k_lychee.png", color: "#f472b6" },
+    { name: "Mint (มิ้นต์)", sku: "WS10K-MINT", img: "mbar_10k/mbar10k_mint.png", color: "#34d399" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "WS10K-STRAWBERRY", img: "mbar_10k/mbar10k_strawberry.png", color: "#ef4444" },
+    { name: "Mango (มะม่วง)", sku: "WS10K-MANGO", img: "mbar_10k/mbar10k_mango.png", color: "#facc15" }
+  ],
+  marbo_9k_wholesale: [
+    { name: "All Berry (รวมเบอร์รี่)", sku: "WS9K-ALL-BERRY", img: "mbar_9k/mbar9k_all_berry.png", color: "#c084fc" },
+    { name: "Blue Ice (บลูไอซ์)", sku: "WS9K-BLUE-ICE", img: "mbar_9k/mbar9k_blue_ice.png", color: "#38bdf8" },
+    { name: "Grape (องุ่น)", sku: "WS9K-GRAPE", img: "mbar_9k/mbar9k_grape.png", color: "#8b5cf6" },
+    { name: "Watermelon (แตงโม)", sku: "WS9K-WATERMELON", img: "mbar_9k/mbar9k_watermelon.png", color: "#fb7185" },
+    { name: "Cola (โคล่า)", sku: "WS9K-COLA", img: "mbar_9k/mbar9k_cola.png", color: "#d97706" },
+    { name: "Lychee (ลิ้นจี่)", sku: "WS9K-LYCHEE", img: "mbar_9k/mbar9k_lychee.png", color: "#f472b6" },
+    { name: "Mint (มิ้นต์)", sku: "WS9K-MINT", img: "mbar_9k/mbar9k_mint.png", color: "#34d399" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "WS9K-STRAWBERRY", img: "mbar_9k/mbar9k_strawberry.png", color: "#ef4444" },
+    { name: "Mango (มะม่วง)", sku: "WS9K-MANGO", img: "mbar_9k/mbar9k_mango.png", color: "#facc15" }
   ]
 };
 const COURIER_LIST = ["Flash Express", "Kerry Express", "J&T Express", "SPX Express", "ไปรษณีย์ไทย EMS", "LINE MAN / Grab"];
