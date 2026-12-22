@@ -161,12 +161,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
           <header class="glass topbar">
             <div class="topbar-left">
               <div class="brand-logo" style="width:34px;height:34px;border-radius:10px"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
-              <div><h1>IDONT SMOKE ADMIN</h1><span>By Mammoh &amp; Slip2Go</span></div>
+              <div><h1>IDONT SMOKE ADMIN</h1><span>By Mammoh &amp; DevDEK</span></div>
             </div>
             <div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()" title="รีเฟรชข้อมูลล่าสุด"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>รีเฟรช</button><button type="button" class="btn accent xs" id="topInstallBtn" onclick="triggerAdminPwaInstall()">ติดตั้งแอป</button><button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button></div>
           </header>
           <div class="kpi-strip">
-            <div class="glass kpi-card"><span>ยอดขายรวม</span><strong id="kpiSales" style="color:var(--accent)">0 ฿</strong></div>
+            <div class="glass kpi-card"><span>ยอดขายรวม</span><strong id="kpiSales" style="color:var(--accent)">0 บาท</strong></div>
             <div class="glass kpi-card"><span>รอจัดส่ง</span><strong id="kpiPendingShip" style="color:var(--gold)">0 รายการ</strong></div>
             <div class="glass kpi-card"><span>สินค้าทั้งหมด</span><strong id="kpiProducts">0 รายการ</strong></div>
             <div class="glass kpi-card"><span>คอยน์ในระบบ</span><strong id="kpiCoins" style="color:var(--sky)">0 คอยน์</strong></div>
@@ -377,7 +377,7 @@ const CATEGORIES = [
   { key: "disposable", label: "ใช้แล้วทิ้ง", sub: "Disposable Pod", color: "#10b981" },
   { key: "pod",        label: "หัว-แทงค์",  sub: "Pod / Cartridge / Tank", color: "#7dd3fc" },
   { key: "device",     label: "เครื่อง",     sub: "Device / Mod / Kit", color: "#a78bfa" },
-  { key: "other",      label: "อื่นๆ",      sub: "Accessories / Others", color: "#fbbf24" }
+  { key: "other",      label: "ราคาตัวแทน",      sub: "Accessories / Others", color: "#fbbf24" }
 ];
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
 const PRODUCT_TYPES = {
@@ -387,7 +387,7 @@ const PRODUCT_TYPES = {
   ],
   pod: [{ key: "mswitch_pod", label: "M Switch Pod", sub: "หัวพอต • mswitch_pod/", cover: "img/cover_pod.PNG", folder: "mswitch_pod", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }],
   device: [{ key: "mswitch_kit", label: "M Switch Kit", sub: "ตัวเครื่อง • mswitch_kit/", cover: "img/cover_kit.PNG", folder: "mswitch_kit", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }],
-  other: [{ key: "accessories", label: "อุปกรณ์เสริมทั่วไป", sub: "สายคล้อง / สายชาร์จ / เคส", cover: "img/logo.png", folder: "img", prefix: "ACC", color: "#fbbf24", defaultPrice: 69, defaultOrig: 99 }]
+  other: [{ key: "accessories", label: "สินค้าราคาขายส่ง", sub: "ใช้แล้วทิ้ง / แทงค์ / เครื่อง", cover: "img/logo.png", folder: "img", prefix: "ACC", color: "#fbbf24", defaultPrice: 69, defaultOrig: 99 }]
 };
 const FLAVOR_PRESETS = {
   marbo_10k: [
