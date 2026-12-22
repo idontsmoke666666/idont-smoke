@@ -126,6 +126,20 @@ function normalizePhone(raw) {
   return digits;
 }
 
+// ส่งแจ้งเตือนเข้า Discord Webhook
+async function sendDiscordWebhook(webhookUrl, embed) {
+  if (!webhookUrl) return;
+  try {
+    await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ embeds: [embed] })
+    });
+  } catch (e) {
+    // ป้องกันไม่ให้ข้อผิดพลาดของ Webhook กระทบการทำงานหลัก
+  }
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -335,6 +349,21 @@ export async function onRequest(context) {
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'SPEND', ?, ?, ?, ?)")
           .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
       ]);
+
+      // ส่งแจ้งเตือนออเดอร์ใหม่เข้า Discord (ใช้ DISCORD_WEBHOOK_ORDER ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
+      await sendDiscordWebhook(env.DISCORD_WEBHOOK_ORDER || env.DISCORD_WEBHOOK_URL, {
+        title: `ออเดอร์ใหม่: ${orderId}`,
+        color: 0x7c5cbf,
+        fields: [
+          { name: "ลูกค้า", value: `${body.customerName || user.name} (${user.member_code || "-"})`, inline: true },
+          { name: "เบอร์โทร", value: body.phone || user.phone || "-", inline: true },
+          { name: "ยอดรวม", value: `${total.toLocaleString()} บาท`, inline: true },
+          { name: "รายการสินค้า", value: summaryParts.join("\n"), inline: false },
+          { name: "ที่อยู่จัดส่ง", value: body.address || "-", inline: false }
+        ],
+        timestamp: new Date().toISOString()
+      });
+
       return json({ ok: true, orderId, coins: newCoins, total });
     }
 
@@ -384,6 +413,21 @@ export async function onRequest(context) {
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'TOPUP', ?, ?, ?, ?)")
           .bind(user.id, credits, newCoins, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
       ]);
+
+      // ส่งแจ้งเตือนสลิปเข้า Discord (ใช้ DISCORD_WEBHOOK_SLIP ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
+      await sendDiscordWebhook(env.DISCORD_WEBHOOK_SLIP || env.DISCORD_WEBHOOK_URL, {
+        title: "แจ้งเตือนเติมเงินสำเร็จ (Slip2Go)",
+        color: 0x10b981,
+        fields: [
+          { name: "สมาชิก", value: `${user.name} (${user.member_code || "-"})`, inline: true },
+          { name: "ยอดเงิน", value: `${paidAmount.toLocaleString()} บาท (+${credits} คอยน์)`, inline: true },
+          { name: "ผู้โอน", value: info.sender?.account?.name?.th || "-", inline: true },
+          { name: "ผู้รับ", value: info.receiver?.account?.name?.th || "-", inline: true },
+          { name: "ยอดคอยน์คงเหลือ", value: `${newCoins.toLocaleString()} คอยน์`, inline: true },
+          { name: "เลขอ้างอิง (TransRef)", value: transRef, inline: false }
+        ],
+        timestamp: new Date().toISOString()
+      });
 
       return json({ ok: true, addedCoins: credits, coins: newCoins, transRef });
     }
@@ -467,6 +511,19 @@ export async function onRequest(context) {
         const b = await request.json();
         await db.prepare("UPDATE orders SET status = COALESCE(?, status), courier = COALESCE(?, courier), tracking = COALESCE(?, tracking), updated_at = datetime('now') WHERE id = ?")
           .bind(b.status || null, b.courier || null, b.tracking ?? null, b.id).run();
+
+        // ส่งแจ้งเตือนอัปเดตสถานะจัดส่งเข้า Discord (ใช้ DISCORD_WEBHOOK_SHIP ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
+        await sendDiscordWebhook(env.DISCORD_WEBHOOK_SHIP || env.DISCORD_WEBHOOK_URL, {
+          title: `อัปเดตสถานะออเดอร์: ${b.id}`,
+          color: b.status === "SHIPPED" || b.status === "COMPLETED" ? 0x059669 : 0xf59e0b,
+          fields: [
+            { name: "สถานะใหม่", value: b.status || "-", inline: true },
+            { name: "ขนส่ง", value: b.courier || "-", inline: true },
+            { name: "เลขพัสดุ", value: b.tracking || "-", inline: false }
+          ],
+          timestamp: new Date().toISOString()
+        });
+
         return json({ ok: true });
       }
 
