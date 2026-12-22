@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-title" content="Idont Smoke">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <script src="config.js"></script>
 <script>
   (function () {
@@ -62,39 +65,39 @@
     --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.16), rgba(255, 255, 255, 0.8));
     --strip-logged-border: rgba(155, 125, 212, 0.34);
 
-    /* ตัวแปรสีป็อปอัพกิจกรรม v5 (อลูมิเนียมโลหะ + กระจก iOS) */
-    --evt-overlay-bg: radial-gradient(circle at 20% 15%, rgba(167, 139, 250, 0.25), transparent 45%),
-                      radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.28), transparent 45%),
-                      rgba(18, 16, 28, 0.54);
-    --evt-card-bg: linear-gradient(145deg, rgba(246, 247, 251, 0.90) 0%, rgba(226, 229, 238, 0.84) 48%, rgba(241, 243, 249, 0.88) 100%);
-    --evt-border-top: rgba(255, 255, 255, 0.92);
-    --evt-border-side: rgba(255, 255, 255, 0.58);
-    --evt-border-bottom: rgba(148, 163, 184, 0.45);
-    --evt-card-shadow:
+    /* ตัวแปรสำหรับ Partner Modal v5 (ธีมสว่าง) */
+    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(167, 139, 250, 0.25), transparent 45%),
+                  radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.28), transparent 45%),
+                  rgba(18, 16, 28, 0.52);
+    --pm-card-bg: linear-gradient(145deg, rgba(246, 247, 251, 0.90) 0%, rgba(226, 229, 238, 0.84) 48%, rgba(241, 243, 249, 0.88) 100%);
+    --pm-border-top: rgba(255, 255, 255, 0.92);
+    --pm-border-side: rgba(255, 255, 255, 0.55);
+    --pm-border-bottom: rgba(148, 163, 184, 0.45);
+    --pm-shadow:
       0 30px 70px rgba(24, 18, 48, 0.34),
       0 10px 24px rgba(15, 23, 42, 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 0.95),
       inset 0 -1px 0 rgba(148, 163, 184, 0.32),
       inset 0 0 28px rgba(255, 255, 255, 0.45);
-    --evt-sheen-line: rgba(255, 255, 255, 0.55);
-    --evt-grain-opacity: 0.045;
-    --evt-text-main: #231d32;
-    --evt-text-sub: #565066;
-    --evt-pill-bg: rgba(255, 255, 255, 0.72);
-    --evt-pill-border: rgba(255, 255, 255, 0.9);
-    --evt-badge-bg: rgba(255, 255, 255, 0.65);
-    --evt-badge-text: #6d28d9;
-    --evt-badge-dot: #f59e0b;
-    --evt-wave-1: rgba(167, 139, 250, 0.32);
-    --evt-wave-2: rgba(139, 92, 246, 0.20);
-    --evt-link-bg: rgba(255, 255, 255, 0.68);
-    --evt-link-border: rgba(139, 92, 246, 0.24);
-    --evt-link-text: #4c3d6e;
-    --evt-btn-grad: linear-gradient(180deg, #9d75f5 0%, #6d3fd1 100%);
-    --evt-btn-shadow: 0 12px 24px rgba(109, 63, 209, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.48);
-    --evt-close-text: #4e475e;
-    --evt-snow-stroke: rgba(124, 93, 250, 0.58);
-    --evt-snow-glow: rgba(139, 92, 246, 0.32);
+    --pm-sheen: rgba(255, 255, 255, 0.55);
+    --pm-grain: 0.045;
+    --pm-text-main: #231d32;
+    --pm-text-sub: #565066;
+    --pm-pill-bg: rgba(255, 255, 255, 0.72);
+    --pm-pill-border: rgba(255, 255, 255, 0.9);
+    --pm-badge-bg: rgba(255, 255, 255, 0.62);
+    --pm-badge-text: #6d28d9;
+    --pm-badge-dot: #f59e0b;
+    --pm-wave-1: rgba(167, 139, 250, 0.34);
+    --pm-wave-2: rgba(139, 92, 246, 0.22);
+    --pm-link-bg: rgba(255, 255, 255, 0.68);
+    --pm-link-border: rgba(139, 92, 246, 0.24);
+    --pm-link-text: #4c3d6e;
+    --pm-btn-grad: linear-gradient(180deg, #9d75f5 0%, #6d3fd1 100%);
+    --pm-btn-shadow: 0 12px 24px rgba(109, 63, 209, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    --pm-close-text: #4e475e;
+    --pm-snow-stroke: rgba(124, 93, 250, 0.55);
+    --pm-snow-glow: rgba(139, 92, 246, 0.35);
   }
 
   html[data-theme="dark"] {
@@ -137,38 +140,38 @@
     --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.20), rgba(26, 21, 39, 0.78));
     --strip-logged-border: rgba(155, 125, 212, 0.36);
 
-    /* ตัวแปรสีป็อปอัพกิจกรรม v5 ธีมมืด (ไทเทเนียมรมดำ + กระจก iOS) */
-    --evt-overlay-bg: radial-gradient(circle at 20% 15%, rgba(124, 93, 250, 0.18), transparent 45%),
-                      rgba(8, 7, 12, 0.80);
-    --evt-card-bg: linear-gradient(145deg, rgba(46, 44, 62, 0.88) 0%, rgba(28, 26, 39, 0.84) 50%, rgba(38, 35, 52, 0.90) 100%);
-    --evt-border-top: rgba(255, 255, 255, 0.32);
-    --evt-border-side: rgba(255, 255, 255, 0.14);
-    --evt-border-bottom: rgba(0, 0, 0, 0.55);
-    --evt-card-shadow:
+    /* ตัวแปรสำหรับ Partner Modal v5 (ธีมมืด) */
+    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(124, 93, 250, 0.18), transparent 45%),
+                  rgba(8, 7, 12, 0.80);
+    --pm-card-bg: linear-gradient(145deg, rgba(46, 44, 62, 0.88) 0%, rgba(28, 26, 39, 0.86) 50%, rgba(38, 35, 52, 0.90) 100%);
+    --pm-border-top: rgba(255, 255, 255, 0.32);
+    --pm-border-side: rgba(255, 255, 255, 0.14);
+    --pm-border-bottom: rgba(0, 0, 0, 0.55);
+    --pm-shadow:
       0 32px 75px rgba(0, 0, 0, 0.72),
       0 10px 26px rgba(0, 0, 0, 0.45),
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
       inset 0 -1px 0 rgba(0, 0, 0, 0.45),
       inset 0 0 32px rgba(167, 139, 250, 0.08);
-    --evt-sheen-line: rgba(255, 255, 255, 0.12);
-    --evt-grain-opacity: 0.05;
-    --evt-text-main: #f4f1fa;
-    --evt-text-sub: #b7adc9;
-    --evt-pill-bg: rgba(255, 255, 255, 0.08);
-    --evt-pill-border: rgba(255, 255, 255, 0.18);
-    --evt-badge-bg: rgba(139, 92, 246, 0.2);
-    --evt-badge-text: #d8c8ff;
-    --evt-badge-dot: #fbbf24;
-    --evt-wave-1: rgba(124, 93, 250, 0.32);
-    --evt-wave-2: rgba(91, 66, 150, 0.26);
-    --evt-link-bg: rgba(15, 13, 22, 0.62);
-    --evt-link-border: rgba(167, 139, 250, 0.26);
-    --evt-link-text: #e2d9f5;
-    --evt-btn-grad: linear-gradient(180deg, #9b7dd4 0%, #734dc0 100%);
-    --evt-btn-shadow: 0 12px 26px rgba(115, 77, 192, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-    --evt-close-text: #c2b8d4;
-    --evt-snow-stroke: rgba(255, 255, 255, 0.90);
-    --evt-snow-glow: rgba(255, 255, 255, 0.50);
+    --pm-sheen: rgba(255, 255, 255, 0.12);
+    --pm-grain: 0.05;
+    --pm-text-main: #f4f1fa;
+    --pm-text-sub: #b7adc9;
+    --pm-pill-bg: rgba(255, 255, 255, 0.08);
+    --pm-pill-border: rgba(255, 255, 255, 0.18);
+    --pm-badge-bg: rgba(139, 92, 246, 0.2);
+    --pm-badge-text: #d8c8ff;
+    --pm-badge-dot: #fbbf24;
+    --pm-wave-1: rgba(124, 93, 250, 0.32);
+    --pm-wave-2: rgba(91, 66, 150, 0.26);
+    --pm-link-bg: rgba(15, 13, 22, 0.62);
+    --pm-link-border: rgba(167, 139, 250, 0.26);
+    --pm-link-text: #e2d9f5;
+    --pm-btn-grad: linear-gradient(180deg, #9b7dd4 0%, #734dc0 100%);
+    --pm-btn-shadow: 0 12px 26px rgba(115, 77, 192, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    --pm-close-text: #c2b8d4;
+    --pm-snow-stroke: rgba(255, 255, 255, 0.92);
+    --pm-snow-glow: rgba(255, 255, 255, 0.55);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -661,11 +664,11 @@
   .addr-change-btn { border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-dark); border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .addr-status-note { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
-  /* ============ EVENT CAROUSEL POPUP V5 (อลูมิเนียมโลหะ + กระจก iOS + หิมะผลึก 6 แฉก) ============ */
+  /* ============ PARTNER MODAL V5 (ALUMINUM + iOS GLASS + SNOW + WAVES) ============ */
   .event-backdrop {
     position: fixed;
     inset: 0;
-    background: var(--evt-overlay-bg);
+    background: var(--pm-overlay);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     z-index: 95;
@@ -676,32 +679,32 @@
   }
   .event-backdrop.open { display: flex; animation: backdropFade 0.28s ease; }
 
-  .event-card-shell {
+  .partner-modal {
     position: relative;
     width: 100%;
     max-width: 344px;
-    min-height: 552px;
-    background: var(--evt-card-bg);
+    min-height: 540px;
+    max-height: 90dvh;
+    background: var(--pm-card-bg);
     backdrop-filter: blur(28px) saturate(185%);
     -webkit-backdrop-filter: blur(28px) saturate(185%);
     border-radius: 30px;
-    border-top: 1.5px solid var(--evt-border-top);
-    border-left: 1px solid var(--evt-border-side);
-    border-right: 1px solid var(--evt-border-side);
-    border-bottom: 1px solid var(--evt-border-bottom);
-    box-shadow: var(--evt-card-shadow);
+    border-top: 1.5px solid var(--pm-border-top);
+    border-left: 1px solid var(--pm-border-side);
+    border-right: 1px solid var(--pm-border-side);
+    border-bottom: 1px solid var(--pm-border-bottom);
+    box-shadow: var(--pm-shadow);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 24px 20px 22px;
+    padding: 24px 20px 24px;
     text-align: center;
+    font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif;
     animation: modalPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
-
-  /* ลายขัดอลูมิเนียมโลหะบางๆ + แสงสะท้อนเฉียง */
-  .event-card-shell::before {
+  .partner-modal::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -712,120 +715,122 @@
         90deg,
         transparent 0px,
         transparent 2px,
-        rgba(255, 255, 255, var(--evt-grain-opacity)) 2px,
-        rgba(255, 255, 255, var(--evt-grain-opacity)) 3px
+        rgba(255, 255, 255, var(--pm-grain)) 2px,
+        rgba(255, 255, 255, var(--pm-grain)) 3px
       ),
       linear-gradient(
         125deg,
         transparent 0%,
         transparent 34%,
-        var(--evt-sheen-line) 48%,
+        var(--pm-sheen) 48%,
         transparent 62%,
         transparent 100%
       );
   }
 
-  /* เกล็ดหิมะผลึก 6 แฉก (แยกแกน Y / X ลื่นไหล ไม่กระตุก) */
-  .evt-snow-container {
+  .snow-container {
     position: absolute;
     inset: 0;
     pointer-events: none;
     overflow: hidden;
-    z-index: 4;
+    z-index: 5;
   }
-  .evt-flake-wrap {
+  .flake-wrap {
     position: absolute;
     top: -28px;
     will-change: transform, opacity;
-    animation-name: evtFallDown;
+    animation-name: fallDown;
     animation-timing-function: linear;
     animation-iteration-count: infinite;
   }
-  .evt-flake-inner {
-    color: var(--evt-snow-stroke);
-    filter: drop-shadow(0 1px 3px var(--evt-snow-glow));
+  .flake-inner {
+    color: var(--pm-snow-stroke);
+    filter: drop-shadow(0 1px 3px var(--pm-snow-glow));
     will-change: transform;
-    animation-name: evtSwayAndSpin;
+    animation-name: swayAndSpin;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
     animation-direction: alternate;
   }
-  @keyframes evtFallDown {
+  @keyframes fallDown {
     0% { transform: translate3d(0, 0, 0); opacity: 0; }
     12% { opacity: 0.78; }
     85% { opacity: 0.65; }
     100% { transform: translate3d(0, 620px, 0); opacity: 0; }
   }
-  @keyframes evtSwayAndSpin {
+  @keyframes swayAndSpin {
     0% { transform: translate3d(-9px, 0, 0) rotate(-18deg); }
     100% { transform: translate3d(9px, 0, 0) rotate(22deg); }
   }
-
   .s1  { left: 7%;  width: 13px; height: 13px; animation-duration: 11s;   animation-delay: -2s; }
-  .s1  .evt-flake-inner { animation-duration: 3.4s; animation-delay: -0.5s; }
+  .s1  .flake-inner { animation-duration: 3.4s; animation-delay: -0.5s; }
   .s2  { left: 17%; width: 10px; height: 10px; animation-duration: 13.5s; animation-delay: -7s; }
-  .s2  .evt-flake-inner { animation-duration: 4.1s; animation-delay: -1.2s; }
+  .s2  .flake-inner { animation-duration: 4.1s; animation-delay: -1.2s; }
   .s3  { left: 28%; width: 15px; height: 15px; animation-duration: 9.8s;  animation-delay: -4s; }
-  .s3  .evt-flake-inner { animation-duration: 3.8s; animation-delay: -2.0s; }
+  .s3  .flake-inner { animation-duration: 3.8s; animation-delay: -2.0s; }
   .s4  { left: 40%; width: 11px; height: 11px; animation-duration: 12.2s; animation-delay: -9s; }
-  .s4  .evt-flake-inner { animation-duration: 4.4s; animation-delay: -0.8s; }
+  .s4  .flake-inner { animation-duration: 4.4s; animation-delay: -0.8s; }
   .s5  { left: 53%; width: 14px; height: 14px; animation-duration: 10.6s; animation-delay: -1s; }
-  .s5  .evt-flake-inner { animation-duration: 3.6s; animation-delay: -1.6s; }
+  .s5  .flake-inner { animation-duration: 3.6s; animation-delay: -1.6s; }
   .s6  { left: 65%; width: 9px;  height: 9px;  animation-duration: 14.2s; animation-delay: -5.5s; }
-  .s6  .evt-flake-inner { animation-duration: 4.6s; animation-delay: -2.4s; }
+  .s6  .flake-inner { animation-duration: 4.6s; animation-delay: -2.4s; }
   .s7  { left: 76%; width: 16px; height: 16px; animation-duration: 10.2s; animation-delay: -3.2s; }
-  .s7  .evt-flake-inner { animation-duration: 3.9s; animation-delay: -0.3s; }
+  .s7  .flake-inner { animation-duration: 3.9s; animation-delay: -0.3s; }
   .s8  { left: 88%; width: 11px; height: 11px; animation-duration: 12.8s; animation-delay: -8s; }
-  .s8  .evt-flake-inner { animation-duration: 4.2s; animation-delay: -1.9s; }
+  .s8  .flake-inner { animation-duration: 4.2s; animation-delay: -1.9s; }
   .s9  { left: 12%; width: 8px;  height: 8px;  animation-duration: 15s;   animation-delay: -11s; }
-  .s9  .evt-flake-inner { animation-duration: 5.0s; animation-delay: -2.1s; }
+  .s9  .flake-inner { animation-duration: 5.0s; animation-delay: -2.1s; }
   .s10 { left: 46%; width: 9px;  height: 9px;  animation-duration: 13.8s; animation-delay: -6.2s; }
-  .s10 .evt-flake-inner { animation-duration: 4.5s; animation-delay: -0.7s; }
+  .s10 .flake-inner { animation-duration: 4.5s; animation-delay: -0.7s; }
   .s11 { left: 71%; width: 12px; height: 12px; animation-duration: 11.6s; animation-delay: -10s; }
-  .s11 .evt-flake-inner { animation-duration: 3.7s; animation-delay: -1.4s; }
+  .s11 .flake-inner { animation-duration: 3.7s; animation-delay: -1.4s; }
   .s12 { left: 93%; width: 10px; height: 10px; animation-duration: 14.6s; animation-delay: -4.8s; }
-  .s12 .evt-flake-inner { animation-duration: 4.3s; animation-delay: -2.7s; }
+  .s12 .flake-inner { animation-duration: 4.3s; animation-delay: -2.7s; }
 
-  /* คลื่นสีอนิเมชั่นด้านบนและล่าง */
-  .evt-wave-top,
-  .evt-wave-bottom {
+  .wave-top, .wave-bottom {
     position: absolute;
     left: 0;
     width: 200%;
-    height: 104px;
+    height: 110px;
     pointer-events: none;
     z-index: 1;
     overflow: hidden;
   }
-  .evt-wave-top { top: 0; transform: scaleY(-1); }
-  .evt-wave-bottom { bottom: 0; }
-  .evt-wave-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
-  .evt-wave-layer-1 { fill: var(--evt-wave-1); animation: evtWaveScroll 14s linear infinite; }
-  .evt-wave-layer-2 { fill: var(--evt-wave-2); animation: evtWaveScrollRev 18s linear infinite; }
-  @keyframes evtWaveScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-  @keyframes evtWaveScrollRev { 0%{transform:translateX(-50%)} 100%{transform:translateX(0)} }
+  .wave-top { top: 0; transform: scaleY(-1); }
+  .wave-bottom { bottom: 0; }
+  .wave-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+  .wave-layer-1 { fill: var(--pm-wave-1); animation: waveScroll 14s linear infinite; }
+  .wave-layer-2 { fill: var(--pm-wave-2); animation: waveScrollReverse 18s linear infinite; }
+  @keyframes waveScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  @keyframes waveScrollReverse { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
 
-  .event-brand-pill {
+  .pm-content {
     position: relative;
-    z-index: 3;
+    z-index: 6;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+  }
+  .brand-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--evt-pill-bg);
-    border: 1px solid var(--evt-pill-border);
+    background: var(--pm-pill-bg);
+    border: 1px solid var(--pm-pill-border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    padding: 6px 14px;
+    border-radius: 999px;
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
-  .event-brand-pill img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
-  .event-brand-pill span { font-size: 12.5px; font-weight: 800; color: var(--evt-text-main); }
+  .brand-pill span { font-size: 13px; font-weight: 600; color: var(--pm-text-main); }
 
   .event-carousel-viewport {
     position: relative;
-    z-index: 3;
     width: 100%;
     overflow: hidden;
     flex: 1;
@@ -840,123 +845,123 @@
   }
   .event-slide {
     min-width: 100%;
-    padding: 4px 4px 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    padding: 2px 4px;
   }
   .event-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    background: var(--evt-badge-bg);
-    color: var(--evt-badge-text);
-    border: 1px solid var(--evt-pill-border);
+    background: var(--pm-badge-bg);
+    border: 1px solid var(--pm-pill-border);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    color: var(--pm-badge-text);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 12px;
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   }
-  .event-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--evt-badge-dot); }
-  .event-title {
-    font-size: 20px;
-    font-weight: 900;
-    line-height: 1.3;
-    margin: 0;
-    color: var(--evt-text-main);
+  .event-dot-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pm-badge-dot);
   }
-  .event-desc {
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--pm-text-main);
+    margin: 0 0 8px;
+  }
+  .modal-title .highlight { color: #8b5cf6; }
+  .modal-desc {
     font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--evt-text-sub);
-    margin: 0;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--pm-text-sub);
+    margin: 0 0 14px;
     max-width: 268px;
     white-space: pre-line;
   }
-  .event-coin-wrapper {
-    width: 106px;
-    height: 106px;
-    margin: 4px auto 6px;
+  .coin-wrapper {
+    width: 108px;
+    height: 108px;
+    margin: 2px auto 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 14px 20px rgba(180, 83, 9, 0.28));
-    animation: evtCoinFloat 3.8s ease-in-out infinite;
+    filter: drop-shadow(0 16px 22px rgba(180, 83, 9, 0.28));
+    animation: coinFloat 3.8s ease-in-out infinite;
   }
-  @keyframes evtCoinFloat {
+  @keyframes coinFloat {
     0%, 100% { transform: translateY(0) scale(1); }
     50% { transform: translateY(-6px) scale(1.025); }
   }
-  .event-media {
+  .event-media-v5 {
     width: 100%;
-    max-height: 165px;
+    max-height: 158px;
     border-radius: 16px;
     overflow: hidden;
-    background: var(--primary-soft);
-    border: 1px solid var(--evt-pill-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    margin-bottom: 12px;
+    border: 1px solid var(--pm-link-border);
+    background: var(--pm-link-bg);
   }
-  .event-media img {
+  .event-media-v5 img { width: 100%; height: 100%; max-height: 158px; object-fit: cover; display: block; }
+  .ref-link-box {
     width: 100%;
-    height: 100%;
-    max-height: 165px;
-    object-fit: cover;
-    display: block;
-  }
-  .event-ref-box {
-    width: 100%;
-    background: var(--evt-link-bg);
-    border: 1px solid var(--evt-link-border);
+    background: var(--pm-link-bg);
+    border: 1px solid var(--pm-link-border);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-radius: 999px;
     padding: 9px 14px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--evt-link-text);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--pm-link-text);
+    margin-bottom: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
     user-select: all;
   }
-  .event-cta-btn {
+  .pm-btn-primary {
     width: 88%;
-    height: 44px;
+    height: 45px;
     border: none;
     border-radius: 999px;
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #fff;
-    background: var(--evt-btn-grad);
-    box-shadow: var(--evt-btn-shadow);
+    background: var(--pm-btn-grad);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    margin-top: 4px;
+    box-shadow: var(--pm-btn-shadow);
     transition: transform 0.15s ease, filter 0.15s ease;
+    font-family: inherit;
   }
-  .event-cta-btn:active { transform: translateY(1px) scale(0.97); }
+  .pm-btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .pm-btn-primary:active { transform: translateY(1px) scale(0.98); }
 
   .event-nav-btn {
     position: absolute;
-    top: 50%;
+    top: 46%;
     transform: translateY(-50%);
-    z-index: 6;
+    z-index: 8;
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid var(--evt-pill-border);
-    background: var(--evt-pill-bg);
+    border: 1px solid var(--pm-pill-border);
+    background: var(--pm-pill-bg);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: var(--evt-text-main);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+    color: var(--pm-text-main);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -965,44 +970,49 @@
     font-weight: 800;
     padding: 0;
   }
-  .event-nav-btn:active { transform: translateY(-50%) scale(0.9); }
   .event-nav-btn.prev { left: 2px; }
   .event-nav-btn.next { right: 2px; }
   .event-nav-btn.hidden { display: none; }
 
-  .event-dots {
+  .pm-footer {
     position: relative;
-    z-index: 3;
+    z-index: 6;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .event-dots {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    margin: 10px 0 6px;
+    margin: 2px 0;
   }
   .event-dot {
     width: 7px;
     height: 7px;
     border-radius: 99px;
-    background: var(--border);
+    background: rgba(139, 92, 246, 0.28);
     border: none;
     padding: 0;
     cursor: pointer;
     transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .event-dot.active { width: 22px; background: var(--primary); }
-
-  .event-close-link {
-    position: relative;
-    z-index: 3;
-    background: transparent;
+  .event-dot.active { width: 22px; background: #8b5cf6; }
+  .btn-close-text {
+    background: none;
     border: none;
-    color: var(--evt-close-text);
+    color: var(--pm-close-text);
     font-size: 12.5px;
-    font-weight: 700;
+    font-weight: 500;
     cursor: pointer;
-    padding: 6px 14px;
-    margin-top: 2px;
+    padding: 4px 10px;
+    font-family: inherit;
   }
+  .btn-close-text:hover { opacity: 0.75; }
 </style>
 </head>
 <body>
@@ -1184,52 +1194,60 @@
   <button type="button" class="bnav-btn" data-tab="account" onclick="switchBottomTab('account')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/></svg></span><span>บัญชี</span></button>
 </nav>
 
-<!-- Event Carousel Popup v5 (อลูมิเนียมโลหะ + กระจก iOS + หิมะผลึก 6 แฉก) -->
+<!-- Partner Modal v5 + Event Carousel Popup -->
 <div class="event-backdrop" id="eventPopupModal" onclick="if(event.target===this)closeEventPopup()">
-  <div class="event-card-shell">
-    <!-- ชั้นอนิเมชั่นเกล็ดหิมะผลึก 6 แฉก -->
-    <div class="evt-snow-container" aria-hidden="true">
-      <div class="evt-flake-wrap s1"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s2"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s3"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s4"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s5"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s6"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s7"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s8"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s9"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s10"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s11"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
-      <div class="evt-flake-wrap s12"><div class="evt-flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+  <div class="partner-modal">
+    <!-- เกล็ดหิมะทรงผลึก 6 แฉก -->
+    <div class="snow-container" aria-hidden="true">
+      <div class="flake-wrap s1"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s2"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s3"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s4"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s5"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s6"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s7"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s8"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s9"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s10"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s11"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
+      <div class="flake-wrap s12"><div class="flake-inner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M12 5.5l-2.2-1.8M12 5.5l2.2-1.8M12 18.5l-2.2 1.8M12 18.5l2.2 1.8"/><path d="M3.34 7l17.32 10M6.37 8.75l-2.66.95M6.37 8.75l.47-2.8M17.63 15.25l2.66-.95M17.63 15.25l-.47 2.8"/><path d="M20.66 7L3.34 17M17.63 8.75l-.47-2.8M17.63 8.75l2.66.95M6.37 15.25l.47 2.8M6.37 15.25l-2.66-.95"/></svg></div></div>
     </div>
 
-    <!-- คลื่นอนิเมชั่นด้านบน -->
-    <div class="evt-wave-top" aria-hidden="true">
-      <svg class="evt-wave-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
-        <path class="evt-wave-layer-1" d="M0,60 C200,110 200,10 400,60 C600,110 600,10 800,60 C1000,110 1000,10 1200,60 C1400,110 1400,10 1600,60 L1600,120 L0,120 Z"></path>
-        <path class="evt-wave-layer-2" d="M0,74 C200,24 200,118 400,74 C600,24 600,118 800,74 C1000,24 1000,118 1200,74 C1400,24 1400,118 1600,74 L1600,120 L0,120 Z"></path>
+    <!-- คลื่นด้านบน -->
+    <div class="wave-top">
+      <svg class="wave-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
+        <path class="wave-layer-1" d="M0,60 C200,110 200,10 400,60 C600,110 600,10 800,60 C1000,110 1000,10 1200,60 C1400,110 1400,10 1600,60 L1600,120 L0,120 Z"></path>
+        <path class="wave-layer-2" d="M0,74 C200,24 200,118 400,74 C600,24 600,118 800,74 C1000,24 1000,118 1200,74 C1400,24 1400,118 1600,74 L1600,120 L0,120 Z"></path>
       </svg>
     </div>
 
-    <div class="event-brand-pill">
-      <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
-      <span id="eventBrandName">Idont Smoke</span>
+    <div class="pm-content">
+      <div class="brand-pill">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" fill="#8b5cf6" />
+          <path d="M9.5 14.5C9.5 12.5 11.5 11.5 11.5 9.5C11.5 8 10.5 7 9.5 6.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+          <path d="M13.5 15.5C13.5 13 15.5 12 15.5 9.5C15.5 8.2 14.8 7.5 14 7" stroke="#e9d5ff" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span id="eventBrandName">Idont Smoke</span>
+      </div>
+
+      <div class="event-carousel-viewport" id="eventViewport">
+        <button type="button" class="event-nav-btn prev hidden" id="eventPrevBtn" aria-label="ก่อนหน้า" onclick="stepEventSlide(-1)">‹</button>
+        <div class="event-carousel-track" id="eventCarouselTrack"></div>
+        <button type="button" class="event-nav-btn next hidden" id="eventNextBtn" aria-label="ถัดไป" onclick="stepEventSlide(1)">›</button>
+      </div>
     </div>
 
-    <div class="event-carousel-viewport" id="eventViewport">
-      <button type="button" class="event-nav-btn prev" id="eventPrevBtn" aria-label="ก่อนหน้า" onclick="stepEventSlide(-1)">‹</button>
-      <div class="event-carousel-track" id="eventCarouselTrack"></div>
-      <button type="button" class="event-nav-btn next" id="eventNextBtn" aria-label="ถัดไป" onclick="stepEventSlide(1)">›</button>
+    <div class="pm-footer">
+      <div class="event-dots" id="eventCarouselDots"></div>
+      <button type="button" class="btn-close-text" onclick="closeEventPopup()">ปิดหน้าต่างนี้</button>
     </div>
 
-    <div class="event-dots" id="eventCarouselDots"></div>
-    <button type="button" class="event-close-link" onclick="closeEventPopup()">ปิดหน้าต่างนี้</button>
-
-    <!-- คลื่นอนิเมชั่นด้านล่าง -->
-    <div class="evt-wave-bottom" aria-hidden="true">
-      <svg class="evt-wave-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
-        <path class="evt-wave-layer-1" d="M0,60 C200,110 200,10 400,60 C600,110 600,10 800,60 C1000,110 1000,10 1200,60 C1400,110 1400,10 1600,60 L1600,120 L0,120 Z"></path>
-        <path class="evt-wave-layer-2" d="M0,74 C200,24 200,118 400,74 C600,24 600,118 800,74 C1000,24 1000,118 1200,74 C1400,24 1400,118 1600,74 L1600,120 L0,120 Z"></path>
+    <!-- คลื่นด้านล่าง -->
+    <div class="wave-bottom">
+      <svg class="wave-svg" viewBox="0 0 1600 120" preserveAspectRatio="none">
+        <path class="wave-layer-1" d="M0,60 C200,110 200,10 400,60 C600,110 600,10 800,60 C1000,110 1000,10 1200,60 C1400,110 1400,10 1600,60 L1600,120 L0,120 Z"></path>
+        <path class="wave-layer-2" d="M0,74 C200,24 200,118 400,74 C600,24 600,118 800,74 C1000,24 1000,118 1200,74 C1400,24 1400,118 1600,74 L1600,120 L0,120 Z"></path>
       </svg>
     </div>
   </div>
@@ -1390,45 +1408,42 @@ const SVG_ICONS = {
   logout: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`
 };
 
-/* เหรียญคอยน์ SVG 3D สำหรับป็อปอัพกิจกรรม v5 */
 const PARTNER_COIN_SVG = `
-  <div class="event-coin-wrapper">
-    <svg width="104" height="104" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <div class="coin-wrapper">
+    <svg width="106" height="106" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="evtGoldRim" x1="18" y1="12" x2="102" y2="108" gradientUnits="userSpaceOnUse">
+        <linearGradient id="goldRim" x1="18" y1="12" x2="102" y2="108" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#fef08a" />
           <stop offset="45%" stop-color="#f59e0b" />
           <stop offset="100%" stop-color="#b45309" />
         </linearGradient>
-        <radialGradient id="evtGoldFace" cx="35%" cy="30%" r="72%">
+        <radialGradient id="goldFace" cx="35%" cy="30%" r="72%">
           <stop offset="0%" stop-color="#fef9c3" />
           <stop offset="58%" stop-color="#fbbf24" />
           <stop offset="100%" stop-color="#d97706" />
         </radialGradient>
-        <linearGradient id="evtLogoPurple" x1="40" y1="35" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+        <linearGradient id="logoPurple" x1="40" y1="35" x2="80" y2="85" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#8b5cf6" />
           <stop offset="100%" stop-color="#5b21b6" />
         </linearGradient>
-        <linearGradient id="evtCoinSheen" x1="20" y1="16" x2="86" y2="96" gradientUnits="userSpaceOnUse">
+        <linearGradient id="coinSheen" x1="20" y1="16" x2="86" y2="96" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.52" />
           <stop offset="42%" stop-color="#ffffff" stop-opacity="0.06" />
           <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
         </linearGradient>
       </defs>
       <circle cx="60" cy="64" r="50" fill="#b45309" />
-      <circle cx="60" cy="58" r="50" fill="url(#evtGoldRim)" />
-      <circle cx="60" cy="58" r="43" fill="url(#evtGoldFace)" />
+      <circle cx="60" cy="58" r="50" fill="url(#goldRim)" />
+      <circle cx="60" cy="58" r="43" fill="url(#goldFace)" />
       <circle cx="60" cy="58" r="36" stroke="#b45309" stroke-opacity="0.45" stroke-width="2" />
-      <circle cx="60" cy="58" r="29" fill="url(#evtLogoPurple)" />
+      <circle cx="60" cy="58" r="29" fill="url(#logoPurple)" />
       <path d="M51 67C51 60 56 57.5 56 50.5C56 46 53 43.5 51 42" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
       <path d="M64 68.5C64 61.5 69 58.5 69 51.5C69 47.5 67 45 64.5 43.5" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round" />
       <circle cx="60" cy="58" r="29" stroke="#d97706" stroke-opacity="0.5" stroke-width="1.5" />
-      <path d="M22,36 A43,43 0 0,1 84,21 L39,94 A43,43 0 0,1 22,36 Z" fill="url(#evtCoinSheen)" />
+      <path d="M22,36 A43,43 0 0,1 84,21 L39,94 A43,43 0 0,1 22,36 Z" fill="url(#coinSheen)" />
     </svg>
-  </div>
-`;
+  </div>`;
 
-/* เก็บค่า ref จากลิงก์ปักตะกร้าไว้ใน localStorage ทันทีที่เปิดเว็บ */
 (function captureRefParam() {
   const ref = new URLSearchParams(location.search).get("ref");
   if (ref && ref.trim()) {
@@ -1684,7 +1699,7 @@ function updateHero() {
 }
 function goHero(i) { heroIndex = i; updateHero(); }
 
-/* ==================== EVENT CAROUSEL POPUP LOGIC V5 ==================== */
+/* ==================== PARTNER MODAL V5 + EVENT CAROUSEL LOGIC ==================== */
 const POPUP_COUNT_KEY = "ids_evt_popup_count";
 const POPUP_COOLDOWN_KEY = "ids_evt_popup_cooldown_until";
 const POPUP_MAX_SHOWS = 3;
@@ -1708,7 +1723,7 @@ function parseEventsFromSettings() {
     items: [
       {
         isPrimary: true,
-        title: "ปักตะกร้ารับค่าคอมมิชชั่น\nเข้ากระเป๋าคอยน์ทันที",
+        title: "ปักตะกร้ารับค่าคอมมิชชั่น",
         desc: raw.trim() && raw.trim().toLowerCase() !== "open"
           ? raw.trim()
           : "แชร์ลิงก์ประจำตัวของคุณให้เพื่อนสมัครสมาชิกและสั่งซื้อสินค้า รับโบนัสทุกออเดอร์",
@@ -1731,6 +1746,14 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
+function formatPartnerTitle(rawTitle) {
+  const safe = escapeHtml(rawTitle || "ปักตะกร้ารับค่าคอมมิชชั่น");
+  if (safe.includes("ค่าคอมมิชชั่น")) {
+    return safe.replace("ค่าคอมมิชชั่น", '<span class="highlight">ค่าคอมมิชชั่น</span>') + "<br />เข้ากระเป๋าคอยน์ทันที";
+  }
+  return safe;
+}
+
 function renderEventPopup() {
   const data = parseEventsFromSettings();
   EVENT_SLIDES = (data.items || []).filter(it => (it.title || it.desc || it.image));
@@ -1745,22 +1768,26 @@ function renderEventPopup() {
     const isPrimary = idx === 0 || ev.isPrimary;
     const badgeText = isPrimary ? "กิจกรรมหลัก • PARTNER" : "ประกาศกิจกรรม";
     const refLink = isPrimary ? getPersonalRefLink(ev.link) : "";
-    const mediaHtml = ev.image
-      ? `<div class="event-media"><img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.parentElement.style.display='none'"></div>`
+    const visualHtml = ev.image
+      ? `<div class="event-media-v5"><img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.parentElement.style.display='none'"></div>`
       : (isPrimary ? PARTNER_COIN_SVG : "");
     const actionHtml = isPrimary
       ? (currentUser
-          ? `<div class="event-ref-box">${escapeHtml(refLink)}</div>
-             <button type="button" class="event-cta-btn" onclick="copyRefLink('${escapeHtml(refLink)}')">คัดลอกลิงค์ปักตะกร้าของฉัน</button>`
-          : `<button type="button" class="event-cta-btn" onclick="closeEventPopup();openLoginModal()">ล็อกอินเพื่อรับลิงค์ประจำตัว</button>`)
+          ? `<div class="ref-link-box" id="refLinkText_${idx}">${escapeHtml(refLink)}</div>
+             <button type="button" class="pm-btn-primary" onclick="copyRefLink('${escapeHtml(refLink)}', this)">คัดลอกลิงค์ปักตะกร้าของฉัน</button>`
+          : `<div class="ref-link-box">${escapeHtml(location.origin)}</div>
+             <button type="button" class="pm-btn-primary" onclick="closeEventPopup();openLoginModal()">ล็อกอินเพื่อรับลิงค์ประจำตัว</button>`)
       : "";
 
     return `
       <div class="event-slide">
-        <span class="event-badge"><span class="event-badge-dot"></span><span>${badgeText}</span></span>
-        <h3 class="event-title">${escapeHtml(ev.title || "ประกาศจากทางร้าน").replace(/\n/g, "<br>")}</h3>
-        <p class="event-desc">${escapeHtml(ev.desc || "")}</p>
-        ${mediaHtml}
+        <div class="event-badge">
+          <span class="event-dot-indicator"></span>
+          <span>${badgeText}</span>
+        </div>
+        <h2 class="modal-title">${isPrimary ? formatPartnerTitle(ev.title) : escapeHtml(ev.title || "ประกาศจากทางร้าน")}</h2>
+        <p class="modal-desc">${escapeHtml(ev.desc || "")}</p>
+        ${visualHtml}
         ${actionHtml}
       </div>`;
   }).join("");
@@ -1794,9 +1821,17 @@ function goEventSlide(idx) {
   updateEventSlide();
 }
 
-function copyRefLink(link) {
+function copyRefLink(link, btnEl) {
+  const done = () => {
+    showToast("คัดลอกลิงค์ปักตะกร้าเรียบร้อยแล้ว");
+    if (btnEl) {
+      const originalText = btnEl.innerText;
+      btnEl.innerText = "คัดลอกลิงค์เรียบร้อยแล้ว";
+      setTimeout(() => { btnEl.innerText = originalText; }, 2000);
+    }
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(link).then(() => showToast("คัดลอกลิงค์ปักตะกร้าเรียบร้อยแล้ว")).catch(() => showToast(link));
+    navigator.clipboard.writeText(link).then(done).catch(() => prompt("คัดลอกลิงค์ปักตะกร้าของคุณ:", link));
   } else {
     prompt("คัดลอกลิงค์ปักตะกร้าของคุณ:", link);
   }
@@ -2318,10 +2353,14 @@ function buildPromptPayPayload(target, amount) {
 }
 function renderQrContent() {
   const box = document.getElementById("payDetailContent");
-  const pp = (STORE_SETTINGS.promptpayId || "").replace(/\D/g, "");
+  const rawPp = STORE_SETTINGS.promptpayId || STORE_SETTINGS.promptpay_id || "";
+  const pp = String(rawPp).replace(/\D/g, "");
   if (pp && topupAmount > 0) {
     const payload = buildPromptPayPayload(pp, topupAmount);
-    if (!payload) { box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">รูปแบบเลขพร้อมเพย์ไม่ถูกต้อง (ต้องเป็น 10, 13 หรือ 15 หลัก)</div></div>`; return; }
+    if (!payload) {
+      box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">รูปแบบเลขพร้อมเพย์ไม่ถูกต้อง (ต้องเป็น 10, 13 หรือ 15 หลัก)</div></div>`;
+      return;
+    }
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(payload)}`;
     box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="margin:10px auto;width:200px;background:#fff;padding:8px;border-radius:12px"><img src="${qrUrl}" alt="PromptPay QR" style="width:100%;display:block"></div><div style="font-size:12px;color:var(--muted)">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
   } else {
@@ -2358,17 +2397,66 @@ function handleSlipSelected(e) {
 }
 async function confirmTopup() {
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเติมเงิน"); }
-  if (topupAmount <= 0) return showToast("กรุณาระบุยอดเติมเงิน");
-  if (!uploadedSlipFile && activePayMethod !== "truemoney") return showToast("กรุณาแนบไฟล์รูปสลิป");
-  const fd = new FormData(); fd.append("file", uploadedSlipFile); fd.append("amount", String(topupAmount));
-  const btn = document.getElementById("confirmTopupBtn"); btn.disabled = true; btn.textContent = "กำลังตรวจสลิป...";
+  if (!activePayMethod) return showToast("กรุณาเลือกช่องทางการชำระเงิน");
+  if (activePayMethod !== "truemoney" && topupAmount <= 0) return showToast("กรุณาระบุยอดเติมเงิน");
+
+  const btn = document.getElementById("confirmTopupBtn");
+  btn.disabled = true;
+  btn.textContent = activePayMethod === "truemoney" ? "กำลังตรวจสอบซอง..." : "กำลังตรวจสลิป...";
+
   try {
-    const res = await fetch(`${API_BASE}/topup/verify-slip`, { method: "POST", credentials: "include", body: fd });
-    const data = await res.json();
-    if (!data.ok) showToast(data.error || "ตรวจสลิปไม่ผ่าน");
-    else { showToast(`เติมเงินสำเร็จ +${data.addedCoins} คอยน์`); closePayChannel(); await loadBootstrap(false); }
-  } catch (e) { showToast("เชื่อมต่อระบบตรวจสลิปไม่สำเร็จ"); }
-  btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน";
+    let res;
+    if (activePayMethod === "truemoney") {
+      const giftUrl = (document.getElementById("tmnGiftInput")?.value || "").trim();
+      if (!giftUrl) {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันการเติมเงิน";
+        return showToast("กรุณาวางลิงก์ซองอั่งเปาทรูมันนี่");
+      }
+      res = await fetch(`${API_BASE}/topup/truemoney`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ giftUrl, amount: topupAmount })
+      });
+    } else {
+      if (!uploadedSlipFile) {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันการเติมเงิน";
+        return showToast("กรุณาแนบไฟล์รูปสลิป");
+      }
+      const fd = new FormData();
+      fd.append("file", uploadedSlipFile);
+      fd.append("amount", String(topupAmount));
+      fd.append("method", activePayMethod);
+      res = await fetch(`${API_BASE}/topup/verify-slip`, {
+        method: "POST",
+        credentials: "include",
+        body: fd
+      });
+    }
+
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch { data = { ok: false, error: `เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (HTTP ${res.status})` }; }
+
+    if (!res.ok || !data.ok) {
+      showToast(data.error || `ตรวจสลิปไม่ผ่าน (HTTP ${res.status})`);
+    } else {
+      showToast(`เติมเงินสำเร็จ +${data.addedCoins || topupAmount} คอยน์`);
+      uploadedSlipFile = null;
+      const fileInput = document.getElementById("slipFileInput");
+      if (fileInput) fileInput.value = "";
+      const preview = document.getElementById("slipPreviewImg");
+      if (preview) { preview.src = ""; preview.style.display = "none"; }
+      closePayChannel();
+      await loadBootstrap(false);
+    }
+  } catch (e) {
+    showToast("เชื่อมต่อระบบตรวจสลิปไม่สำเร็จ");
+  }
+  btn.disabled = false;
+  btn.textContent = "ยืนยันการเติมเงิน";
 }
 
 function switchBottomTab(tab) {
