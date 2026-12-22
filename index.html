@@ -1575,22 +1575,33 @@ async function loadFullThaiAddressData() {
   ];
 
   const note = document.getElementById("addrDataSourceNote");
-  if (note) note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด...";
+  if (note) {
+    note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด...";
+    note.style.color = "var(--muted)";
+  }
 
+  let lastErr = "";
   for (const url of urls) {
     try {
-      const res = await fetch(url, { cache: "force-cache" });
-      if (!res.ok) continue;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
+        lastErr = `HTTP ${res.status}`;
+        continue;
+      }
       const raw = await res.json();
-      if (!Array.isArray(raw) || raw.length < 70) continue;
+      const list = Array.isArray(raw) ? raw : (raw.data || raw.provinces || []);
+      if (!Array.isArray(list) || list.length < 70) {
+        lastErr = `โครงสร้างข้อมูลไม่ตรง (${list.length} รายการ)`;
+        continue;
+      }
 
-      TH_ADDR_DATA = raw.map(p => ({
-        province: p.name_th,
+      TH_ADDR_DATA = list.map(p => ({
+        province: p.name_th || p.province || p.name,
         districts: (p.districts || p.amphure || []).map(d => ({
-          name: d.name_th,
+          name: d.name_th || d.district || d.name,
           subdistricts: (d.sub_districts || d.tambon || []).map(s => ({
-            name: s.name_th,
-            zip: String(s.zip_code || "")
+            name: s.name_th || s.subdistrict || s.name,
+            zip: String(s.zip_code || s.zip || "")
           }))
         }))
       })).sort((a, b) => a.province.localeCompare(b.province, "th"));
@@ -1598,16 +1609,18 @@ async function loadFullThaiAddressData() {
       TH_ADDR_LOADED_FULL = true;
       if (note) {
         note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`;
-        note.style.color = "var(--muted)";
+        note.style.color = "var(--success)";
       }
       populateAddressForm("acc", getSavedAddress());
       populateAddressForm("cart", getSavedAddress());
       return;
-    } catch (e) {}
+    } catch (e) {
+      lastErr = e.message || "Fetch error";
+    }
   }
 
   if (note) {
-    note.textContent = "โหลดข้อมูลออนไลน์ไม่สำเร็จ (แสดงเฉพาะจังหวัดสำรอง)";
+    note.textContent = `โหลดไม่สำเร็จ: ${lastErr} (แสดงเฉพาะจังหวัดสำรอง)`;
     note.style.color = "var(--danger)";
   }
 }
