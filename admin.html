@@ -189,12 +189,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   <input id="pName" placeholder="เช่น Marbo Bar 10K">
                 </div>
 
-                <!-- แถบกางเลือกหมวดหมู่ -->
+                <!-- 1. หมวดหมู่สินค้า -->
                 <div class="field">
-                  <label>หมวดหมู่ (คลิกเพื่อกางตัวเลือก)</label>
+                  <label>1. หมวดหมู่สินค้า</label>
                   <input type="hidden" id="pCat" value="disposable">
                   <button type="button" class="picker-trigger" id="catPickerBtn">
-                    <span id="catPickerLabel">ใช้แล้วทิ้ง (Disposable)</span>
+                    <span id="catPickerLabel">ใช้แล้วทิ้ง (Disposable Pod)</span>
                     <span class="chevron">▼</span>
                   </button>
                   <div class="picker-drawer" id="catPickerDrawer">
@@ -202,19 +202,39 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   </div>
                 </div>
 
-                <!-- แถบกางเลือก SKU / ประเภท / รสชาติ ตามหมวดที่เลือก พร้อมผูกเชื่อมรูปอัตโนมัติ -->
+                <!-- 2. ประเภท / รุ่นสินค้า (กรองตามหมวดหมู่) -->
+                <div class="field">
+                  <label>2. ประเภท / รุ่นสินค้า (กรองตามหมวด)</label>
+                  <input type="hidden" id="pType" value="marbo_10k">
+                  <button type="button" class="picker-trigger" id="typePickerBtn">
+                    <span id="typePickerLabel">Marbo Bar 10K</span>
+                    <span class="chevron">▼</span>
+                  </button>
+                  <div class="picker-drawer" id="typePickerDrawer">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <span style="font-size:.7rem;color:#6ee7b7;font-weight:700" id="typeDrawerTitle">เลือกประเภทในหมวด: ใช้แล้วทิ้ง</span>
+                      <button type="button" class="btn ghost xs" onclick="$('typePickerDrawer').classList.remove('open');$('typePickerBtn').classList.remove('open')">ปิด</button>
+                    </div>
+                    <div class="picker-grid" id="typePickerGrid"></div>
+                  </div>
+                </div>
+
+                <!-- 3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก) -->
                 <div class="field full">
-                  <label>SKU / ประเภทสินค้า (คลิกเพื่อกางตัวเลือกตามหมวด — ผูกรูปอัตโนมัติ)</label>
+                  <label>3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก)</label>
                   <div style="display:flex;gap:8px;align-items:center">
-                    <input id="pSku" placeholder="เช่น MARBO-10K-GRAPE (คลิกเลือกหรือพิมพ์เอง)" style="flex:1">
+                    <input id="pSku" placeholder="เช่น MBAR10K-BLUE-ICE (คลิกเลือกหรือพิมพ์เอง)" style="flex:1">
                     <button type="button" class="btn ghost xs" id="skuPickerBtn" style="min-height:39px;white-space:nowrap">
-                      เลือกประเภท / รสชาติ ▼
+                      เลือกกลิ่น / รสชาติ ▼
                     </button>
                   </div>
                   <div class="picker-drawer" id="skuPickerDrawer">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                      <span style="font-size:.7rem;color:#6ee7b7;font-weight:700" id="skuDrawerTitle">ตัวเลือกในหมวด: ใช้แล้วทิ้ง</span>
-                      <button type="button" class="btn ghost xs" onclick="$('skuPickerDrawer').classList.remove('open')">ปิด</button>
+                      <span style="font-size:.7rem;color:#6ee7b7;font-weight:700" id="skuDrawerTitle">กลิ่น / รสชาติของ: Marbo Bar 10K</span>
+                      <div style="display:flex;gap:6px">
+                        <button type="button" class="btn ghost xs" onclick="useTypeCoverImage()">ใช้รูปหน้าปกรุ่นนี้</button>
+                        <button type="button" class="btn ghost xs" onclick="$('skuPickerDrawer').classList.remove('open')">ปิด</button>
+                      </div>
                     </div>
                     <div class="picker-grid" id="skuPickerGrid"></div>
                   </div>
@@ -383,38 +403,61 @@ const CATEGORIES = [
 
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
 
-// Preset SKU / ประเภท / รสชาติ แยกตามหมวด พร้อมผูกเชื่อม Path รูปอัตโนมัติ
-// สามารถแก้ Path รูปให้ตรงกับไฟล์จริงในโฟลเดอร์ img/ ของโปรเจกต์ได้ทันที
-const SKU_PRESETS = {
+// 2. ประเภท / รุ่นสินค้า แยกตามหมวดหมู่ (อิงโฟลเดอร์จริงใน GitHub: mbar_10k/, mswitch_pod/, mswitch_kit/, img/)
+const PRODUCT_TYPES = {
   disposable: [
-    { name: "องุ่น (Grape)",         sku: "DISP-GRAPE",    img: "img/grape.png",      color: "#8b5cf6", defaultPrice: 320, defaultOrig: 350 },
-    { name: "บลูไอซ์ (Blue Ice)",    sku: "DISP-BLUEICE",  img: "img/blueice.png",    color: "#38bdf8", defaultPrice: 320, defaultOrig: 350 },
-    { name: "แตงโม (Watermelon)",    sku: "DISP-WM",       img: "img/watermelon.png", color: "#fb7185", defaultPrice: 320, defaultOrig: 350 },
-    { name: "โคล่า (Cola)",          sku: "DISP-COLA",     img: "img/cola.png",       color: "#d97706", defaultPrice: 320, defaultOrig: 350 },
-    { name: "ลิ้นจี่ (Lychee)",       sku: "DISP-LYCHEE",   img: "img/lychee.png",     color: "#f472b6", defaultPrice: 320, defaultOrig: 350 },
-    { name: "มิ้นต์ (Mint)",          sku: "DISP-MINT",     img: "img/mint.png",       color: "#34d399", defaultPrice: 320, defaultOrig: 350 },
-    { name: "สตรอว์เบอร์รี่ (Straw)", sku: "DISP-STRAW",    img: "img/strawberry.png", color: "#ef4444", defaultPrice: 320, defaultOrig: 350 },
-    { name: "มะม่วง (Mango)",        sku: "DISP-MANGO",    img: "img/mango.png",      color: "#facc15", defaultPrice: 320, defaultOrig: 350 },
-    { name: "Marbo Bar 10K",         sku: "MARBO-10K",     img: "img/cover_10k.PNG",  color: "#10b981", defaultPrice: 320, defaultOrig: 350 }
+    { key: "marbo_10k", label: "Marbo Bar 10K", sub: "10,000 คำ • mbar_10k/", cover: "img/cover_10k.PNG", folder: "mbar_10k", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
+    { key: "marbo_9k",  label: "Marbo Bar 9K",  sub: "9,000 คำ • img/cover_9k.PNG", cover: "img/cover_9k.PNG", folder: "mbar_9k", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
   ],
   pod: [
-    { name: "หัวพอต องุ่น",          sku: "POD-GRAPE",     img: "img/pod_grape.png",   color: "#8b5cf6", defaultPrice: 120, defaultOrig: 150 },
-    { name: "หัวพอต บลูไอซ์",       sku: "POD-BLUEICE",   img: "img/pod_blueice.png", color: "#38bdf8", defaultPrice: 120, defaultOrig: 150 },
-    { name: "หัวพอต แตงโม",         sku: "POD-WM",        img: "img/pod_wm.png",      color: "#fb7185", defaultPrice: 120, defaultOrig: 150 },
-    { name: "หัวพอต โคล่า",         sku: "POD-COLA",      img: "img/pod_cola.png",    color: "#d97706", defaultPrice: 120, defaultOrig: 150 },
-    { name: "หัวพอต มิ้นต์",         sku: "POD-MINT",      img: "img/pod_mint.png",    color: "#34d399", defaultPrice: 120, defaultOrig: 150 },
-    { name: "แทงค์เปล่า (Cartridge)", sku: "TANK-STD",      img: "img/tank_std.png",    color: "#94a3b8", defaultPrice: 90,  defaultOrig: 120 }
+    { key: "mswitch_pod", label: "M Switch Pod", sub: "หัวพอต • mswitch_pod/", cover: "img/cover_pod.PNG", folder: "mswitch_pod", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }
   ],
   device: [
-    { name: "M Switch Kit V1 (ดำ)",   sku: "DEV-MSW-BLK",  img: "img/dev_msw_blk.png",  color: "#3f3f46", defaultPrice: 490, defaultOrig: 590 },
-    { name: "M Switch Kit V1 (เงิน)", sku: "DEV-MSW-SLV",  img: "img/dev_msw_slv.png",  color: "#d4d4d8", defaultPrice: 490, defaultOrig: 590 },
-    { name: "M Switch Kit V1 (ม่วง)", sku: "DEV-MSW-PRP",  img: "img/dev_msw_prp.png",  color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 },
-    { name: "Marbo Zero Device",      sku: "DEV-MZ-STD",   img: "img/dev_marbo.png",    color: "#10b981", defaultPrice: 390, defaultOrig: 450 }
+    { key: "mswitch_kit", label: "M Switch Kit", sub: "ตัวเครื่อง • mswitch_kit/", cover: "img/cover_kit.PNG", folder: "mswitch_kit", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }
   ],
   other: [
-    { name: "สายคล้องคอ (Lanyard)",   sku: "ACC-LANYARD",  img: "img/acc_lanyard.png",  color: "#fbbf24", defaultPrice: 59,  defaultOrig: 89 },
-    { name: "สายชาร์จ Type-C",        sku: "ACC-TYPEC",    img: "img/acc_typec.png",    color: "#60a5fa", defaultPrice: 79,  defaultOrig: 99 },
-    { name: "ซิลิโคนกันกระแทก",       sku: "ACC-CASE",     img: "img/acc_case.png",     color: "#f472b6", defaultPrice: 69,  defaultOrig: 99 }
+    { key: "accessories", label: "อุปกรณ์เสริมทั่วไป", sub: "สายคล้อง / สายชาร์จ / เคส", cover: "img/logo.png", folder: "img", prefix: "ACC", color: "#fbbf24", defaultPrice: 69, defaultOrig: 99 }
+  ]
+};
+
+// 3. กลิ่น / รสชาติ / สี แยกตามประเภท (ผูก Path รูปอัตโนมัติ)
+// หมายเหตุ: สามารถเพิ่มหรือแก้ชื่อไฟล์รูปให้ตรงกับไฟล์จริงในโฟลเดอร์ mbar_10k/, mswitch_pod/, mswitch_kit/ ได้ทันที
+const FLAVOR_PRESETS = {
+  marbo_10k: [
+    { name: "All Berry (รวมเบอร์รี่)",  sku: "MBAR10K-ALL-BERRY",  img: "mbar_10k/mbar10k_all_berry.png",  color: "#c084fc" },
+    { name: "Blue Ice (บลูไอซ์)",       sku: "MBAR10K-BLUE-ICE",   img: "mbar_10k/mbar10k_blue_ice.png",   color: "#38bdf8" },
+    { name: "Grape (องุ่น)",            sku: "MBAR10K-GRAPE",      img: "mbar_10k/mbar10k_grape.png",      color: "#8b5cf6" },
+    { name: "Watermelon (แตงโม)",       sku: "MBAR10K-WATERMELON", img: "mbar_10k/mbar10k_watermelon.png", color: "#fb7185" },
+    { name: "Cola (โคล่า)",             sku: "MBAR10K-COLA",       img: "mbar_10k/mbar10k_cola.png",       color: "#d97706" },
+    { name: "Lychee (ลิ้นจี่)",          sku: "MBAR10K-LYCHEE",     img: "mbar_10k/mbar10k_lychee.png",     color: "#f472b6" },
+    { name: "Mint (มิ้นต์)",            sku: "MBAR10K-MINT",       img: "mbar_10k/mbar10k_mint.png",       color: "#34d399" },
+    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "MBAR10K-STRAWBERRY", img: "mbar_10k/mbar10k_strawberry.png", color: "#ef4444" },
+    { name: "Mango (มะม่วง)",           sku: "MBAR10K-MANGO",      img: "mbar_10k/mbar10k_mango.png",      color: "#facc15" }
+  ],
+  marbo_9k: [
+    { name: "Grape (องุ่น)",            sku: "MBAR9K-GRAPE",       img: "img/cover_9k.PNG", color: "#8b5cf6" },
+    { name: "Blue Ice (บลูไอซ์)",       sku: "MBAR9K-BLUE-ICE",    img: "img/cover_9k.PNG", color: "#38bdf8" },
+    { name: "Watermelon (แตงโม)",       sku: "MBAR9K-WATERMELON",  img: "img/cover_9k.PNG", color: "#fb7185" },
+    { name: "Cola (โคล่า)",             sku: "MBAR9K-COLA",        img: "img/cover_9k.PNG", color: "#d97706" },
+    { name: "Lychee (ลิ้นจี่)",          sku: "MBAR9K-LYCHEE",      img: "img/cover_9k.PNG", color: "#f472b6" },
+    { name: "Mint (มิ้นต์)",            sku: "MBAR9K-MINT",        img: "img/cover_9k.PNG", color: "#34d399" }
+  ],
+  mswitch_pod: [
+    { name: "หัวพอต องุ่น (Grape)",      sku: "MSWPOD-GRAPE",       img: "img/cover_pod.PNG", color: "#8b5cf6" },
+    { name: "หัวพอต บลูไอซ์ (Blue Ice)", sku: "MSWPOD-BLUE-ICE",    img: "img/cover_pod.PNG", color: "#38bdf8" },
+    { name: "หัวพอต แตงโม (Watermelon)", sku: "MSWPOD-WATERMELON",  img: "img/cover_pod.PNG", color: "#fb7185" },
+    { name: "หัวพอต โคล่า (Cola)",       sku: "MSWPOD-COLA",        img: "img/cover_pod.PNG", color: "#d97706" },
+    { name: "หัวพอต มิ้นต์ (Mint)",      sku: "MSWPOD-MINT",        img: "img/cover_pod.PNG", color: "#34d399" }
+  ],
+  mswitch_kit: [
+    { name: "สีดำ (Black)",              sku: "MSWKIT-BLK",         img: "img/cover_kit.PNG", color: "#3f3f46" },
+    { name: "สีเงิน (Silver)",           sku: "MSWKIT-SLV",         img: "img/cover_kit.PNG", color: "#d4d4d8" },
+    { name: "สีม่วง (Purple)",           sku: "MSWKIT-PRP",         img: "img/cover_kit.PNG", color: "#a78bfa" }
+  ],
+  accessories: [
+    { name: "สายคล้องคอ (Lanyard)",      sku: "ACC-LANYARD",        img: "img/logo.png", color: "#fbbf24" },
+    { name: "สายชาร์จ Type-C",           sku: "ACC-TYPEC",          img: "img/logo.png", color: "#60a5fa" },
+    { name: "ซิลิโคนกันกระแทก",          sku: "ACC-CASE",           img: "img/logo.png", color: "#f472b6" }
   ]
 };
 
@@ -474,6 +517,13 @@ function updateImgPreview() {
 }
 $("pImg").oninput = updateImgPreview;
 
+function getSelectedTypeObj() {
+  const catKey = $("pCat").value || "disposable";
+  const types = PRODUCT_TYPES[catKey] || [];
+  const typeKey = $("pType").value;
+  return types.find(t => t.key === typeKey) || types[0] || null;
+}
+
 function renderCatPicker() {
   const current = $("pCat").value || "disposable";
   const catObj = CATEGORIES.find(c => c.key === current) || CATEGORIES[0];
@@ -485,13 +535,32 @@ function renderCatPicker() {
     </button>`).join("");
 }
 
-function renderSkuPicker() {
+function renderTypePicker() {
   const catKey = $("pCat").value || "disposable";
-  const presets = SKU_PRESETS[catKey] || [];
+  const types = PRODUCT_TYPES[catKey] || [];
+  let currentType = $("pType").value;
+  if (!types.some(t => t.key === currentType) && types.length) {
+    currentType = types[0].key;
+    $("pType").value = currentType;
+  }
+  const typeObj = types.find(t => t.key === currentType);
+  $("typePickerLabel").textContent = typeObj ? typeObj.label : "เลือกประเภทสินค้า";
+  $("typeDrawerTitle").textContent = `เลือกประเภทในหมวด: ${CAT_MAP[catKey] || catKey}`;
+  $("typePickerGrid").innerHTML = types.map(t => `
+    <button type="button" class="picker-opt ${t.key === currentType ? 'selected' : ''}" onclick="selectType('${t.key}')">
+      <img class="picker-thumb" src="${t.cover}" alt="${t.label}" onerror="this.style.background='${t.color}';this.style.opacity='0.6';this.removeAttribute('src');">
+      <span class="picker-opt-text"><b>${t.label}</b><span>${t.sub}</span></span>
+    </button>`).join("");
+}
+
+function renderSkuPicker() {
+  const typeObj = getSelectedTypeObj();
+  const typeKey = typeObj ? typeObj.key : "";
+  const presets = FLAVOR_PRESETS[typeKey] || [];
   const currentSku = ($("pSku").value || "").trim();
-  $("skuDrawerTitle").textContent = `ตัวเลือกในหมวด: ${CAT_MAP[catKey] || catKey} (คลิกเพื่อเชื่อม SKU และรูปอัตโนมัติ)`;
+  $("skuDrawerTitle").textContent = `กลิ่น / รสชาติของ: ${typeObj ? typeObj.label : "-"} (คลิกเพื่อดึงรูปอัตโนมัติ)`;
   $("skuPickerGrid").innerHTML = presets.map((item, idx) => `
-    <button type="button" class="picker-opt ${item.sku === currentSku ? 'selected' : ''}" onclick="selectSkuPreset('${catKey}', ${idx})">
+    <button type="button" class="picker-opt ${item.sku === currentSku ? 'selected' : ''}" onclick="selectSkuPreset('${typeKey}', ${idx})">
       <img class="picker-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.background='${item.color}';this.style.opacity='0.6';this.removeAttribute('src');">
       <span class="picker-opt-text">
         <b>${item.name}</b>
@@ -500,25 +569,58 @@ function renderSkuPicker() {
     </button>`).join("");
 }
 
+window.useTypeCoverImage = () => {
+  const typeObj = getSelectedTypeObj();
+  if (!typeObj) return;
+  $("pImg").value = typeObj.cover;
+  updateImgPreview();
+};
+
 window.selectCategory = key => {
   $("pCat").value = key;
+  const types = PRODUCT_TYPES[key] || [];
+  $("pType").value = types[0] ? types[0].key : "";
   renderCatPicker();
+  renderTypePicker();
   renderSkuPicker();
   $("catPickerDrawer").classList.remove("open");
   $("catPickerBtn").classList.remove("open");
-  // เปิดแถบ SKU ต่อให้อัตโนมัติเพื่อให้กดเลือกประเภทสินค้าในหมวดนั้นได้เลย
+  $("skuPickerDrawer").classList.remove("open");
+  // เปิดขั้นที่ 2 (ประเภท/รุ่น) ต่อให้อัตโนมัติ
+  $("typePickerDrawer").classList.add("open");
+  $("typePickerBtn").classList.add("open");
+};
+
+window.selectType = typeKey => {
+  $("pType").value = typeKey;
+  renderTypePicker();
+  renderSkuPicker();
+  const typeObj = getSelectedTypeObj();
+  if (typeObj && !editingProdId) {
+    $("pSalePrice").value = typeObj.defaultPrice;
+    $("pOrigPrice").value = typeObj.defaultOrig;
+    $("pImg").value = typeObj.cover;
+    updateImgPreview();
+  }
+  $("typePickerDrawer").classList.remove("open");
+  $("typePickerBtn").classList.remove("open");
+  // เปิดขั้นที่ 3 (กลิ่น/รสชาติ) ต่อให้อัตโนมัติ
   $("skuPickerDrawer").classList.add("open");
 };
 
-window.selectSkuPreset = (catKey, idx) => {
-  const item = (SKU_PRESETS[catKey] || [])[idx];
+window.selectSkuPreset = (typeKey, idx) => {
+  const item = (FLAVOR_PRESETS[typeKey] || [])[idx];
+  const typeObj = getSelectedTypeObj();
   if (!item) return;
   $("pSku").value = item.sku;
   $("pImg").value = item.img;
   if (!editingProdId) {
-    if (!$("pName").value.trim()) $("pName").value = item.name;
-    if (!$("pSalePrice").value) $("pSalePrice").value = item.defaultPrice;
-    if (!$("pOrigPrice").value) $("pOrigPrice").value = item.defaultOrig;
+    const labelPrefix = typeObj ? `${typeObj.label} - ` : "";
+    $("pName").value = `${labelPrefix}${item.name}`;
+    if (typeObj) {
+      if (!$("pSalePrice").value) $("pSalePrice").value = typeObj.defaultPrice;
+      if (!$("pOrigPrice").value) $("pOrigPrice").value = typeObj.defaultOrig;
+    }
   }
   updateImgPreview();
   renderSkuPicker();
@@ -528,7 +630,22 @@ window.selectSkuPreset = (catKey, idx) => {
 $("catPickerBtn").onclick = () => {
   const isOpen = $("catPickerDrawer").classList.toggle("open");
   $("catPickerBtn").classList.toggle("open", isOpen);
-  if (isOpen) $("skuPickerDrawer").classList.remove("open");
+  if (isOpen) {
+    $("typePickerDrawer").classList.remove("open");
+    $("typePickerBtn").classList.remove("open");
+    $("skuPickerDrawer").classList.remove("open");
+  }
+};
+
+$("typePickerBtn").onclick = () => {
+  renderTypePicker();
+  const isOpen = $("typePickerDrawer").classList.toggle("open");
+  $("typePickerBtn").classList.toggle("open", isOpen);
+  if (isOpen) {
+    $("catPickerDrawer").classList.remove("open");
+    $("catPickerBtn").classList.remove("open");
+    $("skuPickerDrawer").classList.remove("open");
+  }
 };
 
 $("skuPickerBtn").onclick = () => {
@@ -537,6 +654,8 @@ $("skuPickerBtn").onclick = () => {
   if (isOpen) {
     $("catPickerDrawer").classList.remove("open");
     $("catPickerBtn").classList.remove("open");
+    $("typePickerDrawer").classList.remove("open");
+    $("typePickerBtn").classList.remove("open");
   }
 };
 
@@ -561,11 +680,15 @@ function resetProdForm() {
   ["pName","pSku","pSalePrice","pOrigPrice","pImg","pDesc"].forEach(id => $(id).value = "");
   $("pStock").value = "20";
   $("pCat").value = "disposable";
+  $("pType").value = "marbo_10k";
   $("pActive").value = "1";
   $("catPickerDrawer").classList.remove("open");
   $("catPickerBtn").classList.remove("open");
+  $("typePickerDrawer").classList.remove("open");
+  $("typePickerBtn").classList.remove("open");
   $("skuPickerDrawer").classList.remove("open");
   renderCatPicker();
+  renderTypePicker();
   renderSkuPicker();
   updateImgPreview();
 }
@@ -629,7 +752,14 @@ window.editProd = id => {
   $("pImg").value = p.cover_image || p.coverImage || p.img || "";
   $("pDesc").value = p.description || p.desc || "";
   $("pActive").value = (p.active === 0 || p.active === false) ? "0" : "1";
+  // เดาประเภทสินค้าจาก SKU หรือใช้ค่าแรกของหมวด
+  const editCat = $("pCat").value;
+  const editSku = ($("pSku").value || "").toUpperCase();
+  const catTypes = PRODUCT_TYPES[editCat] || [];
+  const matchedType = catTypes.find(t => editSku.startsWith(t.prefix)) || catTypes[0];
+  $("pType").value = matchedType ? matchedType.key : "";
   renderCatPicker();
+  renderTypePicker();
   renderSkuPicker();
   updateImgPreview();
   document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
@@ -810,6 +940,7 @@ async function boot() {
   $("loginView").classList.add("hidden");
   $("dashView").classList.remove("hidden");
   renderCatPicker();
+  renderTypePicker();
   renderSkuPicker();
   updateImgPreview();
 
