@@ -1838,24 +1838,15 @@ function copyRefLink(link, btnEl) {
 }
 
 function canAutoShowEventPopup() {
-  const now = Date.now();
-  const cooldownUntil = Number(localStorage.getItem(POPUP_COOLDOWN_KEY) || 0);
-  if (cooldownUntil && now < cooldownUntil) return false;
-  if (cooldownUntil && now >= cooldownUntil) {
-    localStorage.removeItem(POPUP_COOLDOWN_KEY);
-    localStorage.setItem(POPUP_COUNT_KEY, "0");
-  }
+  // ปิดระบบ cooldown ชั่วคราวและล้างค่าเดิมเพื่อให้ป็อปอัพแสดงได้ทุกครั้ง
+  localStorage.removeItem(POPUP_COOLDOWN_KEY);
+  localStorage.removeItem(POPUP_COUNT_KEY);
   return true;
 }
 
 function recordEventPopupShow() {
-  const nextCount = Number(localStorage.getItem(POPUP_COUNT_KEY) || 0) + 1;
-  if (nextCount >= POPUP_MAX_SHOWS) {
-    localStorage.setItem(POPUP_COUNT_KEY, "0");
-    localStorage.setItem(POPUP_COOLDOWN_KEY, String(Date.now() + POPUP_COOLDOWN_MS));
-  } else {
-    localStorage.setItem(POPUP_COUNT_KEY, String(nextCount));
-  }
+  // ปิดการนับรอบ cooldown
+  return;
 }
 
 function openEventPopup(forceManual = false) {
@@ -1912,7 +1903,7 @@ async function loadBootstrap(triggerPopup = true) {
   } catch (e) {}
   syncUI();
 
-  if (triggerPopup && currentUser) {
+  if (triggerPopup) {
     setTimeout(() => openEventPopup(false), 380);
   }
 }
