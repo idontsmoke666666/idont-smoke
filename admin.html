@@ -1,1133 +1,825 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Idont Smoke Admin Studio V4</title>
-<meta name="theme-color" content="#09090b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Idont Admin">
-<link rel="manifest" href="manifest-admin.json">
-<link rel="apple-touch-icon" href="img/logo.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Idont Smoke — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: rgba(22, 26, 35, 0.72);
+      --surface-solid: #161a23;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f2f4f8;
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.25s, color 0.25s; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { background: rgba(125,125,125,0.12); }
+    .btn-danger { background: rgba(239,68,68,0.14); color: var(--danger); border-color: rgba(239,68,68,0.28); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-success { background: rgba(16,185,129,0.14); color: var(--success); border-color: rgba(16,185,129,0.28); }
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(125,125,125,0.08);
+      font-size: 13.5px; outline: none; transition: border 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .textarea { min-height: 76px; resize: vertical; }
+    .hidden { display: none !important; }
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--primary:#e4e4e7;--primary-soft:#f4f4f5;--accent:#10b981;--accent-deep:#059669;--sky:#7dd3fc;--gold:#fbbf24;--danger:#ef4444;--black:#09090b;--ink:#fafafa;--muted:rgba(228,228,231,0.68);--glass-border:rgba(244,244,245,0.16);--sidebar-w:290px}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100dvh;width:100%;overflow:hidden;background:var(--black);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Plus Jakarta Sans','Kanit',sans-serif}
-.bg-blur{position:fixed;inset:-24px;z-index:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(16,185,129,0.22) 0%,transparent 46%),radial-gradient(circle at 82% 20%,rgba(251,191,36,0.14) 0%,transparent 42%),radial-gradient(circle at 50% 85%,rgba(16,185,129,0.10) 0%,rgba(9,9,11,0.96) 70%),#09090b}
-.wrap{position:relative;z-index:2;width:100%;height:100dvh;max-width:1400px;margin:0 auto;padding:10px;display:flex;flex-direction:column}
-.glass{background:linear-gradient(155deg,rgba(244,244,245,0.12) 0%,rgba(228,228,231,0.04) 45%,rgba(9,9,11,0.84) 100%);backdrop-filter:blur(26px) saturate(155%);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 18px 36px -14px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.18)}
-.login-box{width:100%;max-width:400px;margin:auto;padding:28px 22px;text-align:center}
-.brand-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
-.brand-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent) 0%,#065f46 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
-#dashView{height:100%;width:100%;display:flex;flex-direction:column;min-height:0}
-.app-layout{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.main-col{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;gap:10px}
-.locked-header{flex-shrink:0;display:flex;flex-direction:column;gap:8px}
-.content-scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:28px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap}
-.topbar-left{display:flex;align-items:center;gap:10px}
-.topbar-left h1{font-size:.94rem;font-weight:800}
-.topbar-left span{font-size:.67rem;color:var(--muted);display:block}
-.kpi-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.kpi-card{padding:9px 11px;border-radius:14px}
-.kpi-card span{font-size:.67rem;color:var(--muted);display:block}
-.kpi-card strong{font-size:1.02rem;font-weight:800;display:block;margin-top:1px}
-.nav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tab-btn{min-height:38px;padding:8px 13px;border-radius:12px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.68);color:var(--muted);font-family:inherit;font-size:.77rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border-color:rgba(255,255,255,0.34)}
-.grid{display:grid;grid-template-columns:1fr;gap:12px}
-.panel{padding:14px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.panel-head h2{font-size:.9rem;font-weight:700}
-.form-grid{display:grid;grid-template-columns:1fr;gap:10px}
-.field{display:flex;flex-direction:column;gap:4px;position:relative}
-.field.full{grid-column:1/-1}
-.field label{font-size:.72rem;color:var(--muted)}
-input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:12px;border:1px solid rgba(244,244,245,0.18);background:rgba(9,9,11,0.65);color:#fff;font-family:inherit;font-size:.82rem;outline:none}
-input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
-.btn{min-height:38px;padding:7px 13px;border-radius:11px;border:1px solid rgba(255,255,255,0.34);background:#fff;color:var(--black);font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,opacity .15s}
-.btn:active{transform:scale(0.97)}
-.btn.accent{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff}
-.btn.ghost{background:rgba(255,255,255,0.08);color:var(--primary-soft);border-color:rgba(244,244,245,0.18)}
-.btn.warn{background:rgba(251,191,36,0.16);color:#fde68a;border-color:rgba(251,191,36,0.42)}
-.btn.danger{background:rgba(239,68,68,0.16);color:#fecaca;border-color:rgba(239,68,68,0.42)}
-.btn.xs{min-height:30px;padding:4px 10px;font-size:.69rem;border-radius:9px}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{background:rgba(9,9,11,0.52);border:1px solid rgba(244,244,245,0.13);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600;display:inline-flex;align-items:center;gap:4px}
-.pill.gold{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a}
-.pill.sky{background:rgba(125,211,252,0.16);border-color:rgba(125,211,252,0.42);color:#e0f2fe}
-.pill.red{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fecaca}
-.pill.muted{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.18);color:var(--primary-soft)}
-.msg{margin-top:6px;font-size:.75rem;min-height:18px;color:var(--muted)}
-.msg.ok{color:#6ee7b7}.msg.err{color:#fca5a5}
-.hidden{display:none!important}
-.member-sidebar{display:none;flex-direction:column;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto}
+    /* หน้าเข้าสู่ระบบ */
+    #loginView {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card { width: 100%; max-width: 380px; padding: 30px; text-align: center; }
+    .login-icon {
+      width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 14px;
+      background: rgba(59,130,246,0.14); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+    }
 
-/* Order filter sub-tabs (เหมือนในวิดีโอ) */
-.status-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}
-.status-tab{min-height:32px;padding:5px 12px;border-radius:99px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.6);color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}
-.status-tab.active{background:#fff;color:var(--black);border-color:#fff}
-.status-banner{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.38);color:#a7f3d0;padding:8px 12px;border-radius:12px;font-size:.74rem;margin-bottom:10px}
-.order-card{background:rgba(9,9,11,0.58);border:1px solid rgba(244,244,245,0.15);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
-.order-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.order-card-meta{font-size:.75rem;color:var(--muted);line-height:1.5}
-.order-card-meta b{color:var(--ink)}
-.order-actions-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.order-ship-row{display:flex;flex-direction:column;gap:7px;padding-top:6px;border-top:1px solid rgba(244,244,245,0.1)}
+    /* โครงสร้างหลัก */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 18px; border-radius: 0; border-top: 0; border-left: 0; border-right: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      white-space: nowrap; padding: 10px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-/* Expandable Category / SKU Picker */
-.picker-trigger{width:100%;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid rgba(244,244,245,0.2);background:rgba(9,9,11,0.72);color:#fff;font-family:inherit;font-size:.82rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
-.picker-trigger:hover{border-color:rgba(16,185,129,0.6)}
-.picker-trigger .chevron{font-size:.7rem;color:var(--muted);transition:transform .2s}
-.picker-trigger.open .chevron{transform:rotate(180deg)}
-.picker-drawer{margin-top:6px;background:rgba(18,18,22,0.96);border:1px solid rgba(16,185,129,0.35);border-radius:14px;padding:10px;display:none;flex-direction:column;gap:8px}
-.picker-drawer.open{display:flex}
-.picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.picker-opt{background:rgba(255,255,255,0.05);border:1px solid rgba(244,244,245,0.14);border-radius:11px;padding:8px 10px;color:#fff;font-family:inherit;font-size:.75rem;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:all .15s}
-.picker-opt:hover{background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.5)}
-.picker-opt.selected{background:rgba(16,185,129,0.22);border-color:var(--accent);color:#d1fae5}
-.picker-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-.picker-thumb{width:28px;height:28px;border-radius:7px;object-fit:cover;background:rgba(255,255,255,0.08);flex-shrink:0}
-.picker-opt-text{min-width:0;display:flex;flex-direction:column}
-.picker-opt-text b{font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.picker-opt-text span{font-size:.63rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.img-preview-row{display:flex;align-items:center;gap:8px}
-.img-preview-box{width:39px;height:39px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(244,244,245,0.14);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted)}
-.img-preview-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    .stat-card { padding: 16px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 24px; font-weight: 700; }
 
-/* Member detail cards (D1 style from video) */
-.member-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.member-stat-card{background:rgba(9,9,11,0.56);border:1px solid rgba(244,244,245,0.12);border-radius:12px;padding:10px}
-.member-stat-card span{font-size:.66rem;color:var(--muted);display:block}
-.member-stat-card strong{font-size:.95rem;font-weight:800;margin-top:2px;display:block}
+    .panel { padding: 18px; }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .prod-thumb {
+      width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+      background: rgba(125,125,125,0.12); display: flex; align-items: center; justify-content: center;
+      color: var(--muted); overflow: hidden; flex-shrink: 0;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    }
+    .badge-ok { background: rgba(16,185,129,0.15); color: var(--success); }
+    .badge-warn { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .badge-off { background: rgba(239,68,68,0.15); color: var(--danger); }
 
-@media(min-width:900px){
-  .app-layout{grid-template-columns:minmax(0,1fr) var(--sidebar-w)}
-  .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .member-sidebar{display:flex}
-}
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80;
+    }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 22px;
+      background: var(--surface-solid);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .full { grid-column: 1 / -1; }
 
-/* PWA Install Floating Card & iOS Modal */
-.pwa-float-card{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(18px) scale(0.96);z-index:90;display:flex;align-items:center;gap:10px;width:min(360px,calc(100vw - 24px));padding:10px 11px 10px 12px;border-radius:20px;background:rgba(16,18,22,0.88);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(16,185,129,0.42);box-shadow:0 16px 38px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.14);color:#fafafa;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
-.pwa-float-card.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);pointer-events:auto}
-.pwa-icon-box{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(16,185,129,0.38)}
-.pwa-text{min-width:0;flex:1}
-.pwa-title{font-size:12.5px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pwa-sub{font-size:10.5px;color:var(--muted);line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pwa-install-btn{border:none;border-radius:11px;padding:7px 12px;font-family:inherit;font-size:11.5px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;cursor:pointer;flex-shrink:0}
-.pwa-close-btn{width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:#d4d4d8;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
-.pwa-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
-.pwa-modal-backdrop.open{display:flex}
-.pwa-modal-card{width:100%;max-width:360px;background:#121216;border:1px solid rgba(244,244,245,0.16);border-radius:22px;padding:18px;box-shadow:0 24px 48px rgba(0,0,0,0.7)}
-.ios-step-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,0.05);border:1px solid rgba(244,244,245,0.12);margin-bottom:8px}
-.ios-step-icon{width:34px;height:34px;border-radius:10px;background:rgba(16,185,129,0.18);color:#6ee7b7;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.pwa-toast{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:#18181b;border:1px solid rgba(16,185,129,0.4);color:#fafafa;padding:9px 16px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:all .2s ease;z-index:120;white-space:nowrap}
-.pwa-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .kv-row {
+      display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 8px; margin-bottom: 8px; align-items: center;
+    }
 
-</style>
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 100;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
-<div class="bg-blur"></div>
-<div class="wrap">
-  <section id="loginView" class="glass login-box">
-    <div class="brand-row">
-      <div class="brand-logo"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
-      <div style="text-align:left"><h1 style="font-size:1.1rem">IDONT SMOKE ADMIN</h1><span style="font-size:.72rem;color:var(--muted)">หลังบ้าน Production By Mammoh</span></div>
-    </div>
-    <div class="field" style="text-align:left;margin-bottom:12px">
-      <label for="adminPass">แดชบอร์ด</label>
-      <input type="password" id="adminPass" placeholder="กรอกซีเรียลโค้ดทีมงาน">
-    </div>
-    <button type="button" class="btn accent" id="loginBtn" style="width:100%">เข้าสู่ระบบแอดมิน</button>
-    <div class="msg" id="loginMsg"></div>
-  </section>
-
-  <section id="dashView" class="hidden">
-    <div class="app-layout">
-      <div class="main-col">
-        <div class="locked-header">
-          <header class="glass topbar">
-            <div class="topbar-left">
-              <div class="brand-logo" style="width:34px;height:34px;border-radius:10px"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
-              <div><h1>IDONT SMOKE ADMIN</h1><span>By Mammoh &amp; Slip2Go</span></div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn accent xs" id="topInstallBtn" onclick="triggerAdminPwaInstall()">ติดตั้งแอป</button><button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button></div>
-          </header>
-          <div class="kpi-strip">
-            <div class="glass kpi-card"><span>ยอดขายรวม</span><strong id="kpiSales" style="color:var(--accent)">0 ฿</strong></div>
-            <div class="glass kpi-card"><span>รอจัดส่ง</span><strong id="kpiPendingShip" style="color:var(--gold)">0 รายการ</strong></div>
-            <div class="glass kpi-card"><span>สินค้าทั้งหมด</span><strong id="kpiProducts">0 รายการ</strong></div>
-            <div class="glass kpi-card"><span>คอยน์ในระบบ</span><strong id="kpiCoins" style="color:var(--sky)">0 คอยน์</strong></div>
-          </div>
-          <nav class="nav-tabs">
-            <button type="button" class="tab-btn active" data-tab="products">สินค้า</button>
-            <button type="button" class="tab-btn" data-tab="orders">ออเดอร์ &amp; จัดส่ง</button>
-            <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; Give คอยน์</button>
-            <button type="button" class="tab-btn" data-tab="settings">ตั้งค่าร้าน</button>
-          </nav>
-        </div>
-
-        <div class="content-scroll">
-          <!-- TAB: PRODUCTS -->
-          <div id="tab-products" class="grid">
-            <div class="glass panel">
-              <div class="panel-head">
-                <h2 id="prodFormTitle">เพิ่มสินค้าใหม่</h2>
-                <button type="button" class="btn ghost xs hidden" id="cancelEditBtn">ยกเลิกการแก้ไข</button>
-              </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label>ชื่อสินค้า</label>
-                  <input id="pName" placeholder="เช่น Marbo Bar 10K">
-                </div>
-
-                <!-- 1. หมวดหมู่สินค้า -->
-                <div class="field">
-                  <label>1. หมวดหมู่สินค้า</label>
-                  <input type="hidden" id="pCat" value="disposable">
-                  <button type="button" class="picker-trigger" id="catPickerBtn">
-                    <span id="catPickerLabel">ใช้แล้วทิ้ง (Disposable Pod)</span>
-                    <span class="chevron">▼</span>
-                  </button>
-                  <div class="picker-drawer" id="catPickerDrawer">
-                    <div class="picker-grid" id="catPickerGrid"></div>
-                  </div>
-                </div>
-
-                <!-- 2. ประเภท / รุ่นสินค้า (กรองตามหมวดหมู่) -->
-                <div class="field">
-                  <label>2. ประเภท / รุ่นสินค้า (กรองตามหมวด)</label>
-                  <input type="hidden" id="pType" value="marbo_10k">
-                  <button type="button" class="picker-trigger" id="typePickerBtn">
-                    <span id="typePickerLabel">Marbo Bar 10K</span>
-                    <span class="chevron">▼</span>
-                  </button>
-                  <div class="picker-drawer" id="typePickerDrawer">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <span style="font-size:.7rem;color:#6ee7b7;font-weight:700" id="typeDrawerTitle">เลือกประเภทในหมวด: ใช้แล้วทิ้ง</span>
-                      <button type="button" class="btn ghost xs" onclick="$('typePickerDrawer').classList.remove('open');$('typePickerBtn').classList.remove('open')">ปิด</button>
-                    </div>
-                    <div class="picker-grid" id="typePickerGrid"></div>
-                  </div>
-                </div>
-
-                <!-- 3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก) -->
-                <div class="field full">
-                  <label>3. กลิ่น / รสชาติ / สี (SKU — ดึงรูปอัตโนมัติตามรุ่นที่เลือก)</label>
-                  <div style="display:flex;gap:8px;align-items:center">
-                    <input id="pSku" placeholder="เช่น MBAR10K-BLUE-ICE (คลิกเลือกหรือพิมพ์เอง)" style="flex:1">
-                    <button type="button" class="btn ghost xs" id="skuPickerBtn" style="min-height:39px;white-space:nowrap">
-                      เลือกกลิ่น / รสชาติ ▼
-                    </button>
-                  </div>
-                  <div class="picker-drawer" id="skuPickerDrawer">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                      <span style="font-size:.7rem;color:#6ee7b7;font-weight:700" id="skuDrawerTitle">กลิ่น / รสชาติของ: Marbo Bar 10K</span>
-                      <div style="display:flex;gap:6px">
-                        <button type="button" class="btn ghost xs" onclick="useTypeCoverImage()">ใช้รูปหน้าปกรุ่นนี้</button>
-                        <button type="button" class="btn ghost xs" onclick="$('skuPickerDrawer').classList.remove('open')">ปิด</button>
-                      </div>
-                    </div>
-                    <div class="picker-grid" id="skuPickerGrid"></div>
-                  </div>
-                </div>
-
-                <div class="field"><label>ราคาขายจริง (บาท)</label><input type="number" id="pSalePrice" placeholder="320"></div>
-                <div class="field"><label>ราคาเต็มก่อนลด (บาท)</label><input type="number" id="pOrigPrice" placeholder="350"></div>
-                <div class="field"><label>สต็อก (ตัดยอดอัตโนมัติเมื่อลูกค้าสั่งซื้อ)</label><input type="number" id="pStock" min="0" value="20"></div>
-                <div class="field">
-                  <label>Path รูปสินค้า (เชื่อมอัตโนมัติเมื่อเลือก SKU)</label>
-                  <div class="img-preview-row">
-                    <div class="img-preview-box" id="pImgPreviewBox">ไม่มีรูป</div>
-                    <input id="pImg" placeholder="img/cover_10k.PNG" style="flex:1">
-                  </div>
-                </div>
-                <div class="field"><label>สถานะสินค้า</label>
-                  <select id="pActive">
-                    <option value="1">พร้อมส่ง (แสดงหน้าร้าน)</option>
-                    <option value="0">สินค้าหมด (แสดงป้ายหมดหน้าร้าน)</option>
-                  </select>
-                </div>
-                <div class="field"><label>รายละเอียด</label><input id="pDesc" placeholder="รายละเอียดสั้นๆ"></div>
-              </div>
-              <button type="button" class="btn accent" id="saveProdBtn" style="margin-top:12px">บันทึกสินค้า</button>
-              <div class="msg" id="prodMsg"></div>
-            </div>
-
-            <div class="glass panel">
-              <div class="panel-head">
-                <h2 id="prodListTitle">รายการสินค้า</h2>
-                <input id="prodSearch" placeholder="ค้นหาชื่อสินค้า, SKU, หมวด..." style="max-width:240px;min-height:34px;font-size:.76rem">
-              </div>
-              <div class="list" id="prodList"></div>
-            </div>
-          </div>
-
-          <!-- TAB: ORDERS & SHIPPING (นำระบบย่อยแบบในวิดีโอกลับมา) -->
-          <div id="tab-orders" class="grid hidden">
-            <div class="glass panel">
-              <div class="panel-head">
-                <h2>ตรวจสอบออเดอร์ &amp; กดข้อมูลจัดส่ง</h2>
-                <input id="orderSearch" placeholder="ค้นหาเลขออเดอร์, ชื่อ, เบอร์, เลขพัสดุ..." style="max-width:280px;min-height:34px;font-size:.76rem">
-              </div>
-
-              <div class="status-tabs" id="orderStatusTabs">
-                <button type="button" class="status-tab active" data-status="ALL">ทั้งหมด</button>
-                <button type="button" class="status-tab" data-status="PENDING">รอตรวจสอบ</button>
-                <button type="button" class="status-tab" data-status="TO_SHIP">รอจัดส่ง</button>
-                <button type="button" class="status-tab" data-status="SHIPPING">กำลังจัดส่ง</button>
-                <button type="button" class="status-tab" data-status="SHIPPED">สำเร็จ</button>
-                <button type="button" class="status-tab" data-status="CANCELLED">ยกเลิก</button>
-              </div>
-
-              <div id="orderActionBanner" class="status-banner hidden"></div>
-              <div class="list" id="orderList"></div>
-            </div>
-          </div>
-
-          <!-- TAB: MEMBERS & COINS (นำระบบค้นหาและสรุปคอยน์แบบในวิดีโอกลับมา) -->
-          <div id="tab-coins" class="grid hidden">
-            <div class="glass panel">
-              <div class="panel-head"><h2>รายละเอียดสมาชิก &amp; คอยน์</h2></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <input id="memberSearchInput" placeholder="ค้นหาด้วยรหัสสมาชิก (เช่น M001), เบอร์โทร หรือชื่อ..." style="flex:1;min-width:200px">
-                <button type="button" class="btn accent" id="memberSearchBtn">ค้นหา</button>
-              </div>
-              <div id="memberDetailArea" class="hidden" style="margin-top:10px">
-                <div style="font-size:.82rem;font-weight:700" id="mDetailTitle"></div>
-                <div class="member-stats">
-                  <div class="member-stat-card"><span>คอยน์คงเหลือปัจจุบัน</span><strong id="mStatCoins" style="color:var(--accent)">0 คอยน์</strong></div>
-                  <div class="member-stat-card"><span>ยอดสั่งซื้อสะสม</span><strong id="mStatSpent" style="color:var(--sky)">0 ฿</strong></div>
-                  <div class="member-stat-card"><span>จำนวนออเดอร์</span><strong id="mStatOrders" style="color:var(--gold)">0 รายการ</strong></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="glass panel">
-              <div class="panel-head"><h2>แจก / หักคอยน์ให้สมาชิก</h2></div>
-              <div class="form-grid">
-                <div class="field"><label>รหัสสมาชิก (เช่น M001)</label><input id="cMemberId" placeholder="M001"></div>
-                <div class="field"><label>จำนวนคอยน์ (+ เพิ่ม / - หัก)</label><input type="number" id="cDelta" value="50"></div>
-                <div class="field full"><label>หมายเหตุ</label><input id="cNote" placeholder="โอนตรง / ชดเชย / กิจกรรม"></div>
-              </div>
-              <button type="button" class="btn accent" id="applyCoinBtn" style="margin-top:10px">ยืนยันปรับคอยน์</button>
-              <div class="msg" id="coinMsg"></div>
-            </div>
-          </div>
-
-          <!-- TAB: SETTINGS -->
-          <div id="tab-settings" class="grid hidden">
-            <div class="glass panel">
-              <div class="panel-head"><h2>ตั้งค่าร้านและการรับเงิน</h2></div>
-              <div class="form-grid">
-                <div class="field full"><label>ข้อความประกาศ</label><input id="stAnnouncement"></div>
-                <div class="field"><label>ค่าส่งเริ่มต้น (บาท)</label><input type="number" id="stShipFee"></div>
-                <div class="field"><label>ยอดส่งฟรี (บาท)</label><input type="number" id="stFreeShipMin"></div>
-                <div class="field"><label>เลขพร้อมเพย์ (เบอร์โทร/เลขบัตร ปปช.)</label><input id="stPromptpay" placeholder="0891234567"></div>
-                <div class="field"><label>ชื่อธนาคาร</label><input id="stBankName" placeholder="ธนาคารกสิกรไทย (KBANK)"></div>
-                <div class="field"><label>เลขบัญชี</label><input id="stBankAccount" placeholder="123-4-56789-0"></div>
-                <div class="field"><label>ชื่อบัญชี</label><input id="stBankAccName" placeholder="Idont Smoke Shop"></div>
-                <div class="field full"><label>อีเมล PayPal</label><input id="stPaypal" placeholder="pay@idontsmoke.com"></div>
-              </div>
-              <button type="button" class="btn accent" id="saveSettingsBtn" style="margin-top:10px">บันทึกตั้งค่า</button>
-              <div class="msg" id="settingsMsg"></div>
-            </div>
-          </div>
-        </div>
+  <!-- หน้าล็อกอินแอดมิน -->
+  <div id="loginView">
+    <div class="glass login-card">
+      <div class="login-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
-
-      <aside class="member-sidebar">
-        <div style="font-size:.86rem;font-weight:800;margin-bottom:10px">รายชื่อสมาชิก</div>
-        <div class="list" id="sidebarMemberList"></div>
-      </aside>
+      <h2 style="font-size:20px;margin-bottom:6px;">Idont Smoke Admin</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">กรอกรหัสผ่านผู้ดูแลระบบเพื่อจัดการร้านค้า</p>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="password" id="adminPwd" class="input" placeholder="รหัสผ่านแอดมิน" required />
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">เข้าสู่ระบบ</button>
+      </form>
+      <p id="loginErr" style="color:var(--danger);font-size:12.5px;margin-top:10px;"></p>
     </div>
-  </section>
-</div>
-
-
-<div class="pwa-float-card" id="pwaFloatCard" role="region" aria-label="ติดตั้งแอปแอดมิน">
-  <div class="pwa-icon-box">
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
   </div>
-  <div class="pwa-text">
-    <div class="pwa-title">ติดตั้งแอป Idont Admin</div>
-    <div class="pwa-sub">เปิดหลังบ้านเร็วขึ้น เต็มหน้าจอ</div>
+
+  <!-- หน้าจัดการหลัก -->
+  <div id="appView" class="hidden">
+    <header class="glass topbar">
+      <div class="brand">
+        <div class="brand-dot">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span>Idont Smoke Admin</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="/" class="btn btn-ghost" title="เปิดหน้าร้าน">หน้าร้าน</a>
+        <button class="btn btn-ghost" id="themeBtn" type="button" title="สลับธีม">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <button class="btn btn-danger" id="logoutBtn" type="button">ออก</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="stats-grid">
+        <div class="glass stat-card">
+          <div class="stat-label">สินค้าทั้งหมด</div>
+          <div class="stat-val" id="statProducts">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">ออเดอร์ทั้งหมด</div>
+          <div class="stat-val" id="statOrders">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">รอจัดส่ง</div>
+          <div class="stat-val" id="statToShip" style="color:var(--warning);">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">สมาชิกทั้งหมด</div>
+          <div class="stat-val" id="statMembers">0</div>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="products">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          สินค้า
+        </button>
+        <button class="tab-btn" data-tab="orders">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+          ออเดอร์
+        </button>
+        <button class="tab-btn" data-tab="members">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          สมาชิก & คอยน์
+        </button>
+        <button class="tab-btn" data-tab="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          ตั้งค่าหน้าร้าน
+        </button>
+      </nav>
+
+      <!-- แท็บสินค้า -->
+      <section id="tab-products" class="glass panel">
+        <div class="panel-head">
+          <input type="search" id="prodSearch" class="input" style="max-width:280px;" placeholder="ค้นหาชื่อสินค้า หรือ SKU..." />
+          <button class="btn btn-primary" id="addProdBtn" type="button">+ เพิ่มสินค้าใหม่</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>สินค้า</th>
+                <th>หมวดหมู่</th>
+                <th>ราคาขาย</th>
+                <th>สต็อก</th>
+                <th>สถานะ</th>
+                <th style="text-align:right;">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="prodTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- แท็บออเดอร์ -->
+      <section id="tab-orders" class="glass panel hidden">
+        <div class="panel-head">
+          <h3 style="font-size:15px;">รายการสั่งซื้อล่าสุด</h3>
+          <button class="btn btn-ghost" id="refreshOrdersBtn" type="button">รีเฟรช</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสออเดอร์</th>
+                <th>ลูกค้า</th>
+                <th>รายการสินค้า</th>
+                <th>ยอดรวม</th>
+                <th>สถานะ / ขนส่ง</th>
+                <th style="text-align:right;">บันทึก</th>
+              </tr>
+            </thead>
+            <tbody id="orderTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- แท็บสมาชิก -->
+      <section id="tab-members" class="glass panel hidden">
+        <div class="panel-head">
+          <h3 style="font-size:15px;">รายชื่อสมาชิกและคอยน์</h3>
+          <button class="btn btn-ghost" id="refreshMembersBtn" type="button">รีเฟรช</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัส</th>
+                <th>ชื่อสมาชิก</th>
+                <th>ติดต่อ</th>
+                <th>คอยน์คงเหลือ</th>
+                <th>เติมสะสม</th>
+                <th style="text-align:right;">จัดการคอยน์</th>
+              </tr>
+            </thead>
+            <tbody id="memberTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- แท็บตั้งค่า -->
+      <section id="tab-settings" class="glass panel hidden">
+        <div class="panel-head">
+          <h3 style="font-size:15px;">ตั้งค่าหน้าร้าน หมวดหมู่ และราคาหน้าปกรุ่น</h3>
+          <button class="btn btn-primary" id="saveSettingsBtn" type="button">บันทึกการตั้งค่าทั้งหมด</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:20px;">
+          <div class="field">
+            <label>ชื่อร้านค้า</label>
+            <input id="setStoreName" class="input" placeholder="Idont Smoke Shop" />
+          </div>
+          <div class="field">
+            <label>เบอร์ PromptPay (รับเงิน)</label>
+            <input id="setPromptpay" class="input" placeholder="08xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>ค่าจัดส่งเริ่มต้น (บาท)</label>
+            <input id="setShipFee" type="number" class="input" placeholder="50" />
+          </div>
+          <div class="field">
+            <label>ยอดสั่งซื้อขั้นต่ำส่งฟรี (บาท)</label>
+            <input id="setFreeShipMin" type="number" class="input" placeholder="1000" />
+          </div>
+          <div class="field full">
+            <label>ข้อความประกาศหน้าร้าน</label>
+            <input id="setAnnouncement" class="input" placeholder="เช่น ส่งฟรีเมื่อสั่งครบ 1,000 บาท" />
+          </div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
+
+        <div style="margin-bottom:20px;">
+          <div class="panel-head" style="margin-bottom:10px;">
+            <strong style="font-size:14px;">หมวดหมู่สินค้า (แสดงเป็นปุ่มตัวกรองหน้าร้าน)</strong>
+            <button class="btn btn-ghost" id="addCatRowBtn" type="button">+ เพิ่มหมวดหมู่</button>
+          </div>
+          <div id="catRows"></div>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:18px 0;" />
+
+        <div>
+          <div class="panel-head" style="margin-bottom:10px;">
+            <strong style="font-size:14px;">ราคาเริ่มต้นหน้ารุ่น (Series Prices)</strong>
+            <button class="btn btn-ghost" id="addSeriesRowBtn" type="button">+ เพิ่มรุ่น</button>
+          </div>
+          <div id="seriesRows"></div>
+        </div>
+      </section>
+    </main>
   </div>
-  <button type="button" class="pwa-install-btn" onclick="triggerAdminPwaInstall()">ติดตั้ง</button>
-  <button type="button" class="pwa-close-btn" aria-label="ปิด" onclick="dismissAdminPwaCard()">✕</button>
-</div>
 
-<div class="pwa-modal-backdrop" id="iosInstallModal" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="pwa-modal-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-      <b style="font-size:.92rem">ติดตั้งแอปแอดมินบน iPhone / iPad</b>
-      <button type="button" class="pwa-close-btn" onclick="document.getElementById('iosInstallModal').classList.remove('open')">✕</button>
-    </div>
-    <p style="font-size:.75rem;color:var(--muted);margin:0 0 12px;line-height:1.45">อุปกรณ์ของคุณเป็นระบบ iOS กรุณาทำตาม 2 ขั้นตอนด้านล่างครับ</p>
-    <div class="ios-step-row">
-      <div class="ios-step-icon">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/></svg>
+  <!-- Modal เพิ่ม/แก้ไขสินค้า -->
+  <div id="prodModal" class="modal-backdrop hidden">
+    <div class="glass modal">
+      <div class="panel-head">
+        <h3 id="prodModalTitle" style="font-size:16px;">เพิ่มสินค้าใหม่</h3>
+        <button class="btn btn-ghost" id="closeProdModal" type="button">ปิด</button>
       </div>
-      <div style="font-size:.78rem;line-height:1.35"><b>1. แตะปุ่มแชร์ (Share)</b><div style="font-size:.69rem;color:var(--muted)">อยู่ด้านล่างหรือแถบ URL ของเบราว์เซอร์</div></div>
+      <form id="prodForm" class="form-grid">
+        <input type="hidden" id="pId" />
+        <div class="field">
+          <label>ชื่อสินค้า *</label>
+          <input id="pName" class="input" required />
+        </div>
+        <div class="field">
+          <label>รหัส SKU</label>
+          <input id="pSku" class="input" placeholder="IDS-001" />
+        </div>
+        <div class="field">
+          <label>หมวดหมู่</label>
+          <input id="pCat" class="input" placeholder="pod / disposable / liquid" />
+        </div>
+        <div class="field">
+          <label>รหัสรุ่น / Sub Tag</label>
+          <input id="pSubTag" class="input" placeholder="Marbo9K" />
+        </div>
+        <div class="field">
+          <label>ราคาปกติ (บาท)</label>
+          <input id="pPrice" type="number" class="input" value="0" />
+        </div>
+        <div class="field">
+          <label>ราคาขายจริง (บาท) *</label>
+          <input id="pSalePrice" type="number" class="input" required value="0" />
+        </div>
+        <div class="field">
+          <label>จำนวนสต็อก *</label>
+          <input id="pStock" type="number" class="input" required value="10" />
+        </div>
+        <div class="field">
+          <label>สถานะการขาย</label>
+          <select id="pActive" class="select">
+            <option value="1">เปิดขายหน้าร้าน</option>
+            <option value="0">ซ่อนไว้ชั่วคราว</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>URL รูปภาพสินค้า</label>
+          <input id="pImg" class="input" placeholder="https://..." />
+        </div>
+        <div class="field full">
+          <label>รายละเอียดสินค้า</label>
+          <textarea id="pDesc" class="textarea" placeholder="คำอธิบายสั้นๆ"></textarea>
+        </div>
+        <div class="full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button class="btn btn-ghost" id="cancelProdModal" type="button">ยกเลิก</button>
+          <button class="btn btn-primary" type="submit">บันทึกสินค้า</button>
+        </div>
+      </form>
     </div>
-    <div class="ios-step-row">
-      <div class="ios-step-icon">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
-      </div>
-      <div style="font-size:.78rem;line-height:1.35"><b>2. เลือก "เพิ่มไปยังหน้าจอโฮม"</b><div style="font-size:.69rem;color:var(--muted)">จากนั้นกด "เพิ่ม" ที่มุมขวาบน</div></div>
-    </div>
-    <button type="button" class="btn accent" style="width:100%;margin-top:6px" onclick="document.getElementById('iosInstallModal').classList.remove('open')">เข้าใจแล้ว</button>
   </div>
-</div>
 
-<div class="pwa-toast" id="pwaToast"></div>
-
-<script>
-const API = "/api/admin";
-const $ = id => document.getElementById(id);
-
-const CATEGORIES = [
-  { key: "disposable", label: "ใช้แล้วทิ้ง", sub: "Disposable Pod", color: "#10b981" },
-  { key: "pod",        label: "หัว-แทงค์",  sub: "Pod / Cartridge / Tank", color: "#7dd3fc" },
-  { key: "device",     label: "เครื่อง",     sub: "Device / Mod / Kit", color: "#a78bfa" },
-  { key: "other",      label: "อื่นๆ",      sub: "Accessories / Others", color: "#fbbf24" }
-];
-
-const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
-
-const PRODUCT_TYPES = {
-  disposable: [
-    { key: "marbo_10k", label: "Marbo Bar 10K", sub: "10,000 คำ • mbar_10k/", cover: "img/cover_10k.PNG", folder: "mbar_10k", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
-    { key: "marbo_9k",  label: "Marbo Bar 9K",  sub: "9,000 คำ • img/cover_9k.PNG", cover: "img/cover_9k.PNG", folder: "mbar_9k", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
-  ],
-  pod: [
-    { key: "mswitch_pod", label: "M Switch Pod", sub: "หัวพอต • mswitch_pod/", cover: "img/cover_pod.PNG", folder: "mswitch_pod", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }
-  ],
-  device: [
-    { key: "mswitch_kit", label: "M Switch Kit", sub: "ตัวเครื่อง • mswitch_kit/", cover: "img/cover_kit.PNG", folder: "mswitch_kit", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }
-  ],
-  other: [
-    { key: "accessories", label: "อุปกรณ์เสริมทั่วไป", sub: "สายคล้อง / สายชาร์จ / เคส", cover: "img/logo.png", folder: "img", prefix: "ACC", color: "#fbbf24", defaultPrice: 69, defaultOrig: 99 }
-  ]
-};
-
-const FLAVOR_PRESETS = {
-  marbo_10k: [
-    { name: "All Berry (รวมเบอร์รี่)",  sku: "MBAR10K-ALL-BERRY",  img: "mbar_10k/mbar10k_all_berry.png",  color: "#c084fc" },
-    { name: "Blue Ice (บลูไอซ์)",       sku: "MBAR10K-BLUE-ICE",   img: "mbar_10k/mbar10k_blue_ice.png",   color: "#38bdf8" },
-    { name: "Grape (องุ่น)",            sku: "MBAR10K-GRAPE",      img: "mbar_10k/mbar10k_grape.png",      color: "#8b5cf6" },
-    { name: "Watermelon (แตงโม)",       sku: "MBAR10K-WATERMELON", img: "mbar_10k/mbar10k_watermelon.png", color: "#fb7185" },
-    { name: "Cola (โคล่า)",             sku: "MBAR10K-COLA",       img: "mbar_10k/mbar10k_cola.png",       color: "#d97706" },
-    { name: "Lychee (ลิ้นจี่)",          sku: "MBAR10K-LYCHEE",     img: "mbar_10k/mbar10k_lychee.png",     color: "#f472b6" },
-    { name: "Mint (มิ้นต์)",            sku: "MBAR10K-MINT",       img: "mbar_10k/mbar10k_mint.png",       color: "#34d399" },
-    { name: "Strawberry (สตรอว์เบอร์รี่)", sku: "MBAR10K-STRAWBERRY", img: "mbar_10k/mbar10k_strawberry.png", color: "#ef4444" },
-    { name: "Mango (มะม่วง)",           sku: "MBAR10K-MANGO",      img: "mbar_10k/mbar10k_mango.png",      color: "#facc15" }
-  ],
-  marbo_9k: [
-    { name: "Grape (องุ่น)",            sku: "MBAR9K-GRAPE",       img: "img/cover_9k.PNG", color: "#8b5cf6" },
-    { name: "Blue Ice (บลูไอซ์)",       sku: "MBAR9K-BLUE-ICE",    img: "img/cover_9k.PNG", color: "#38bdf8" },
-    { name: "Watermelon (แตงโม)",       sku: "MBAR9K-WATERMELON",  img: "img/cover_9k.PNG", color: "#fb7185" },
-    { name: "Cola (โคล่า)",             sku: "MBAR9K-COLA",        img: "img/cover_9k.PNG", color: "#d97706" },
-    { name: "Lychee (ลิ้นจี่)",          sku: "MBAR9K-LYCHEE",      img: "img/cover_9k.PNG", color: "#f472b6" },
-    { name: "Mint (มิ้นต์)",            sku: "MBAR9K-MINT",        img: "img/cover_9k.PNG", color: "#34d399" }
-  ],
-  mswitch_pod: [
-    { name: "หัวพอต องุ่น (Grape)",      sku: "MSWPOD-GRAPE",       img: "img/cover_pod.PNG", color: "#8b5cf6" },
-    { name: "หัวพอต บลูไอซ์ (Blue Ice)", sku: "MSWPOD-BLUE-ICE",    img: "img/cover_pod.PNG", color: "#38bdf8" },
-    { name: "หัวพอต แตงโม (Watermelon)", sku: "MSWPOD-WATERMELON",  img: "img/cover_pod.PNG", color: "#fb7185" },
-    { name: "หัวพอต โคล่า (Cola)",       sku: "MSWPOD-COLA",        img: "img/cover_pod.PNG", color: "#d97706" },
-    { name: "หัวพอต มิ้นต์ (Mint)",      sku: "MSWPOD-MINT",        img: "img/cover_pod.PNG", color: "#34d399" }
-  ],
-  mswitch_kit: [
-    { name: "สีดำ (Black)",              sku: "MSWKIT-BLK",         img: "img/cover_kit.PNG", color: "#3f3f46" },
-    { name: "สีเงิน (Silver)",           sku: "MSWKIT-SLV",         img: "img/cover_kit.PNG", color: "#d4d4d8" },
-    { name: "สีม่วง (Purple)",           sku: "MSWKIT-PRP",         img: "img/cover_kit.PNG", color: "#a78bfa" }
-  ],
-  accessories: [
-    { name: "สายคล้องคอ (Lanyard)",      sku: "ACC-LANYARD",        img: "img/logo.png", color: "#fbbf24" },
-    { name: "สายชาร์จ Type-C",           sku: "ACC-TYPEC",          img: "img/logo.png", color: "#60a5fa" },
-    { name: "ซิลิโคนกันกระแทก",          sku: "ACC-CASE",           img: "img/logo.png", color: "#f472b6" }
-  ]
-};
-
-const COURIER_LIST = ["Flash Express", "Kerry Express", "J&T Express", "SPX Express", "ไปรษณีย์ไทย EMS", "LINE MAN / Grab"];
-const ORDER_STATUS_LABEL = {
-  PENDING: "รอตรวจสอบ",
-  PENDING_VERIFY: "รอตรวจสอบ",
-  TO_SHIP: "รอจัดส่ง",
-  SHIPPING: "กำลังจัดส่ง",
-  SHIPPED: "สำเร็จ",
-  COMPLETED: "สำเร็จ",
-  CANCELLED: "ยกเลิก"
-};
-
-let adminToken = sessionStorage.getItem("ids_admin_tok") || "";
-let allProds = [];
-let allOrders = [];
-let allMembers = [];
-let editingProdId = null;
-let activeOrderFilter = "ALL";
-
-async function apiFetch(path, opts={}) {
-  const headers = { "Content-Type":"application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}), ...(opts.headers||{}) };
-  return fetch(`${API}${path}`, { credentials:"include", ...opts, headers });
-}
-
-function showOrderBanner(msg) {
-  const b = $("orderActionBanner");
-  b.textContent = msg;
-  b.classList.remove("hidden");
-  clearTimeout(window._obTimer);
-  window._obTimer = setTimeout(() => b.classList.add("hidden"), 5000);
-}
-
-/* Main Tab switching */
-document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  ["products","orders","coins","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
-});
-
-/* Order status filter sub-tabs */
-document.querySelectorAll(".status-tab").forEach(btn => btn.onclick = () => {
-  document.querySelectorAll(".status-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  activeOrderFilter = btn.dataset.status;
-  renderOrderList();
-});
-$("orderSearch").oninput = renderOrderList;
-
-/* Sync Stock <-> Status Dropdown */
-$("pStock").addEventListener("input", () => {
-  const st = Math.max(0, Number($("pStock").value) || 0);
-  $("pActive").value = st <= 0 ? "0" : "1";
-});
-$("pActive").addEventListener("change", () => {
-  if ($("pActive").value === "0") {
-    $("pStock").value = "0";
-  } else if ((Number($("pStock").value) || 0) <= 0) {
-    $("pStock").value = "10";
-  }
-});
-
-/* Category & SKU Expandable Pickers */
-function updateImgPreview() {
-  const url = ($("pImg").value || "").trim();
-  const box = $("pImgPreviewBox");
-  if (!url) { box.innerHTML = "ไม่มีรูป"; return; }
-  box.innerHTML = `<img src="${url}" alt="preview" onerror="this.remove();this.parentElement.textContent='ไม่พบ';">`;
-}
-$("pImg").oninput = updateImgPreview;
-
-function getSelectedTypeObj() {
-  const catKey = $("pCat").value || "disposable";
-  const types = PRODUCT_TYPES[catKey] || [];
-  const typeKey = $("pType").value;
-  return types.find(t => t.key === typeKey) || types[0] || null;
-}
-
-function renderCatPicker() {
-  const current = $("pCat").value || "disposable";
-  const catObj = CATEGORIES.find(c => c.key === current) || CATEGORIES[0];
-  $("catPickerLabel").textContent = `${catObj.label} (${catObj.sub})`;
-  $("catPickerGrid").innerHTML = CATEGORIES.map(c => `
-    <button type="button" class="picker-opt ${c.key === current ? 'selected' : ''}" onclick="selectCategory('${c.key}')">
-      <span class="picker-dot" style="background:${c.color}"></span>
-      <span class="picker-opt-text"><b>${c.label}</b><span>${c.sub}</span></span>
-    </button>`).join("");
-}
-
-function renderTypePicker() {
-  const catKey = $("pCat").value || "disposable";
-  const types = PRODUCT_TYPES[catKey] || [];
-  let currentType = $("pType").value;
-  if (!types.some(t => t.key === currentType) && types.length) {
-    currentType = types[0].key;
-    $("pType").value = currentType;
-  }
-  const typeObj = types.find(t => t.key === currentType);
-  $("typePickerLabel").textContent = typeObj ? typeObj.label : "เลือกประเภทสินค้า";
-  $("typeDrawerTitle").textContent = `เลือกประเภทในหมวด: ${CAT_MAP[catKey] || catKey}`;
-  $("typePickerGrid").innerHTML = types.map(t => `
-    <button type="button" class="picker-opt ${t.key === currentType ? 'selected' : ''}" onclick="selectType('${t.key}')">
-      <img class="picker-thumb" src="${t.cover}" alt="${t.label}" onerror="this.style.background='${t.color}';this.style.opacity='0.6';this.removeAttribute('src');">
-      <span class="picker-opt-text"><b>${t.label}</b><span>${t.sub}</span></span>
-    </button>`).join("");
-}
-
-function renderSkuPicker() {
-  const typeObj = getSelectedTypeObj();
-  const typeKey = typeObj ? typeObj.key : "";
-  const presets = FLAVOR_PRESETS[typeKey] || [];
-  const currentSku = ($("pSku").value || "").trim();
-  $("skuDrawerTitle").textContent = `กลิ่น / รสชาติของ: ${typeObj ? typeObj.label : "-"} (คลิกเพื่อดึงรูปอัตโนมัติ)`;
-  $("skuPickerGrid").innerHTML = presets.map((item, idx) => `
-    <button type="button" class="picker-opt ${item.sku === currentSku ? 'selected' : ''}" onclick="selectSkuPreset('${typeKey}', ${idx})">
-      <img class="picker-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.background='${item.color}';this.style.opacity='0.6';this.removeAttribute('src');">
-      <span class="picker-opt-text">
-        <b>${item.name}</b>
-        <span>${item.sku} • ${item.img}</span>
-      </span>
-    </button>`).join("");
-}
-
-window.useTypeCoverImage = () => {
-  const typeObj = getSelectedTypeObj();
-  if (!typeObj) return;
-  $("pImg").value = typeObj.cover;
-  updateImgPreview();
-};
-
-window.selectCategory = key => {
-  $("pCat").value = key;
-  const types = PRODUCT_TYPES[key] || [];
-  $("pType").value = types[0] ? types[0].key : "";
-  renderCatPicker();
-  renderTypePicker();
-  renderSkuPicker();
-  $("catPickerDrawer").classList.remove("open");
-  $("catPickerBtn").classList.remove("open");
-  $("skuPickerDrawer").classList.remove("open");
-  $("typePickerDrawer").classList.add("open");
-  $("typePickerBtn").classList.add("open");
-};
-
-window.selectType = typeKey => {
-  $("pType").value = typeKey;
-  renderTypePicker();
-  renderSkuPicker();
-  const typeObj = getSelectedTypeObj();
-  if (typeObj && !editingProdId) {
-    $("pSalePrice").value = typeObj.defaultPrice;
-    $("pOrigPrice").value = typeObj.defaultOrig;
-    $("pImg").value = typeObj.cover;
-    updateImgPreview();
-  }
-  $("typePickerDrawer").classList.remove("open");
-  $("typePickerBtn").classList.remove("open");
-  $("skuPickerDrawer").classList.add("open");
-};
-
-window.selectSkuPreset = (typeKey, idx) => {
-  const item = (FLAVOR_PRESETS[typeKey] || [])[idx];
-  const typeObj = getSelectedTypeObj();
-  if (!item) return;
-  $("pSku").value = item.sku;
-  $("pImg").value = item.img;
-  if (!editingProdId) {
-    const labelPrefix = typeObj ? `${typeObj.label} - ` : "";
-    $("pName").value = `${labelPrefix}${item.name}`;
-    if (typeObj) {
-      if (!$("pSalePrice").value) $("pSalePrice").value = typeObj.defaultPrice;
-      if (!$("pOrigPrice").value) $("pOrigPrice").value = typeObj.defaultOrig;
-    }
-  }
-  updateImgPreview();
-  renderSkuPicker();
-  $("skuPickerDrawer").classList.remove("open");
-};
-
-$("catPickerBtn").onclick = () => {
-  const isOpen = $("catPickerDrawer").classList.toggle("open");
-  $("catPickerBtn").classList.toggle("open", isOpen);
-  if (isOpen) {
-    $("typePickerDrawer").classList.remove("open");
-    $("typePickerBtn").classList.remove("open");
-    $("skuPickerDrawer").classList.remove("open");
-  }
-};
-
-$("typePickerBtn").onclick = () => {
-  renderTypePicker();
-  const isOpen = $("typePickerDrawer").classList.toggle("open");
-  $("typePickerBtn").classList.toggle("open", isOpen);
-  if (isOpen) {
-    $("catPickerDrawer").classList.remove("open");
-    $("catPickerBtn").classList.remove("open");
-    $("skuPickerDrawer").classList.remove("open");
-  }
-};
-
-$("skuPickerBtn").onclick = () => {
-  renderSkuPicker();
-  const isOpen = $("skuPickerDrawer").classList.toggle("open");
-  if (isOpen) {
-    $("catPickerDrawer").classList.remove("open");
-    $("catPickerBtn").classList.remove("open");
-    $("typePickerDrawer").classList.remove("open");
-    $("typePickerBtn").classList.remove("open");
-  }
-};
-
-/* Login / Logout */
-$("loginBtn").onclick = async () => {
-  const password = $("adminPass").value;
-  const res = await fetch(`${API}/login`, { method:"POST", credentials:"include", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ password }) });
-  const data = await res.json();
-  if (!data.ok) { $("loginMsg").textContent = data.error || "รหัสผ่านไม่ถูกต้อง"; $("loginMsg").className="msg err"; return; }
-  adminToken = data.token; sessionStorage.setItem("ids_admin_tok", adminToken);
-  boot();
-};
-
-$("logoutBtn").onclick = () => { sessionStorage.removeItem("ids_admin_tok"); location.reload(); };
-
-/* Product CRUD */
-function resetProdForm() {
-  editingProdId = null;
-  $("prodFormTitle").textContent = "เพิ่มสินค้าใหม่";
-  $("cancelEditBtn").classList.add("hidden");
-  $("saveProdBtn").textContent = "บันทึกสินค้า";
-  ["pName","pSku","pSalePrice","pOrigPrice","pImg","pDesc"].forEach(id => $(id).value = "");
-  $("pStock").value = "20";
-  $("pCat").value = "disposable";
-  $("pType").value = "marbo_10k";
-  $("pActive").value = "1";
-  $("catPickerDrawer").classList.remove("open");
-  $("catPickerBtn").classList.remove("open");
-  $("typePickerDrawer").classList.remove("open");
-  $("typePickerBtn").classList.remove("open");
-  $("skuPickerDrawer").classList.remove("open");
-  renderCatPicker();
-  renderTypePicker();
-  renderSkuPicker();
-  updateImgPreview();
-}
-$("cancelEditBtn").onclick = resetProdForm;
-
-function renderProdList() {
-  const q = ($("prodSearch").value || "").trim().toLowerCase();
-  const list = q ? allProds.filter(p =>
-    `${p.name} ${p.sku} ${p.category || p.cat || ""} ${CAT_MAP[p.category || p.cat] || ""}`.toLowerCase().includes(q)
-  ) : allProds;
-
-  $("prodListTitle").textContent = `รายการสินค้าทั้งหมด (${list.length})`;
-  $("prodList").innerHTML = list.map(p => {
-    const stockNum = Number(p.stock ?? 0);
-    const isOutOfStock = stockNum <= 0 || p.active === 0 || p.active === false;
-    const catKey = p.category || p.cat || "other";
-    const imgUrl = p.cover_image || p.coverImage || p.img || "";
-    const salePrice = Number(p.sale_price ?? p.salePrice ?? p.price ?? 0);
-    const origPrice = Number(p.price ?? 0);
-    return `
-      <div class="item" style="${isOutOfStock ? 'opacity:0.78;' : ''}">
-        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
-          <div style="width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--muted)">
-            ${imgUrl ? `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : 'ไม่มีรูป'}
-          </div>
-          <div style="min-width:0">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <b>${p.name}</b>
-              <span class="pill">${p.sku || '-'}</span>
-              <span class="pill muted">${CAT_MAP[catKey] || catKey}</span>
-              ${isOutOfStock
-                ? '<span class="pill red">สินค้าหมด</span>'
-                : `<span class="pill">สต็อก ${stockNum}</span>`}
-            </div>
-            <div style="font-size:.73rem;color:var(--muted);margin-top:3px">
-              ราคา ${salePrice.toLocaleString()} ฿ ${origPrice > salePrice ? `<s style="opacity:.6">${origPrice.toLocaleString()} ฿</s>` : ''} • ${p.description || p.desc || 'ไม่มีรายละเอียด'}
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-shrink:0">
-          <button type="button" class="btn xs ${isOutOfStock ? 'accent' : 'warn'}" onclick="toggleProdStock('${p.id}', ${isOutOfStock ? 1 : 0})">${isOutOfStock ? 'เติมสต็อก' : 'ตั้งหมด'}</button>
-          <button type="button" class="btn xs ghost" onclick="editProd('${p.id}')">แก้ไข</button>
-          <button type="button" class="btn xs danger" onclick="delProd('${p.id}')">ลบ</button>
-        </div>
-      </div>`;
-  }).join("");
-}
-$("prodSearch").oninput = renderProdList;
-
-window.editProd = id => {
-  const p = allProds.find(x => String(x.id) === String(id));
-  if (!p) return;
-  editingProdId = p.id;
-  $("prodFormTitle").textContent = `แก้ไขสินค้า: ${p.name}`;
-  $("cancelEditBtn").classList.remove("hidden");
-  $("saveProdBtn").textContent = "อัปเดตสินค้า";
-  $("pName").value = p.name || "";
-  $("pSku").value = p.sku || "";
-  $("pCat").value = p.category || p.cat || "disposable";
-  $("pSalePrice").value = p.sale_price ?? p.salePrice ?? p.price ?? "";
-  $("pOrigPrice").value = p.price ?? "";
-  const st = Number(p.stock ?? 0);
-  $("pStock").value = st;
-  $("pImg").value = p.cover_image || p.coverImage || p.img || "";
-  $("pDesc").value = p.description || p.desc || "";
-  $("pActive").value = (st <= 0 || p.active === 0 || p.active === false) ? "0" : "1";
-  const editCat = $("pCat").value;
-  const editSku = ($("pSku").value || "").toUpperCase();
-  const catTypes = PRODUCT_TYPES[editCat] || [];
-  const matchedType = catTypes.find(t => editSku.startsWith(t.prefix)) || catTypes[0];
-  $("pType").value = matchedType ? matchedType.key : "";
-  renderCatPicker();
-  renderTypePicker();
-  renderSkuPicker();
-  updateImgPreview();
-  document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
-};
-
-// เปลี่ยนจากซ่อน เป็นตั้ง "สินค้าหมด" (stock = 0, active = true) หรือเติมสต็อก
-window.toggleProdStock = async (id, makeInStock) => {
-  let nextStock = 0;
-  if (makeInStock) {
-    const val = prompt("กรอกจำนวนสต็อกที่ต้องการเติม:", "20");
-    if (val === null) return;
-    nextStock = Math.max(1, Math.floor(Number(val) || 0));
-  }
-  const p = allProds.find(x => String(x.id) === String(id));
-  const payload = {
-    id,
-    stock: nextStock,
-    active: true,
-    ...(p ? {
-      name: p.name,
-      sku: p.sku,
-      cat: p.category || p.cat || "other",
-      category: p.category || p.cat || "other",
-      price: Number(p.price ?? 0),
-      salePrice: Number(p.sale_price ?? p.salePrice ?? p.price ?? 0),
-      img: p.cover_image || p.coverImage || p.img || "",
-      coverImage: p.cover_image || p.coverImage || p.img || "",
-      desc: p.description || p.desc || ""
-    } : {})
-  };
-  let res = await apiFetch("/products", { method:"PATCH", body: JSON.stringify(payload) });
-  if (res.status === 405 || res.status === 404) {
-    res = await apiFetch("/products", { method:"POST", body: JSON.stringify(payload) });
-  }
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    alert(`อัปเดตสถานะไม่สำเร็จ (${res.status}): ${errText.slice(0, 120)}`);
-    return;
-  }
-  boot();
-};
-
-window.delProd = async id => { if (!confirm("ยืนยันลบสินค้านี้?")) return; await apiFetch(`/products?id=${encodeURIComponent(id)}`, { method:"DELETE" }); boot(); };
-
-$("saveProdBtn").onclick = async () => {
-  const salePrice = Number($("pSalePrice").value) || 0;
-  const origPrice = Number($("pOrigPrice").value) || salePrice;
-  const isOut = $("pActive").value === "0";
-  const stock = isOut ? 0 : Math.max(0, Math.floor(Number($("pStock").value) || 0));
-  const imgPath = $("pImg").value.trim();
-  const descText = $("pDesc").value.trim();
-
-  // ส่ง active: true เสมอเพื่อให้สินค้าหมดยังคงแสดงป้าย "สินค้าหมด" บนหน้าร้าน
-  const body = {
-    ...(editingProdId ? { id: editingProdId } : {}),
-    name: $("pName").value.trim(),
-    sku: $("pSku").value.trim().toUpperCase(),
-    cat: $("pCat").value,
-    category: $("pCat").value,
-    salePrice,
-    sale_price: salePrice,
-    price: origPrice,
-    stock,
-    img: imgPath,
-    coverImage: imgPath,
-    cover_image: imgPath,
-    desc: descText,
-    description: descText,
-    active: true
-  };
-
-  const btn = $("saveProdBtn");
-  btn.disabled = true;
-  $("prodMsg").textContent = "กำลังบันทึก...";
-  $("prodMsg").className = "msg";
-
-  try {
-    const method = editingProdId ? "PATCH" : "POST";
-    let res = await apiFetch("/products", { method, body: JSON.stringify(body) });
-    // Fallback หาก Backend ไม่รองรับ PATCH ให้ลอง POST (Upsert ตาม id/sku)
-    if (method === "PATCH" && (res.status === 405 || res.status === 404)) {
-      res = await apiFetch("/products", { method: "POST", body: JSON.stringify(body) });
-    }
-    const raw = await res.text();
-    let data = {};
-    try { data = JSON.parse(raw); } catch (e) {}
-
-    if (res.ok && data.ok !== false) {
-      $("prodMsg").textContent = stock === 0
-        ? "บันทึกสำเร็จ • ตั้งสถานะเป็น 'สินค้าหมด' เรียบร้อย"
-        : (editingProdId ? "อัปเดตสินค้าเรียบร้อย" : "เพิ่มสินค้าเรียบร้อย");
-      $("prodMsg").className = "msg ok";
-      resetProdForm();
-      boot();
-    } else {
-      const reason = data.error || raw.slice(0, 140) || "ไม่ทราบสาเหตุ";
-      $("prodMsg").textContent = `บันทึกไม่สำเร็จ (${res.status}): ${reason}`;
-      $("prodMsg").className = "msg err";
-    }
-  } catch (err) {
-    $("prodMsg").textContent = `บันทึกไม่สำเร็จ: ${err.message}`;
-    $("prodMsg").className = "msg err";
-  } finally {
-    btn.disabled = false;
-  }
-};
-
-/* Orders & Shipping Subsystem (แบบในวิดีโอ) */
-function renderOrderList() {
-  const q = ($("orderSearch").value || "").trim().toLowerCase();
-  const filtered = allOrders.filter(o => {
-    const st = (o.status || "TO_SHIP").toUpperCase();
-    const matchStatus =
-      activeOrderFilter === "ALL" ||
-      st === activeOrderFilter ||
-      (activeOrderFilter === "PENDING" && st === "PENDING_VERIFY") ||
-      (activeOrderFilter === "SHIPPED" && st === "COMPLETED");
-    if (!matchStatus) return false;
-    if (!q) return true;
-    return `${o.id} ${o.customer_name || ""} ${o.shipping_phone || ""} ${o.tracking || ""} ${o.items_summary || ""}`.toLowerCase().includes(q);
-  });
-
-  if (!filtered.length) {
-    $("orderList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px;font-size:.82rem">ไม่พบรายการออเดอร์</div>`;
-    return;
-  }
-
-  $("orderList").innerHTML = filtered.map(o => {
-    const st = (o.status || "TO_SHIP").toUpperCase();
-    const stLabel = ORDER_STATUS_LABEL[st] || st;
-    const pillClass = st === "CANCELLED" ? "red" : (st === "SHIPPED" || st === "COMPLETED") ? "" : st === "SHIPPING" ? "sky" : "gold";
-    const curVal = o.courier || "Flash Express";
-    const courierOpts = COURIER_LIST.map(c => `<option value="${c}" ${c === curVal ? "selected" : ""}>${c}</option>`).join("");
-    const safeDate = o.created_at ? new Date(o.created_at).toLocaleString("th-TH") : "";
-    return `
-      <div class="order-card">
-        <div class="order-card-head">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <b style="font-size:.9rem">${o.id}</b>
-            <span class="pill gold">${Number(o.total || 0).toLocaleString()} ฿</span>
-            <span class="pill ${pillClass}">${stLabel}</span>
-          </div>
-          <span style="font-size:.69rem;color:var(--muted)">${safeDate}</span>
-        </div>
-
-        <div class="order-card-meta">
-          <div><b>${o.customer_name || "-"}</b> (${o.shipping_phone || "-"}) • ชำระ: ${o.payment_method || "PromptPay (Slip2Go)"}</div>
-          <div>สินค้า: <b>${o.items_summary || "-"}</b></div>
-          <div>ที่อยู่: ${o.shipping_address || "ยังไม่ได้ระบุที่อยู่จัดส่ง"}</div>
-        </div>
-
-        <div class="order-actions-row">
-          <button type="button" class="btn xs ghost" onclick="setOrderStatus('${o.id}', 'TO_SHIP')">ยืนยันการชำระ</button>
-          <button type="button" class="btn xs ghost" onclick="copyOrderAddr('${o.id}')">คัดลอกที่อยู่</button>
-          <button type="button" class="btn xs danger" onclick="cancelOrder('${o.id}')">ยกเลิก</button>
-        </div>
-
-        <div class="order-ship-row">
-          <select id="cur-${o.id}">${courierOpts}</select>
-          <input id="trk-${o.id}" value="${o.tracking || ""}" placeholder="กรอกเลขพัสดุ Tracking No.">
-          <button type="button" class="btn accent" onclick="saveTrk('${o.id}')">บันทึกจัดส่ง</button>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-window.copyOrderAddr = async id => {
-  const o = allOrders.find(x => String(x.id) === String(id));
-  if (!o) return;
-  const text = `${o.customer_name || "-"}\nโทร: ${o.shipping_phone || "-"}\nที่อยู่: ${o.shipping_address || "-"}\nสินค้า: ${o.items_summary || "-"} (${o.id})`;
-  try {
-    await navigator.clipboard.writeText(text);
-    showOrderBanner(`คัดลอกที่อยู่จัดส่งของ ${o.id} เรียบร้อยแล้ว`);
-  } catch (e) {
-    prompt("คัดลอกที่อยู่ด้านล่าง:", text);
-  }
-};
-
-window.setOrderStatus = async (id, status) => {
-  const res = await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, status }) });
-  if (!res.ok) { alert("อัปเดตสถานะออเดอร์ไม่สำเร็จ"); return; }
-  showOrderBanner(`อัปเดตสถานะ ${id} เป็น ${ORDER_STATUS_LABEL[status] || status} แล้ว`);
-  boot();
-};
-
-window.cancelOrder = async id => {
-  if (!confirm(`ยืนยันยกเลิกออเดอร์ ${id}?`)) return;
-  await window.setOrderStatus(id, "CANCELLED");
-};
-
-window.saveTrk = async id => {
-  const tracking = $(`trk-${id}`).value.trim();
-  const courier = $(`cur-${id}`).value || "Flash Express";
-  if (!tracking) { alert("กรุณากรอกเลขพัสดุ Tracking No."); return; }
-  const res = await apiFetch("/orders", { method:"PATCH", body: JSON.stringify({ id, tracking, courier, status:"SHIPPED" }) });
-  if (!res.ok) { alert("บันทึกเลขพัสดุไม่สำเร็จ"); return; }
-  showOrderBanner(`บันทึกเลขพัสดุ ${courier} (${tracking}) ของ ${id} แล้ว`);
-  boot();
-};
-
-/* Member search & Coins */
-function showMemberDetail(query) {
-  const q = (query || "").trim().toLowerCase();
-  if (!q) { $("memberDetailArea").classList.add("hidden"); return; }
-  const m = allMembers.find(x =>
-    `${x.member_code || ""} ${x.name || ""} ${x.phone || ""} ${x.email || ""}`.toLowerCase().includes(q)
-  );
-  if (!m) { $("memberDetailArea").classList.add("hidden"); alert("ไม่พบข้อมูลสมาชิก"); return; }
-  const mOrders = allOrders.filter(o =>
-    (o.user_id && o.user_id === m.id) || (o.customer_name && o.customer_name === m.name)
-  );
-  const spent = mOrders.filter(o => o.status !== "CANCELLED").reduce((s, o) => s + Number(o.total || 0), 0);
-  $("mDetailTitle").textContent = `รายละเอียด: ${m.name} (${m.member_code || "-"}) • ${m.phone || m.email || "-"}`;
-  $("mStatCoins").textContent = `${Number(m.coins || 0).toLocaleString()} คอยน์`;
-  $("mStatSpent").textContent = `${spent.toLocaleString()} ฿`;
-  $("mStatOrders").textContent = `${mOrders.length} รายการ`;
-  $("cMemberId").value = m.member_code || "";
-  $("memberDetailArea").classList.remove("hidden");
-}
-
-$("memberSearchBtn").onclick = () => showMemberDetail($("memberSearchInput").value);
-$("memberSearchInput").onkeydown = e => { if (e.key === "Enter") showMemberDetail($("memberSearchInput").value); };
-
-$("applyCoinBtn").onclick = async () => {
-  const res = await apiFetch("/coins", { method:"POST", body: JSON.stringify({ memberId:$("cMemberId").value.trim(), delta:Number($("cDelta").value)||0, note:$("cNote").value.trim() }) });
-  const d = await res.json();
-  $("coinMsg").textContent = d.ok ? `ปรับยอดสำเร็จ คงเหลือ ${d.coins} คอยน์` : (d.error || "ผิดพลาด");
-  $("coinMsg").className = d.ok ? "msg ok" : "msg err";
-  if (d.ok) boot();
-};
-
-$("saveSettingsBtn").onclick = async () => {
-  const res = await apiFetch("/settings", { method:"POST", body: JSON.stringify({
-    announcement: $("stAnnouncement").value.trim(),
-    shipFee: Number($("stShipFee").value) || 0,
-    freeShipMin: Number($("stFreeShipMin").value) || 0,
-    promptpayId: $("stPromptpay").value.trim(),
-    bankName: $("stBankName").value.trim(),
-    bankAccount: $("stBankAccount").value.trim(),
-    bankAccountName: $("stBankAccName").value.trim(),
-    paypalEmail: $("stPaypal").value.trim()
-  }) });
-  $("settingsMsg").textContent = res.ok ? "บันทึกตั้งค่าเรียบร้อย" : "ผิดพลาด";
-  $("settingsMsg").className = res.ok ? "msg ok" : "msg err";
-};
-
-async function boot() {
-  $("loginView").classList.add("hidden");
-  $("dashView").classList.remove("hidden");
-  renderCatPicker();
-  renderTypePicker();
-  renderSkuPicker();
-  updateImgPreview();
-
-  const [pRes, oRes, mRes] = await Promise.all([apiFetch("/products"), apiFetch("/orders"), apiFetch("/members")]);
-  allProds = (await pRes.json()).products || [];
-  allOrders = (await oRes.json()).orders || [];
-  allMembers = (await mRes.json()).members || [];
-
-  $("kpiProducts").textContent = `${allProds.length} รายการ`;
-  $("kpiPendingShip").textContent = `${allOrders.filter(o => o.status === "TO_SHIP").length} รายการ`;
-  $("kpiSales").textContent = `${allOrders.filter(o => o.status !== "CANCELLED").reduce((s, o) => s + Number(o.total || 0), 0).toLocaleString()} ฿`;
-  $("kpiCoins").textContent = `${allMembers.reduce((s, m) => s + Number(m.coins || 0), 0).toLocaleString()} คอยน์`;
-
-  renderProdList();
-  renderOrderList();
-
-  $("sidebarMemberList").innerHTML = allMembers.map(m => `
-    <div class="item" style="padding:9px;cursor:pointer" onclick="$('cMemberId').value='${m.member_code}';$('memberSearchInput').value='${m.member_code}';showMemberDetail('${m.member_code}');">
-      <div>
-        <div style="font-size:.78rem;font-weight:700">${m.name}</div>
-        <div style="font-size:.66rem;color:var(--muted)">${m.member_code} • ${m.coins} คอยน์</div>
+  <!-- Modal ปรับคอยน์สมาชิก -->
+  <div id="coinModal" class="modal-backdrop hidden">
+    <div class="glass modal" style="max-width:400px;">
+      <div class="panel-head">
+        <h3 style="font-size:16px;">ปรับยอดคอยน์สมาชิก</h3>
+        <button class="btn btn-ghost" id="closeCoinModal" type="button">ปิด</button>
       </div>
-    </div>`).join("");
+      <p id="coinTargetLabel" style="font-size:13px;color:var(--muted);margin-bottom:14px;"></p>
+      <form id="coinForm" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="coinMemberId" />
+        <div class="field">
+          <label>จำนวนคอยน์ (ใส่เครื่องหมายลบเพื่อหักออก)</label>
+          <input id="coinDelta" type="number" class="input" required placeholder="เช่น 100 หรือ -50" />
+        </div>
+        <div class="field">
+          <label>หมายเหตุ</label>
+          <input id="coinNote" class="input" placeholder="ปรับยอดโดยแอดมิน" />
+        </div>
+        <button type="submit" class="btn btn-primary">ยืนยันการปรับยอด</button>
+      </form>
+    </div>
+  </div>
 
-  try {
-    const cfgRes = await fetch("/api/config");
-    const cfg = await cfgRes.json();
-    if (cfg && cfg.settings) {
-      const s = cfg.settings;
-      $("stAnnouncement").value = s.announcement || "";
-      $("stShipFee").value = s.shipFee ?? 0;
-      $("stFreeShipMin").value = s.freeShipMin ?? 0;
-      $("stPromptpay").value = s.promptpayId || "";
-      $("stBankName").value = s.bankName || "";
-      $("stBankAccount").value = s.bankAccount || "";
-      $("stBankAccName").value = s.bankAccountName || "";
-      $("stPaypal").value = s.paypalEmail || "";
+  <div id="toast"></div>
+
+  <script>
+    const TOKEN_KEY = "ids_admin_token";
+    let adminToken = localStorage.getItem(TOKEN_KEY) || "";
+    let state = { products: [], orders: [], members: [], settings: {} };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove("show"), 2600);
     }
-  } catch (e) {}
-}
 
-if (adminToken) boot();
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("ids_admin_theme", t);
+    }
+    applyTheme(localStorage.getItem("ids_admin_theme") || "dark");
+    document.getElementById("themeBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
 
-/* PWA Install Support (Admin App) */
-let deferredAdminPrompt = null;
-function showPwaToast(m) {
-  const t = document.getElementById("pwaToast");
-  if (!t) return;
-  t.textContent = m;
-  t.classList.add("show");
-  clearTimeout(window._ptTimer);
-  window._ptTimer = setTimeout(() => t.classList.remove("show"), 2600);
-}
-function isStandaloneAdmin() {
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
-function isIosAdmin() {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
-function showAdminPwaCard() {
-  const card = document.getElementById("pwaFloatCard");
-  if (!card || isStandaloneAdmin()) return;
-  card.classList.add("show");
-}
-function dismissAdminPwaCard() {
-  const card = document.getElementById("pwaFloatCard");
-  if (card) card.classList.remove("show");
-}
-async function triggerAdminPwaInstall() {
-  const card = document.getElementById("pwaFloatCard");
-  if (deferredAdminPrompt) {
-    deferredAdminPrompt.prompt();
-    const choice = await deferredAdminPrompt.userChoice;
-    deferredAdminPrompt = null;
-    if (choice && choice.outcome === "accepted" && card) card.classList.remove("show");
-    return;
-  }
-  if (isIosAdmin()) {
-    document.getElementById("iosInstallModal").classList.add("open");
-    return;
-  }
-  showPwaToast("แตะเมนูจุดสามจุดของเบราว์เซอร์ แล้วเลือก 'ติดตั้งแอป'");
-}
-(function initAdminPwa() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
-  if (isStandaloneAdmin()) {
-    const topBtn = document.getElementById("topInstallBtn");
-    if (topBtn) topBtn.style.display = "none";
-    return;
-  }
-  window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault();
-    deferredAdminPrompt = e;
-    showAdminPwaCard();
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredAdminPrompt = null;
-    dismissAdminPwaCard();
-    const topBtn = document.getElementById("topInstallBtn");
-    if (topBtn) topBtn.style.display = "none";
-    showPwaToast("ติดตั้งแอป Idont Admin เรียบร้อยแล้ว");
-  });
-  setTimeout(showAdminPwaCard, 700);
-})();
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (adminToken) headers["Authorization"] = "Bearer " + adminToken;
+      const res = await fetch("/api" + path, { ...opts, headers });
+      const data = await res.json().catch(() => ({ ok: false, error: "ไม่สามารถอ่านข้อมูลได้" }));
+      if (res.status === 401 && path !== "/admin/login") {
+        adminToken = "";
+        localStorage.removeItem(TOKEN_KEY);
+        showLogin();
+        throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่");
+      }
+      return data;
+    }
 
-</script>
+    function showLogin() {
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("appView").classList.add("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      loadAll();
+    }
+
+    // เข้าสู่ระบบ
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      try {
+        const pwd = document.getElementById("adminPwd").value;
+        const data = await api("/admin/login", { method: "POST", body: JSON.stringify({ password: pwd }) });
+        if (!data.ok) {
+          document.getElementById("loginErr").textContent = data.error || "รหัสผ่านไม่ถูกต้อง";
+          return;
+        }
+        adminToken = data.token;
+        localStorage.setItem(TOKEN_KEY, adminToken);
+        showApp();
+      } catch (err) {
+        document.getElementById("loginErr").textContent = err.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      adminToken = "";
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    };
+
+    // สลับแท็บ
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["products", "orders", "members", "settings"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+        });
+      };
+    });
+
+    async function loadAll() {
+      try {
+        const [pRes, oRes, mRes, cRes] = await Promise.all([
+          api("/admin/products"),
+          api("/admin/orders"),
+          api("/admin/members"),
+          fetch("/api/config").then(r => r.json()).catch(() => ({ settings: {} }))
+        ]);
+        state.products = pRes.products || [];
+        state.orders = oRes.orders || [];
+        state.members = mRes.members || [];
+        state.settings = cRes.settings || {};
+        renderStats();
+        renderProducts();
+        renderOrders();
+        renderMembers();
+        renderSettings();
+      } catch (err) {
+        showToast(err.message || "โหลดข้อมูลไม่สำเร็จ");
+      }
+    }
+
+    function renderStats() {
+      document.getElementById("statProducts").textContent = state.products.length;
+      document.getElementById("statOrders").textContent = state.orders.length;
+      document.getElementById("statToShip").textContent = state.orders.filter(o => o.status === "TO_SHIP").length;
+      document.getElementById("statMembers").textContent = state.members.length;
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("prodSearch").value || "").trim().toLowerCase();
+      const rows = state.products.filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.sku || "").toLowerCase().includes(q));
+      const tbody = document.getElementById("prodTable");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">ยังไม่มีรายการสินค้า</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(p => {
+        const price = p.sale_price || p.price || 0;
+        const active = p.active !== 0;
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="prod-thumb">${p.cover_image ? `<img src="${esc(p.cover_image)}" alt="" />` : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`}</div>
+                <div>
+                  <div style="font-weight:600;">${esc(p.name)}</div>
+                  <div style="font-size:11.5px;color:var(--muted);">${esc(p.sku || p.id)}</div>
+                </div>
+              </div>
+            </td>
+            <td>${esc(p.category || "-")}</td>
+            <td><strong>${Number(price).toLocaleString()}</strong> ฿</td>
+            <td>${Number(p.stock || 0)}</td>
+            <td><span class="badge ${active ? "badge-ok" : "badge-off"}">${active ? "เปิดขาย" : "ซ่อนอยู่"}</span></td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button class="btn btn-ghost" style="padding:6px 10px;" onclick="openEditProd('${esc(p.id)}')">แก้ไข</button>
+              <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteProd('${esc(p.id)}')">ลบ</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+    document.getElementById("prodSearch").oninput = renderProducts;
+
+    // จัดการ Modal สินค้า
+    const prodModal = document.getElementById("prodModal");
+    function openProdModal(p = null) {
+      document.getElementById("prodModalTitle").textContent = p ? "แก้ไขสินค้า" : "เพิ่มสินค้าใหม่";
+      document.getElementById("pId").value = p?.id || "";
+      document.getElementById("pName").value = p?.name || "";
+      document.getElementById("pSku").value = p?.sku || "";
+      document.getElementById("pCat").value = p?.category || "";
+      document.getElementById("pSubTag").value = p?.sub_tag || "";
+      document.getElementById("pPrice").value = p?.price ?? 0;
+      document.getElementById("pSalePrice").value = p?.sale_price ?? p?.price ?? 0;
+      document.getElementById("pStock").value = p?.stock ?? 10;
+      document.getElementById("pActive").value = (p && p.active === 0) ? "0" : "1";
+      document.getElementById("pImg").value = p?.cover_image || "";
+      document.getElementById("pDesc").value = p?.description || "";
+      prodModal.classList.remove("hidden");
+    }
+    window.openEditProd = (id) => {
+      const p = state.products.find(x => x.id === id);
+      if (p) openProdModal(p);
+    };
+    document.getElementById("addProdBtn").onclick = () => openProdModal(null);
+    document.getElementById("closeProdModal").onclick = () => prodModal.classList.add("hidden");
+    document.getElementById("cancelProdModal").onclick = () => prodModal.classList.add("hidden");
+
+    document.getElementById("prodForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("pId").value.trim();
+      const payload = {
+        id: id || undefined,
+        name: document.getElementById("pName").value.trim(),
+        sku: document.getElementById("pSku").value.trim(),
+        category: document.getElementById("pCat").value.trim() || "other",
+        subTag: document.getElementById("pSubTag").value.trim(),
+        price: Number(document.getElementById("pPrice").value || 0),
+        salePrice: Number(document.getElementById("pSalePrice").value || 0),
+        stock: Number(document.getElementById("pStock").value || 0),
+        active: document.getElementById("pActive").value === "1",
+        coverImage: document.getElementById("pImg").value.trim(),
+        desc: document.getElementById("pDesc").value.trim()
+      };
+      const res = await api("/admin/products", {
+        method: id ? "PATCH" : "POST",
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return showToast(res.error || "บันทึกไม่สำเร็จ");
+      prodModal.classList.add("hidden");
+      showToast("บันทึกสินค้าเรียบร้อย");
+      loadAll();
+    };
+
+    window.deleteProd = async (id) => {
+      if (!confirm("ต้องการลบสินค้านี้ใช่หรือไม่?")) return;
+      const res = await api("/admin/products?id=" + encodeURIComponent(id), { method: "DELETE" });
+      if (!res.ok) return showToast(res.error || "ลบไม่สำเร็จ");
+      showToast("ลบสินค้าเรียบร้อย");
+      loadAll();
+    };
+
+    function renderOrders() {
+      const tbody = document.getElementById("orderTable");
+      if (!state.orders.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">ยังไม่มีออเดอร์</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.orders.map(o => `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${esc(o.id)}</div>
+            <div style="font-size:11px;color:var(--muted);">${esc(o.created_at || "")}</div>
+          </td>
+          <td>
+            <div>${esc(o.customer_name || o.member_code)}</div>
+            <div style="font-size:11.5px;color:var(--muted);">${esc(o.phone || "")}</div>
+          </td>
+          <td style="max-width:220px;font-size:12px;">${esc(o.items_summary || "-")}</td>
+          <td><strong>${Number(o.total || 0).toLocaleString()}</strong></td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:170px;">
+              <select class="select" style="padding:6px 8px;font-size:12px;" id="st_${esc(o.id)}">
+                <option value="TO_SHIP" ${o.status === "TO_SHIP" ? "selected" : ""}>รอจัดส่ง</option>
+                <option value="SHIPPED" ${o.status === "SHIPPED" ? "selected" : ""}>จัดส่งแล้ว</option>
+                <option value="COMPLETED" ${o.status === "COMPLETED" ? "selected" : ""}>สำเร็จ</option>
+                <option value="CANCELLED" ${o.status === "CANCELLED" ? "selected" : ""}>ยกเลิก</option>
+              </select>
+              <input class="input" style="padding:6px 8px;font-size:12px;" id="trk_${esc(o.id)}" value="${esc(o.tracking || "")}" placeholder="เลขพัสดุ / ขนส่ง" />
+            </div>
+          </td>
+          <td style="text-align:right;">
+            <button class="btn btn-success" style="padding:6px 10px;" onclick="saveOrder('${esc(o.id)}')">อัปเดต</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.saveOrder = async (id) => {
+      const status = document.getElementById("st_" + id).value;
+      const tracking = document.getElementById("trk_" + id).value.trim();
+      const res = await api("/admin/orders", { method: "PATCH", body: JSON.stringify({ id, status, tracking }) });
+      if (!res.ok) return showToast(res.error || "อัปเดตไม่สำเร็จ");
+      showToast("อัปเดตออเดอร์แล้ว");
+      loadAll();
+    };
+    document.getElementById("refreshOrdersBtn").onclick = loadAll;
+
+    function renderMembers() {
+      const tbody = document.getElementById("memberTable");
+      if (!state.members.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">ยังไม่มีสมาชิก</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.members.map(m => `
+        <tr>
+          <td><strong>${esc(m.member_code)}</strong></td>
+          <td>${esc(m.name)}</td>
+          <td style="font-size:12px;color:var(--muted);">${esc(m.email || m.phone || "-")}</td>
+          <td><strong style="color:var(--warning);">${Number(m.coins || 0).toLocaleString()}</strong></td>
+          <td>${Number(m.total_topup || 0).toLocaleString()}</td>
+          <td style="text-align:right;">
+            <button class="btn btn-ghost" style="padding:6px 10px;" onclick="openCoinModal('${esc(m.id)}','${esc(m.name)}',${Number(m.coins || 0)})">ปรับคอยน์</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+    document.getElementById("refreshMembersBtn").onclick = loadAll;
+
+    const coinModal = document.getElementById("coinModal");
+    window.openCoinModal = (id, name, coins) => {
+      document.getElementById("coinMemberId").value = id;
+      document.getElementById("coinTargetLabel").textContent = `${name} (คงเหลือปัจจุบัน: ${coins} คอยน์)`;
+      document.getElementById("coinDelta").value = "";
+      document.getElementById("coinNote").value = "";
+      coinModal.classList.remove("hidden");
+    };
+    document.getElementById("closeCoinModal").onclick = () => coinModal.classList.add("hidden");
+    document.getElementById("coinForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await api("/admin/coins", {
+        method: "POST",
+        body: JSON.stringify({
+          memberId: document.getElementById("coinMemberId").value,
+          delta: Number(document.getElementById("coinDelta").value),
+          note: document.getElementById("coinNote").value.trim()
+        })
+      });
+      if (!res.ok) return showToast(res.error || "ปรับยอดไม่สำเร็จ");
+      coinModal.classList.add("hidden");
+      showToast("ปรับยอดคอยน์สำเร็จ");
+      loadAll();
+    };
+
+    // จัดการ Settings แบบไดนามิก
+    function addCatRow(key = "", label = "") {
+      const wrap = document.getElementById("catRows");
+      const div = document.createElement("div");
+      div.className = "kv-row";
+      div.innerHTML = `
+        <input class="input cat-key" placeholder="รหัส เช่น pod" value="${esc(key)}" />
+        <input class="input cat-label" placeholder="ชื่อแสดง เช่น พอตไฟฟ้า" value="${esc(label)}" />
+        <button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">ลบ</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function addSeriesRow(name = "", price = "") {
+      const wrap = document.getElementById("seriesRows");
+      const div = document.createElement("div");
+      div.className = "kv-row";
+      div.innerHTML = `
+        <input class="input ser-key" placeholder="ชื่อรุ่น เช่น Marbo9K" value="${esc(name)}" />
+        <input class="input ser-val" type="number" placeholder="ราคาเริ่มต้น เช่น 290" value="${esc(price)}" />
+        <button class="btn btn-danger" type="button" onclick="this.parentElement.remove()">ลบ</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    document.getElementById("addCatRowBtn").onclick = () => addCatRow();
+    document.getElementById("addSeriesRowBtn").onclick = () => addSeriesRow();
+
+    function renderSettings() {
+      const s = state.settings || {};
+      document.getElementById("setStoreName").value = s.storeName || "";
+      document.getElementById("setPromptpay").value = s.promptpay || "";
+      document.getElementById("setShipFee").value = s.shipFee ?? 50;
+      document.getElementById("setFreeShipMin").value = s.freeShipMin ?? 1000;
+      document.getElementById("setAnnouncement").value = s.announcement || "";
+
+      const catWrap = document.getElementById("catRows");
+      catWrap.innerHTML = "";
+      const cats = Array.isArray(s.categories) ? s.categories : [];
+      if (cats.length) cats.forEach(c => addCatRow(c.key || c.id || "", c.label || c.name || ""));
+      else addCatRow("pod", "พอตไฟฟ้า");
+
+      const serWrap = document.getElementById("seriesRows");
+      serWrap.innerHTML = "";
+      const sp = (s.seriesPrices && typeof s.seriesPrices === "object") ? s.seriesPrices : {};
+      const entries = Object.entries(sp);
+      if (entries.length) entries.forEach(([k, v]) => addSeriesRow(k, v));
+      else addSeriesRow("", "");
+    }
+
+    document.getElementById("saveSettingsBtn").onclick = async () => {
+      const categories = [];
+      document.querySelectorAll("#catRows .kv-row").forEach(row => {
+        const key = row.querySelector(".cat-key").value.trim();
+        const label = row.querySelector(".cat-label").value.trim();
+        if (key && label) categories.push({ key, label });
+      });
+      const seriesPrices = {};
+      document.querySelectorAll("#seriesRows .kv-row").forEach(row => {
+        const k = row.querySelector(".ser-key").value.trim();
+        const v = Number(row.querySelector(".ser-val").value);
+        if (k && !Number.isNaN(v) && v >= 0) seriesPrices[k] = v;
+      });
+      const payload = {
+        storeName: document.getElementById("setStoreName").value.trim(),
+        promptpay: document.getElementById("setPromptpay").value.trim(),
+        shipFee: Number(document.getElementById("setShipFee").value || 0),
+        freeShipMin: Number(document.getElementById("setFreeShipMin").value || 0),
+        announcement: document.getElementById("setAnnouncement").value.trim(),
+        categories,
+        seriesPrices
+      };
+      const res = await api("/admin/settings", { method: "POST", body: JSON.stringify(payload) });
+      if (!res.ok) return showToast(res.error || "บันทึกการตั้งค่าไม่สำเร็จ");
+      showToast("บันทึกการตั้งค่าเรียบร้อย");
+      loadAll();
+    };
+
+    if (adminToken) showApp();
+    else showLogin();
+  </script>
 </body>
 </html>
