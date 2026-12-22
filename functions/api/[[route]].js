@@ -1,11 +1,9 @@
-// ตั้งค่า CORS Headers สำหรับอนุญาตการเรียกใช้งาน API
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization,X-Admin-Token"
 };
 
-// รายการของรางวัลวงล้อพร้อมน้ำหนักการสุ่ม
 const WHEEL_PRIZES = [
   { id: "c20", label: "คอยน์ 20", type: "coin", value: 20, weight: 28 },
   { id: "d5", label: "ส่วนลด 5%", type: "coupon", value: 5, weight: 24 },
@@ -19,7 +17,6 @@ const WHEEL_PRIZES = [
   { id: "c20c", label: "คอยน์ 20", type: "coin", value: 20, weight: 28 }
 ];
 
-// สร้าง Response รูปแบบ JSON
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -27,20 +24,17 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
-// สร้างข้อความสุ่มแบบ Hex
 function randomHex(bytes = 24) {
   const arr = new Uint8Array(bytes);
   crypto.getRandomValues(arr);
   return [...arr].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// เข้ารหัส SHA-256
 async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// แยกข้อมูล Cookie จาก Request
 function parseCookies(req) {
   const out = {};
   const raw = req.headers.get("Cookie") || "";
@@ -51,7 +45,6 @@ function parseCookies(req) {
   return out;
 }
 
-// ดึง Token จาก Authorization Header, Cookie หรือ X-Admin-Token
 function getBearerToken(req, cookieName) {
   const auth = req.headers.get("Authorization") || "";
   if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
@@ -59,7 +52,6 @@ function getBearerToken(req, cookieName) {
   return cookies[cookieName] || req.headers.get("X-Admin-Token") || "";
 }
 
-// สร้าง Session ใหม่ลงฐานข้อมูล D1
 async function createSession(db, userId, role = "customer", ttlHours = 168) {
   const token = randomHex(24);
   const exp = new Date(Date.now() + ttlHours * 3600 * 1000).toISOString();
@@ -68,7 +60,6 @@ async function createSession(db, userId, role = "customer", ttlHours = 168) {
   return token;
 }
 
-// ตรวจสอบผู้ใช้ปัจจุบันจาก Session Token
 async function getAuthUser(req, db, requiredRole = null) {
   const cookieName = requiredRole === "admin" ? "ids_admin_token" : "ids_session";
   const token = getBearerToken(req, cookieName);
@@ -85,7 +76,6 @@ async function getAuthUser(req, db, requiredRole = null) {
   return row;
 }
 
-// ตรวจสอบสิทธิ์แอดมิน
 async function verifyAdmin(req, env) {
   const token = getBearerToken(req, "ids_admin_token");
   if (!token) return false;
@@ -103,7 +93,6 @@ async function dbAdminSession(db, token) {
   return row;
 }
 
-// ดึงค่าตั้งค่าร้านค้าทั้งหมดและแปลง JSON อัตโนมัติสำหรับคีย์ที่ซับซ้อน
 async function getSettingsMap(db) {
   const { results } = await db.prepare("SELECT key, value FROM settings").all();
   const map = {};
@@ -111,24 +100,16 @@ async function getSettingsMap(db) {
     if (r.value === "true") map[r.key] = true;
     else if (r.value === "false") map[r.key] = false;
     else if (r.key === "shipFee" || r.key === "freeShipMin") map[r.key] = Number(r.value) || 0;
-    else if (r.key === "seriesPrices" || r.key === "categories") {
-      try {
-        map[r.key] = JSON.parse(r.value);
-      } catch (e) {
-        map[r.key] = r.key === "categories" ? [] : {};
-      }
-    } else map[r.key] = r.value;
+    else map[r.key] = r.value;
   });
   return map;
 }
 
-// สร้างรหัสสมาชิกถัดไป
 async function getNextMemberCode(db) {
   const row = await db.prepare("SELECT COUNT(*) AS cnt FROM users").first();
   return "M" + String((row?.cnt || 0) + 1).padStart(3, "0");
 }
 
-// สุ่มของรางวัลตามน้ำหนัก
 function pickWeightedPrize() {
   const total = WHEEL_PRIZES.reduce((s, p) => s + p.weight, 0);
   let r = Math.random() * total;
@@ -139,7 +120,6 @@ function pickWeightedPrize() {
   return { prize: WHEEL_PRIZES[0], index: 0 };
 }
 
-// จัดรูปแบบเบอร์โทรศัพท์ไทย
 function normalizePhone(raw) {
   const digits = String(raw || "").replace(/\D/g, "");
   if (digits.startsWith("66") && digits.length === 11) return "0" + digits.slice(2);
@@ -158,7 +138,6 @@ export async function onRequest(context) {
   const baseUrl = (env.APP_BASE_URL || url.origin).replace(/\/$/, "");
 
   try {
-    // ดึงข้อมูลตั้งค่าและสินค้าทั้งหมดสำหรับหน้าร้าน
     if (path === "/config" && method === "GET") {
       const settings = await getSettingsMap(db);
       const { results: prods } = await db.prepare("SELECT * FROM products WHERE active = 1 ORDER BY sort_order ASC, id ASC").all();
@@ -177,7 +156,6 @@ export async function onRequest(context) {
       return json({ ok: true, settings, products });
     }
 
-    // เริ่มต้นกระบวนการ Google OAuth
     if (path === "/auth/google" && method === "GET") {
       if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: "GOOGLE_CLIENT_ID not configured" }, 500);
       const state = randomHex(12);
@@ -193,7 +171,6 @@ export async function onRequest(context) {
       return Response.redirect(gUrl.toString(), 302);
     }
 
-    // Callback หลังล็อกอิน Google สำเร็จ
     if (path === "/auth/google/callback" && method === "GET") {
       const code = url.searchParams.get("code");
       const rawState = url.searchParams.get("state") || "";
@@ -242,7 +219,6 @@ export async function onRequest(context) {
       });
     }
 
-    // ขอรหัส OTP ทางเบอร์โทรศัพท์
     if (path === "/auth/phone/request-otp" && method === "POST") {
       const body = await request.json();
       const phone = normalizePhone(body.phone);
@@ -271,7 +247,6 @@ export async function onRequest(context) {
       return json({ ok: true, mode: "standby", message: "ระบบ OTP พร้อมใช้งานแล้ว (รอใส่ SMS_API_KEY ใน Cloudflare)" });
     }
 
-    // ยืนยันรหัส OTP
     if (path === "/auth/phone/verify-otp" && method === "POST") {
       const body = await request.json();
       const phone = normalizePhone(body.phone);
@@ -306,14 +281,12 @@ export async function onRequest(context) {
       return json({ ok: true, user: { id: user.id, memberCode: user.member_code, name: user.name, phone: user.phone, coins: user.coins, refCode: user.ref_code } }, 200, { "Set-Cookie": cookie });
     }
 
-    // ออกจากระบบ
     if (path === "/auth/logout" && method === "POST") {
       const token = getBearerToken(request, "ids_session");
       if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
       return json({ ok: true }, 200, { "Set-Cookie": "ids_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" });
     }
 
-    // ดึงข้อมูลโปรไฟล์สมาชิกปัจจุบัน
     if (path === "/auth/me" && method === "GET") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, user: null }, 200);
@@ -335,7 +308,6 @@ export async function onRequest(context) {
       });
     }
 
-    // สร้างออเดอร์ใหม่พร้อมตัดคอยน์และตัดสต็อกสินค้าอัตโนมัติ
     if (path === "/orders" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนสั่งซื้อสินค้า" }, 401);
@@ -345,22 +317,12 @@ export async function onRequest(context) {
 
       let total = 0;
       const summaryParts = [];
-      const stockStmts = [];
       for (const item of items) {
         const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
         const price = Math.max(0, Number(item.price) || 0);
         total += qty * price;
         summaryParts.push(`${item.name} (${item.variant || "-"}) x${qty}`);
-        if (item.productId) {
-          stockStmts.push(
-            db.prepare("UPDATE products SET stock = MAX(0, stock - ?), updated_at = datetime('now') WHERE id = ?")
-              .bind(qty, item.productId)
-          );
-        }
       }
-      const shippingFee = Math.max(0, Number(body.shippingFee) || 0);
-      total += shippingFee;
-
       if (user.coins < total) return json({ ok: false, error: "ยอดคอยน์ไม่เพียงพอ กรุณาเติมคอยน์ก่อนสั่งซื้อ" }, 400);
 
       const orderId = "IDS-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + randomHex(2).toUpperCase();
@@ -369,15 +331,13 @@ export async function onRequest(context) {
       await db.batch([
         db.prepare("UPDATE users SET coins = ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ?").bind(newCoins, total, user.id),
         db.prepare("INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'TO_SHIP')")
-          .bind(orderId, user.id, user.member_code, body.shippingName || body.customerName || user.name, body.shippingPhone || body.phone || user.phone || "", body.shippingAddress || body.address || "", JSON.stringify(items), summaryParts.join(", "), total, `ใช้คอยน์ชำระ (${total} คอยน์)`),
+          .bind(orderId, user.id, user.member_code, body.customerName || user.name, body.phone || user.phone || "", body.address || "", JSON.stringify(items), summaryParts.join(", "), total, `ใช้คอยน์ชำระ (${total} คอยน์)`),
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'SPEND', ?, ?, ?, ?)")
-          .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId),
-        ...stockStmts
+          .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
       ]);
       return json({ ok: true, orderId, coins: newCoins, total });
     }
 
-    // ตรวจสอบสลิปโอนเงินผ่าน Slip2Go
     if (path === "/topup/verify-slip" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนแจ้งเติมเงิน" }, 401);
@@ -428,7 +388,6 @@ export async function onRequest(context) {
       return json({ ok: true, addedCoins: credits, coins: newCoins, transRef });
     }
 
-    // หมุนวงล้อรับรางวัล
     if (path === "/wheel/spin" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนหมุนวงล้อ" }, 401);
@@ -457,7 +416,6 @@ export async function onRequest(context) {
       return json({ ok: true, prize, index, coins: newCoins, couponCode });
     }
 
-    // เข้าสู่ระบบแอดมิน
     if (path === "/admin/login" && method === "POST") {
       const body = await request.json();
       if (!env.ADMIN_PASSWORD || body.password !== env.ADMIN_PASSWORD) {
@@ -468,28 +426,18 @@ export async function onRequest(context) {
       return json({ ok: true, token }, 200, { "Set-Cookie": cookie });
     }
 
-    // เส้นทางจัดการหลังบ้านทั้งหมด (ต้องผ่าน verifyAdmin)
     if (path.startsWith("/admin/")) {
       const isAdmin = await verifyAdmin(request, env);
       if (!isAdmin) return json({ ok: false, error: "Unauthorized" }, 401);
 
-      // ดึงรายการสินค้าทั้งหมดรวมที่ซ่อนอยู่
       if (path === "/admin/products" && method === "GET") {
         const { results } = await db.prepare("SELECT * FROM products ORDER BY sort_order ASC, id ASC").all();
         return json({ ok: true, products: results || [] });
       }
 
-      // เพิ่มหรือแก้ไขสินค้า รองรับ POST, PATCH และ PUT
-      if (path === "/admin/products" && (method === "POST" || method === "PATCH" || method === "PUT")) {
+      if (path === "/admin/products" && method === "POST") {
         const b = await request.json();
         const id = b.id || ("p_" + randomHex(5));
-        const cat = b.cat || b.category || "other";
-        const salePrice = Number(b.salePrice ?? b.sale_price ?? b.price ?? 0);
-        const origPrice = Number(b.price ?? salePrice);
-        const img = b.img || b.coverImage || b.cover_image || "";
-        const desc = b.desc || b.description || "";
-        const activeVal = (b.active === false || b.active === 0 || b.active === "0") ? 0 : 1;
-
         await db.prepare(
           `INSERT INTO products (id, sku, name, model_code, sub_tag, category, price, sale_price, coin_price, stock, cover_image, description, active, updated_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
@@ -497,13 +445,12 @@ export async function onRequest(context) {
            price=excluded.price, sale_price=excluded.sale_price, coin_price=excluded.coin_price,
            stock=excluded.stock, cover_image=excluded.cover_image, description=excluded.description,
            active=excluded.active, updated_at=datetime('now')`
-        ).bind(id, b.sku || "", b.name || "", b.modelCode || (b.name || "").toUpperCase(), b.subTag || cat, cat,
-          origPrice, salePrice, Number(b.coinPrice) || 0, Math.max(0, Number(b.stock) || 0),
-          img, desc, activeVal).run();
+        ).bind(id, b.sku, b.name, b.modelCode || b.name.toUpperCase(), b.subTag || b.cat, b.cat || "other",
+          Number(b.price) || 0, Number(b.salePrice) || 0, Number(b.coinPrice) || 0, Number(b.stock) || 0,
+          b.img || "", b.desc || "", b.active ? 1 : 0).run();
         return json({ ok: true, id });
       }
 
-      // ลบสินค้า
       if (path === "/admin/products" && method === "DELETE") {
         const id = url.searchParams.get("id");
         if (!id) return json({ ok: false, error: "Missing id" }, 400);
@@ -511,13 +458,11 @@ export async function onRequest(context) {
         return json({ ok: true });
       }
 
-      // ดึงรายการออเดอร์ทั้งหมด
       if (path === "/admin/orders" && method === "GET") {
         const { results } = await db.prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT 200").all();
         return json({ ok: true, orders: results || [] });
       }
 
-      // อัปเดตสถานะและเลขพัสดุของออเดอร์
       if (path === "/admin/orders" && method === "PATCH") {
         const b = await request.json();
         await db.prepare("UPDATE orders SET status = COALESCE(?, status), courier = COALESCE(?, courier), tracking = COALESCE(?, tracking), updated_at = datetime('now') WHERE id = ?")
@@ -525,14 +470,12 @@ export async function onRequest(context) {
         return json({ ok: true });
       }
 
-      // ดึงข้อมูลสมาชิกและประวัติธุรกรรมคอยน์
       if (path === "/admin/members" && method === "GET") {
         const { results: members } = await db.prepare("SELECT id, member_code, name, email, phone, coins, total_topup, total_spent, status, joined_at, last_active_at FROM users ORDER BY coins DESC LIMIT 300").all();
         const { results: txs } = await db.prepare("SELECT * FROM coin_transactions ORDER BY id DESC LIMIT 500").all();
         return json({ ok: true, members: members || [], transactions: txs || [] });
       }
 
-      // เพิ่มหรือลดคอยน์สมาชิกโดยแอดมิน
       if (path === "/admin/coins" && method === "POST") {
         const b = await request.json();
         const delta = Math.trunc(Number(b.delta) || 0);
@@ -550,14 +493,12 @@ export async function onRequest(context) {
         return json({ ok: true, coins: newCoins });
       }
 
-      // บันทึกการตั้งค่าร้านค้า รองรับ Object/Array เป็น JSON
       if (path === "/admin/settings" && method === "POST") {
         const b = await request.json();
-        const stmts = Object.entries(b).map(([k, v]) => {
-          const valStr = (typeof v === "object" && v !== null) ? JSON.stringify(v) : String(v);
-          return db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')")
-            .bind(k, valStr);
-        });
+        const stmts = Object.entries(b).map(([k, v]) =>
+          db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')")
+            .bind(k, String(v))
+        );
         if (stmts.length) await db.batch(stmts);
         return json({ ok: true });
       }
