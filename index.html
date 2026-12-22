@@ -1567,28 +1567,48 @@ function getSavedAddress() {
 
 async function loadFullThaiAddressData() {
   if (TH_ADDR_LOADED_FULL) return;
-  try {
-    const res = await fetch("https://raw.githubusercontent.com/kongvut/thai-province-data/master/api_province_with_amphure_tambon.json");
-    if (!res.ok) return;
-    const raw = await res.json();
-    if (!Array.isArray(raw) || !raw.length) return;
-    TH_ADDR_DATA = raw.map(p => ({
-      province: p.name_th,
-      districts: (p.amphure || []).map(d => ({
-        name: d.name_th,
-        subdistricts: (d.tambon || []).map(s => ({
-          name: s.name_th,
-          zip: String(s.zip_code || "")
+
+  const urls = [
+    "./thai_provinces.json",
+    "https://cdn.jsdelivr.net/gh/kongvut/thai-province-data@master/api/latest/province_with_district_and_sub_district.json",
+    "https://raw.githubusercontent.com/kongvut/thai-province-data/master/api/latest/province_with_district_and_sub_district.json"
+  ];
+
+  const note = document.getElementById("addrDataSourceNote");
+  if (note) note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด...";
+
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { cache: "force-cache" });
+      if (!res.ok) continue;
+      const raw = await res.json();
+      if (!Array.isArray(raw) || raw.length < 70) continue;
+
+      TH_ADDR_DATA = raw.map(p => ({
+        province: p.name_th,
+        districts: (p.districts || p.amphure || []).map(d => ({
+          name: d.name_th,
+          subdistricts: (d.sub_districts || d.tambon || []).map(s => ({
+            name: s.name_th,
+            zip: String(s.zip_code || "")
+          }))
         }))
-      }))
-    })).sort((a, b) => a.province.localeCompare(b.province, "th"));
-    TH_ADDR_LOADED_FULL = true;
-    const note = document.getElementById("addrDataSourceNote");
-    if (note) note.textContent = "ฐานข้อมูลที่อยู่ครบ 77 จังหวัด";
-    populateAddressForm("acc", getSavedAddress());
-    populateAddressForm("cart", getSavedAddress());
-  } catch (e) {
-    // ใช้ข้อมูลสำรองในเครื่องต่อไปหากโหลดออนไลน์ไม่สำเร็จ
+      })).sort((a, b) => a.province.localeCompare(b.province, "th"));
+
+      TH_ADDR_LOADED_FULL = true;
+      if (note) {
+        note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`;
+        note.style.color = "var(--muted)";
+      }
+      populateAddressForm("acc", getSavedAddress());
+      populateAddressForm("cart", getSavedAddress());
+      return;
+    } catch (e) {}
+  }
+
+  if (note) {
+    note.textContent = "โหลดข้อมูลออนไลน์ไม่สำเร็จ (แสดงเฉพาะจังหวัดสำรอง)";
+    note.style.color = "var(--danger)";
   }
 }
 
