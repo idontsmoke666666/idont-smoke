@@ -126,7 +126,6 @@ function normalizePhone(raw) {
   return digits;
 }
 
-// ส่งแจ้งเตือนเข้า Discord Webhook
 async function sendDiscordWebhook(webhookUrl, embed) {
   if (!webhookUrl) return;
   try {
@@ -135,9 +134,7 @@ async function sendDiscordWebhook(webhookUrl, embed) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ embeds: [embed] })
     });
-  } catch (e) {
-    // ป้องกันไม่ให้ข้อผิดพลาดของ Webhook กระทบการทำงานหลัก
-  }
+  } catch (e) {}
 }
 
 export async function onRequest(context) {
@@ -322,6 +319,7 @@ export async function onRequest(context) {
       });
     }
 
+    // สร้างออเดอร์ใหม่ (แก้ให้รองรับทั้ง customerName/shippingName, phone/shippingPhone, address/shippingAddress)
     if (path === "/orders" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนสั่งซื้อสินค้า" }, 401);
@@ -339,27 +337,30 @@ export async function onRequest(context) {
       }
       if (user.coins < total) return json({ ok: false, error: "ยอดคอยน์ไม่เพียงพอ กรุณาเติมคอยน์ก่อนสั่งซื้อ" }, 400);
 
+      const custName = String(body.customerName || body.shippingName || user.name || "").trim();
+      const custPhone = String(body.phone || body.shippingPhone || user.phone || "").trim();
+      const custAddr = String(body.address || body.shippingAddress || "").trim();
       const orderId = "IDS-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + randomHex(2).toUpperCase();
       const newCoins = user.coins - total;
 
+      // ออเดอร์ใหม่เข้าสถานะ PENDING เพื่อให้แอดมินตรวจสอบก่อนส่งไป TO_SHIP
       await db.batch([
         db.prepare("UPDATE users SET coins = ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ?").bind(newCoins, total, user.id),
-        db.prepare("INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'TO_SHIP')")
-          .bind(orderId, user.id, user.member_code, body.customerName || user.name, body.phone || user.phone || "", body.address || "", JSON.stringify(items), summaryParts.join(", "), total, `ใช้คอยน์ชำระ (${total} คอยน์)`),
+        db.prepare("INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')")
+          .bind(orderId, user.id, user.member_code, custName, custPhone, custAddr, JSON.stringify(items), summaryParts.join(", "), total, `ใช้คอยน์ชำระ (${total} คอยน์)`),
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'SPEND', ?, ?, ?, ?)")
           .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
       ]);
 
-      // ส่งแจ้งเตือนออเดอร์ใหม่เข้า Discord (ใช้ DISCORD_WEBHOOK_ORDER ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
       await sendDiscordWebhook(env.DISCORD_WEBHOOK_ORDER || env.DISCORD_WEBHOOK_URL, {
-        title: `ออเดอร์ใหม่: ${orderId}`,
+        title: `ออเดอร์ใหม่ (รอตรวจสอบ): ${orderId}`,
         color: 0x7c5cbf,
         fields: [
-          { name: "ลูกค้า", value: `${body.customerName || user.name} (${user.member_code || "-"})`, inline: true },
-          { name: "เบอร์โทร", value: body.phone || user.phone || "-", inline: true },
-          { name: "ยอดรวม", value: `${total.toLocaleString()} บาท`, inline: true },
+          { name: "ลูกค้า", value: `${custName} (${user.member_code || "-"})`, inline: true },
+          { name: "เบอร์โทร", value: custPhone || "-", inline: true },
+          { name: "ยอดรวม", value: `${total.toLocaleString()} คอยน์`, inline: true },
           { name: "รายการสินค้า", value: summaryParts.join("\n"), inline: false },
-          { name: "ที่อยู่จัดส่ง", value: body.address || "-", inline: false }
+          { name: "ที่อยู่จัดส่ง", value: custAddr || "-", inline: false }
         ],
         timestamp: new Date().toISOString()
       });
@@ -414,7 +415,6 @@ export async function onRequest(context) {
           .bind(user.id, credits, newCoins, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
       ]);
 
-      // ส่งแจ้งเตือนสลิปเข้า Discord (ใช้ DISCORD_WEBHOOK_SLIP ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
       await sendDiscordWebhook(env.DISCORD_WEBHOOK_SLIP || env.DISCORD_WEBHOOK_URL, {
         title: "แจ้งเตือนเติมเงินสำเร็จ (Slip2Go)",
         color: 0x10b981,
@@ -507,24 +507,52 @@ export async function onRequest(context) {
         return json({ ok: true, orders: results || [] });
       }
 
+      // อัปเดตสถานะออเดอร์ พร้อมคืนคอยน์อัตโนมัติเมื่อยกเลิก
       if (path === "/admin/orders" && method === "PATCH") {
         const b = await request.json();
-        await db.prepare("UPDATE orders SET status = COALESCE(?, status), courier = COALESCE(?, courier), tracking = COALESCE(?, tracking), updated_at = datetime('now') WHERE id = ?")
-          .bind(b.status || null, b.courier || null, b.tracking ?? null, b.id).run();
+        const existingOrder = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(b.id).first();
+        if (!existingOrder) return json({ ok: false, error: "ไม่พบออเดอร์" }, 404);
 
-        // ส่งแจ้งเตือนอัปเดตสถานะจัดส่งเข้า Discord (ใช้ DISCORD_WEBHOOK_SHIP ถ้าไม่มีจะใช้ DISCORD_WEBHOOK_URL)
+        const nextStatus = b.status ? String(b.status).toUpperCase() : existingOrder.status;
+        const prevStatus = String(existingOrder.status || "").toUpperCase();
+        let refundedCoins = 0;
+
+        const stmts = [
+          db.prepare("UPDATE orders SET status = COALESCE(?, status), courier = COALESCE(?, courier), tracking = COALESCE(?, tracking), updated_at = datetime('now') WHERE id = ?")
+            .bind(nextStatus || null, b.courier || null, b.tracking ?? null, b.id)
+        ];
+
+        // คืนคอยน์อัตโนมัติหากเปลี่ยนเป็น CANCELLED และยังไม่เคยถูกยกเลิกมาก่อน
+        if (nextStatus === "CANCELLED" && prevStatus !== "CANCELLED") {
+          const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(existingOrder.user_id).first();
+          const refundAmt = Math.max(0, Math.floor(Number(existingOrder.total) || 0));
+          if (user && refundAmt > 0) {
+            const newCoins = Number(user.coins || 0) + refundAmt;
+            refundedCoins = refundAmt;
+            stmts.push(
+              db.prepare("UPDATE users SET coins = ?, total_spent = MAX(0, total_spent - ?), last_active_at = datetime('now') WHERE id = ?")
+                .bind(newCoins, refundAmt, user.id),
+              db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'REFUND', ?, ?, ?, ?)")
+                .bind(user.id, refundAmt, newCoins, `คืนคอยน์จากการยกเลิกออเดอร์ ${existingOrder.id}`, existingOrder.id)
+            );
+          }
+        }
+
+        await db.batch(stmts);
+
         await sendDiscordWebhook(env.DISCORD_WEBHOOK_SHIP || env.DISCORD_WEBHOOK_URL, {
           title: `อัปเดตสถานะออเดอร์: ${b.id}`,
-          color: b.status === "SHIPPED" || b.status === "COMPLETED" ? 0x059669 : 0xf59e0b,
+          color: nextStatus === "CANCELLED" ? 0xef4444 : (nextStatus === "SHIPPED" || nextStatus === "COMPLETED") ? 0x059669 : 0xf59e0b,
           fields: [
-            { name: "สถานะใหม่", value: b.status || "-", inline: true },
-            { name: "ขนส่ง", value: b.courier || "-", inline: true },
-            { name: "เลขพัสดุ", value: b.tracking || "-", inline: false }
+            { name: "สถานะใหม่", value: nextStatus || "-", inline: true },
+            { name: "ขนส่ง", value: b.courier || existingOrder.courier || "-", inline: true },
+            { name: "เลขพัสดุ", value: b.tracking || existingOrder.tracking || "-", inline: false },
+            ...(refundedCoins > 0 ? [{ name: "คืนคอยน์อัตโนมัติ", value: `+${refundedCoins.toLocaleString()} คอยน์`, inline: true }] : [])
           ],
           timestamp: new Date().toISOString()
         });
 
-        return json({ ok: true });
+        return json({ ok: true, status: nextStatus, refundedCoins });
       }
 
       if (path === "/admin/members" && method === "GET") {
