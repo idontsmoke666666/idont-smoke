@@ -32,3 +32,29 @@ self.addEventListener("fetch", (event) => {
       .catch(() => caches.match(req))
   );
 });
+
+self.addEventListener("push", event => {
+  const data = event.data ? event.data.json() : {};
+  const title = data.title || "Idont Smoke";
+  const options = {
+    body: data.body || "มีการอัปเดตใหม่",
+    icon: "img/logo.png",
+    badge: "img/logo.png",
+    data: { url: data.url || "/admin.html" },
+    vibrate: [200, 100, 200]
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || "/admin.html";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if (client.url.includes(targetUrl) && "focus" in client) return client.focus();
+      }
+      return clients.openWindow(targetUrl);
+    })
+  );
+});
