@@ -329,7 +329,7 @@
   .pay-slide-wrap { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.25s ease; }
   .pay-slide-wrap.open { max-height: 920px; opacity: 1; margin-top: 12px; }
   .pay-detail-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
-  .pay-input { width: 100%; border: 1.5px solid var(--input-border); border-radius: 10px; padding: 10px 12px; font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; }
+  .pay-input { width: 100%; border: 1.5px solid var(--input-border); border-radius: 10px; padding: 10px 12px; font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; font-family: inherit; }
   .pay-input:focus { border-color: var(--primary); }
   .slip-drop { margin-top: 10px; border: 1.5px dashed var(--primary); background: var(--input-bg); border-radius: 12px; padding: 13px; text-align: center; cursor: pointer; }
   .slip-preview-img { max-width: 100%; max-height: 170px; border-radius: 10px; margin-top: 8px; display: none; }
@@ -612,7 +612,7 @@
             <div class="slip-drop" id="slipDropZone" onclick="document.getElementById('slipFileInput').click()">
               <input type="file" id="slipFileInput" accept="image/*" style="display:none" onchange="handleSlipSelected(event)">
               <div style="font-size:12.5px;font-weight:800;color:var(--primary-dark)" id="slipUploadTitle">อัปโหลดสลิป / หลักฐานการโอน</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:3px" id="slipFileLabel">แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ )</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px" id="slipFileLabel">แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ)</div>
               <img id="slipPreviewImg" class="slip-preview-img" alt="slip preview">
             </div>
             <div class="pay-actions">
@@ -711,6 +711,12 @@
         <button class="p-select-btn" id="clearCartBtn">ล้างตะกร้า</button>
       </div>
       <div id="cartList"></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:7px">
+        <div style="font-size:12.5px;font-weight:800">ข้อมูลจัดส่ง</div>
+        <input type="text" id="shipNameInput" class="pay-input" placeholder="ชื่อผู้รับ">
+        <input type="tel" id="shipPhoneInput" class="pay-input" placeholder="เบอร์โทรศัพท์ติดต่อ">
+        <textarea id="shipAddrInput" class="pay-input" rows="2" placeholder="ที่อยู่จัดส่ง (บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์)"></textarea>
+      </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
       <span style="font-weight:700;color:var(--muted)">ยอดรวมทั้งหมด</span>
@@ -726,7 +732,7 @@
   </div>
   <div class="pwa-text">
     <div class="pwa-title" id="pwaTitle">ติดตั้งแอป Idont Smoke</div>
-    <div class="pwa-sub" id="pwaSub">แนะนำ </div>
+    <div class="pwa-sub" id="pwaSub">แนะนำ</div>
   </div>
   <button type="button" class="pwa-install-btn" id="pwaInstallBtn" onclick="triggerPwaInstall()">ติดตั้ง</button>
   <button type="button" class="pwa-close-btn" aria-label="ปิด" onclick="dismissPwaCard()">✕</button>
@@ -871,7 +877,14 @@ function dismissPwaCard() {
 
 const API_BASE = SITE_CFG.apiBase || "/api";
 let PRODUCTS = [];
-let STORE_SETTINGS = { storeOpen: true, bankName: "ธนาคารกสิกรไทย (KBANK)", bankAccount: "123-4-56789-0", bankAccountName: "Idont Smoke Shop", paypalEmail: "pay@idontsmoke.example" };
+let STORE_SETTINGS = {
+  storeOpen: true,
+  promptpayId: "",
+  bankName: "ธนาคารกสิกรไทย (KBANK)",
+  bankAccount: "123-4-56789-0",
+  bankAccountName: "Idont Smoke Shop",
+  paypalEmail: "pay@idontsmoke.example"
+};
 let currentUser = null;
 let cart = JSON.parse(localStorage.getItem("ids_cart_v1") || "[]");
 let orders = [];
@@ -1020,7 +1033,8 @@ function syncUI() {
 
 function renderGrid() {
   const grid = document.getElementById("productGrid");
-  const list = activeCategory === "all" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCategory);
+  const visible = PRODUCTS.filter(p => p.active !== 0 && p.active !== false);
+  const list = activeCategory === "all" ? visible : visible.filter(p => (p.category || p.cat) === activeCategory);
   document.getElementById("sectionCount").textContent = `${list.length} รายการ`;
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;font-size:12.5px">ยังไม่มีสินค้าในหมวดนี้ (เพิ่มสินค้าได้จากหน้าแอดมิน)</div>`;
@@ -1030,22 +1044,22 @@ function renderGrid() {
     <div class="p-card" onclick="openProduct('${p.id}')">
       <div>
         <div class="p-visual">
-          <span class="p-sub-badge">${p.subTag || p.category}</span>
+          <span class="p-sub-badge">${p.subTag || p.category || p.cat}</span>
           <span class="p-stock-mini">พร้อมส่ง ${p.stock || 0}</span>
-          ${p.coverImage ? `<img src="${p.coverImage}" alt="${p.name}" class="p-cover-img" loading="lazy">` : SVG_ICONS.box}
+          ${(p.coverImage || p.img) ? `<img src="${p.coverImage || p.img}" alt="${p.name}" class="p-cover-img" loading="lazy">` : SVG_ICONS.box}
         </div>
         <h3 class="p-title">${p.name}</h3>
-        <p class="p-desc">${p.desc || ""}</p>
+        <p class="p-desc">${p.desc || p.description || ""}</p>
       </div>
       <div class="p-foot">
-        <span class="p-price">฿${Number(p.price || 0).toLocaleString()}</span>
+        <span class="p-price">฿${Number(p.salePrice || p.sale_price || p.price || 0).toLocaleString()}</span>
         <button class="p-select-btn">เลือกตัวเลือก</button>
       </div>
     </div>`).join("");
 }
 
 function openProduct(id) {
-  currentProduct = PRODUCTS.find(p => p.id === id);
+  currentProduct = PRODUCTS.find(p => String(p.id) === String(id));
   if (!currentProduct) return;
   selectedVariantIdx = 0;
   updateProductModal();
@@ -1056,14 +1070,16 @@ function updateProductModal() {
   const p = currentProduct;
   const vars = p.variants && p.variants.length ? p.variants : [{ code: p.sku || "STD", name: "มาตรฐาน", color: "#7c5cbf", stock: p.stock || 0 }];
   const v = vars[selectedVariantIdx] || vars[0];
+  const img = v.image || p.coverImage || p.img || "";
+  const unitPrice = Number(p.salePrice || p.sale_price || p.price || 0);
   document.getElementById("previewBox").style.background = `linear-gradient(135deg,${v.color}18,${v.color}34)`;
-  document.getElementById("previewRender").innerHTML = (v.image || p.coverImage) ? `<img src="${v.image || p.coverImage}" style="width:88px;height:88px;object-fit:contain;border-radius:10px">` : SVG_ICONS.box;
+  document.getElementById("previewRender").innerHTML = img ? `<img src="${img}" style="width:88px;height:88px;object-fit:contain;border-radius:10px">` : SVG_ICONS.box;
   document.getElementById("previewModel").textContent = p.modelCode || p.name;
   document.getElementById("previewFlavor").textContent = v.name;
   document.getElementById("previewCode").textContent = `รหัส: ${v.code}`;
-  document.getElementById("sheetPrice").textContent = `฿${Number(p.price || 0).toLocaleString()}`;
+  document.getElementById("sheetPrice").textContent = `฿${unitPrice.toLocaleString()}`;
   document.getElementById("sheetStock").textContent = `สต็อก ${v.stock} ชิ้น`;
-  document.getElementById("sheetSub").textContent = p.desc || "";
+  document.getElementById("sheetSub").textContent = p.desc || p.description || "";
   document.getElementById("flavorGrid").innerHTML = vars.map((item, idx) => `
     <button type="button" class="f-btn ${idx===selectedVariantIdx?'active':''}" onclick="selectedVariantIdx=${idx};updateProductModal()">
       <span style="display:flex;align-items:center;gap:6px"><span class="f-dot" style="background:${item.color}"></span><span style="font-size:12px;font-weight:700">${item.name}</span></span>
@@ -1072,7 +1088,7 @@ function updateProductModal() {
     const key = `${p.id}_${v.code}`;
     const found = cart.find(i => i.key === key);
     if (found) found.qty += 1;
-    else cart.push({ key, productId: p.id, name: p.name, variant: v.name, price: Number(p.price || 0), qty: 1 });
+    else cart.push({ key, productId: p.id, name: p.name, variant: v.name, price: unitPrice, qty: 1 });
     localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
     updateCartBadge(); closeModal("productModal"); showToast("เพิ่มสินค้าลงตะกร้าแล้ว");
   };
@@ -1087,6 +1103,16 @@ function updateCartBadge() {
 
 function renderCart() {
   const listEl = document.getElementById("cartList");
+  // ดึงที่อยู่จัดส่งล่าสุดที่เคยกรอกมาใส่ให้อัตโนมัติ
+  try {
+    const last = JSON.parse(localStorage.getItem("ids_last_addr") || "null");
+    if (last) {
+      if (!document.getElementById("shipNameInput").value) document.getElementById("shipNameInput").value = last.shippingName || "";
+      if (!document.getElementById("shipPhoneInput").value) document.getElementById("shipPhoneInput").value = last.shippingPhone || "";
+      if (!document.getElementById("shipAddrInput").value) document.getElementById("shipAddrInput").value = last.shippingAddress || "";
+    }
+  } catch (e) {}
+
   if (!cart.length) {
     listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
     document.getElementById("cartTotal").textContent = "฿0"; return;
@@ -1103,9 +1129,17 @@ function chgQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1)
 document.getElementById("checkoutBtn").onclick = async () => {
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนสั่งซื้อ"); }
   if (!cart.length) return;
+  const shippingName = document.getElementById("shipNameInput").value.trim();
+  const shippingPhone = document.getElementById("shipPhoneInput").value.trim();
+  const shippingAddress = document.getElementById("shipAddrInput").value.trim();
+  if (!shippingName || !shippingPhone || !shippingAddress) {
+    return showToast("กรุณากรอกชื่อ เบอร์โทร และที่อยู่จัดส่งให้ครบ");
+  }
+  localStorage.setItem("ids_last_addr", JSON.stringify({ shippingName, shippingPhone, shippingAddress }));
+
   const res = await fetch(`${API_BASE}/orders`, {
     method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: cart })
+    body: JSON.stringify({ items: cart, shippingName, shippingPhone, shippingAddress })
   });
   const data = await res.json();
   if (!data.ok) return showToast(data.error || "สั่งซื้อไม่สำเร็จ");
@@ -1135,13 +1169,34 @@ function renderWallet() {
   histEl.innerHTML = walletLogs.length ? walletLogs.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;color:var(--text)">${t.note || t.type}</div><div style="font-size:10.5px;color:var(--muted)">${t.ref || ""}</div></div><b style="color:${t.amount>0?'var(--success)':'var(--danger)'}">${t.amount>0?'+':''}${t.amount}</b></div>`).join("") : "ยังไม่มีรายการ";
 }
 
-function selectTopupAmount(amt, btn) { topupAmount = amt; document.getElementById("customTopupInput").value = amt; document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active")); btn.classList.add("active"); document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${amt.toLocaleString()}`; }
-function onCustomTopupInput() { topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value)||0); document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${topupAmount.toLocaleString()}`; }
+function renderQrContent() {
+  const box = document.getElementById("payDetailContent");
+  const pp = (STORE_SETTINGS.promptpayId || "").replace(/\D/g, "");
+  if (pp && topupAmount > 0) {
+    box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="margin:10px auto;width:200px;background:#fff;padding:8px;border-radius:12px"><img src="https://promptpay.io/${pp}/${topupAmount}.png" alt="PromptPay QR" style="width:100%;display:block"></div><div style="font-size:12px;color:var(--muted)">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
+  } else {
+    box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">${!pp ? "ยังไม่ได้ตั้งเลขพร้อมเพย์ในหน้าแอดมิน" : "กรุณาเลือกยอดเงินเติมก่อนเพื่อสร้าง QR"}</div></div>`;
+  }
+}
+
+function selectTopupAmount(amt, btn) {
+  topupAmount = amt;
+  document.getElementById("customTopupInput").value = amt;
+  document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${amt.toLocaleString()}`;
+  if (activePayMethod === "qr") renderQrContent();
+}
+function onCustomTopupInput() {
+  topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value)||0);
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${topupAmount.toLocaleString()}`;
+  if (activePayMethod === "qr") renderQrContent();
+}
 function openPayChannel(m, btn) {
   activePayMethod = m;
   document.querySelectorAll(".pay-tab").forEach(t=>t.classList.remove("active")); btn.classList.add("active");
   const box = document.getElementById("payDetailContent");
-  if (m === "qr") box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
+  if (m === "qr") renderQrContent();
   else if (m === "bank") box.innerHTML = `<div><b>${STORE_SETTINGS.bankName}</b><div style="font-size:17px;font-weight:900;margin:4px 0">${STORE_SETTINGS.bankAccount}</div><div style="font-size:12px;color:var(--muted)">${STORE_SETTINGS.bankAccountName}</div></div>`;
   else if (m === "truemoney") box.innerHTML = `<input type="url" id="tmnGiftInput" class="pay-input" placeholder="https://gift.truemoney.com/campaign/?v=...">`;
   else box.innerHTML = `<div><b>PayPal</b><div style="font-size:13px;margin-top:4px">${STORE_SETTINGS.paypalEmail}</div></div>`;
