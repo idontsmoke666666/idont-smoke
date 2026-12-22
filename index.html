@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Idont Smoke • Vape Store</title>
-<meta name="theme-color" id="themeColorMeta" content="#f5f3fa">
+<meta name="theme-color" id="themeColorMeta" content="#f3effa">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Idont Smoke">
@@ -16,86 +16,96 @@
     const saved = localStorage.getItem("ids_theme") || "light";
     document.documentElement.setAttribute("data-theme", saved);
     const meta = document.getElementById("themeColorMeta");
-    if (meta) meta.setAttribute("content", saved === "dark" ? "#0e0b16" : "#f5f3fa");
+    if (meta) meta.setAttribute("content", saved === "dark" ? "#0f0c18" : "#f3effa");
   })();
 </script>
 
 <style>
   :root,
   html[data-theme="light"] {
-    --bg: #f5f3fa;
-    --surface: #ffffff;
-    --surface-soft: #f2eef9;
-    --topbar-bg: rgba(245, 243, 250, 0.88);
-    --nav-bg: rgba(255, 255, 255, 0.92);
-    --text: #1c182a;
-    --muted: #6f6785;
-    --border: #e4def2;
-    --input-bg: #ffffff;
-    --input-border: #dcd4ef;
-    --primary: #7c5cbf;
-    --primary-dark: #6041a6;
-    --primary-soft: #ede7fa;
+    --bg: #f3effa;
+    --bg-grad: radial-gradient(circle at 12% 8%, rgba(155, 125, 212, 0.18), transparent 42%), radial-gradient(circle at 88% 18%, rgba(196, 181, 253, 0.22), transparent 45%), #f3effa;
+    --surface: rgba(255, 255, 255, 0.72);
+    --surface-solid: #ffffff;
+    --surface-soft: rgba(244, 240, 252, 0.75);
+    --topbar-bg: rgba(243, 239, 250, 0.74);
+    --nav-bg: rgba(255, 255, 255, 0.78);
+    --text: #1e192c;
+    --muted: #6c6382;
+    --border: rgba(155, 125, 212, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.72);
+    --input-bg: rgba(255, 255, 255, 0.85);
+    --input-border: rgba(155, 125, 212, 0.30);
+    --primary: #9b7dd4;
+    --primary-dark: #7d5db8;
+    --primary-soft: rgba(155, 125, 212, 0.15);
     --danger: #e11d48;
-    --danger-bg: #ffe4e6;
+    --danger-bg: rgba(225, 29, 72, 0.12);
     --success: #059669;
-    --success-bg: #d1fae5;
+    --success-bg: rgba(5, 150, 105, 0.12);
     --gold: #f59e0b;
-    --shadow: 0 8px 24px rgba(28, 24, 42, 0.06);
-    --google-bg: #ffffff;
-    --google-border: #d5d0e2;
-    --google-text: #1c182a;
-    --pwa-bg: rgba(255, 255, 255, 0.72);
-    --pwa-border: rgba(124, 92, 191, 0.28);
-    --pwa-text: #1c182a;
-    --pwa-sub: #5c5473;
-    --pwa-shadow: 0 14px 36px rgba(28, 24, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    --pwa-wave-1: rgba(124, 92, 191, 0.14);
-    --pwa-wave-2: rgba(167, 139, 250, 0.22);
-    --pwa-close-bg: rgba(28, 24, 42, 0.08);
-    --pwa-close-text: #4a4261;
-    --pwa-btn-bg: linear-gradient(135deg, #7c5cbf, #5e3ea3);
+    --shadow: 0 10px 30px rgba(84, 61, 133, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --google-bg: rgba(255, 255, 255, 0.9);
+    --google-border: rgba(155, 125, 212, 0.26);
+    --google-text: #1e192c;
+    --pwa-bg: rgba(255, 255, 255, 0.74);
+    --pwa-border: rgba(155, 125, 212, 0.32);
+    --pwa-text: #1e192c;
+    --pwa-sub: #5f5675;
+    --pwa-shadow: 0 14px 36px rgba(45, 32, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --pwa-wave-1: rgba(155, 125, 212, 0.14);
+    --pwa-wave-2: rgba(196, 181, 253, 0.22);
+    --pwa-close-bg: rgba(30, 25, 44, 0.07);
+    --pwa-close-text: #4d4563;
+    --pwa-btn-bg: linear-gradient(135deg, #9b7dd4, #8465c2);
     --pwa-btn-text: #ffffff;
-    --strip-logged-bg: linear-gradient(90deg, #efe9fc, #ffffff);
-    --strip-logged-border: #d5c6f5;
+    --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.16), rgba(255, 255, 255, 0.8));
+    --strip-logged-border: rgba(155, 125, 212, 0.34);
+    --event-bg: rgba(255, 255, 255, 0.86);
+    --event-wave: rgba(155, 125, 212, 0.20);
   }
 
   html[data-theme="dark"] {
-    --bg: #0e0b16;
-    --surface: #171324;
-    --surface-soft: #201a32;
-    --topbar-bg: rgba(14, 11, 22, 0.88);
-    --nav-bg: rgba(20, 16, 32, 0.92);
-    --text: #f3f0fb;
-    --muted: #a197ba;
-    --border: #2c2444;
-    --input-bg: #120e1e;
-    --input-border: #362c54;
-    --primary: #9d7fe0;
-    --primary-dark: #b9a2ee;
-    --primary-soft: rgba(157, 127, 224, 0.16);
+    --bg: #0f0c18;
+    --bg-grad: radial-gradient(circle at 15% 10%, rgba(155, 125, 212, 0.20), transparent 44%), radial-gradient(circle at 85% 22%, rgba(125, 93, 184, 0.18), transparent 46%), #0f0c18;
+    --surface: rgba(26, 21, 39, 0.68);
+    --surface-solid: #1a1527;
+    --surface-soft: rgba(36, 29, 54, 0.72);
+    --topbar-bg: rgba(15, 12, 24, 0.72);
+    --nav-bg: rgba(20, 16, 32, 0.78);
+    --text: #f4f1fb;
+    --muted: #a69cbe;
+    --border: rgba(155, 125, 212, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --input-bg: rgba(18, 14, 28, 0.78);
+    --input-border: rgba(155, 125, 212, 0.28);
+    --primary: #9b7dd4;
+    --primary-dark: #bca5e8;
+    --primary-soft: rgba(155, 125, 212, 0.18);
     --danger: #fb7185;
-    --danger-bg: rgba(225, 29, 72, 0.18);
+    --danger-bg: rgba(225, 29, 72, 0.2);
     --success: #34d399;
-    --success-bg: rgba(16, 185, 129, 0.16);
+    --success-bg: rgba(16, 185, 129, 0.18);
     --gold: #fbbf24;
-    --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-    --google-bg: #1e1830;
-    --google-border: #3a3058;
-    --google-text: #f3f0fb;
-    --pwa-bg: rgba(23, 19, 36, 0.78);
-    --pwa-border: rgba(157, 127, 224, 0.36);
-    --pwa-text: #f5f2fc;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --google-bg: rgba(30, 24, 46, 0.88);
+    --google-border: rgba(155, 125, 212, 0.28);
+    --google-text: #f4f1fb;
+    --pwa-bg: rgba(24, 19, 38, 0.76);
+    --pwa-border: rgba(155, 125, 212, 0.36);
+    --pwa-text: #f4f1fb;
     --pwa-sub: #b5abc9;
-    --pwa-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    --pwa-wave-1: rgba(157, 127, 224, 0.18);
-    --pwa-wave-2: rgba(196, 181, 253, 0.12);
+    --pwa-shadow: 0 16px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    --pwa-wave-1: rgba(155, 125, 212, 0.18);
+    --pwa-wave-2: rgba(188, 165, 232, 0.14);
     --pwa-close-bg: rgba(255, 255, 255, 0.1);
     --pwa-close-text: #d7d0e8;
-    --pwa-btn-bg: linear-gradient(135deg, #9d7fe0, #7c5cbf);
+    --pwa-btn-bg: linear-gradient(135deg, #9b7dd4, #8465c2);
     --pwa-btn-text: #ffffff;
-    --strip-logged-bg: linear-gradient(90deg, rgba(157, 127, 224, 0.18), #171324);
-    --strip-logged-border: #3f3164;
+    --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.20), rgba(26, 21, 39, 0.78));
+    --strip-logged-border: rgba(155, 125, 212, 0.36);
+    --event-bg: rgba(26, 21, 39, 0.88);
+    --event-wave: rgba(155, 125, 212, 0.22);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -110,9 +120,9 @@
     overflow: hidden;
     overscroll-behavior: none;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
-    background: var(--bg);
+    background: var(--bg-grad);
     color: var(--text);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition: background-color 0.28s ease, color 0.28s ease;
   }
 
   .app-shell {
@@ -123,7 +133,7 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: transparent;
     overflow: hidden;
   }
 
@@ -132,8 +142,8 @@
     position: relative;
     z-index: 30;
     background: var(--topbar-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
     padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
     display: flex;
     align-items: center;
@@ -157,16 +167,16 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2d2640, #5a4685);
+    background: linear-gradient(135deg, #9b7dd4, #7d5db8);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     font-weight: 800;
     font-size: 15px;
-    box-shadow: 0 4px 12px rgba(45, 38, 64, 0.25);
+    box-shadow: 0 6px 16px rgba(155, 125, 212, 0.34);
     overflow: hidden;
-    border: 1.5px solid rgba(157, 127, 224, 0.5);
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
     transform-style: preserve-3d;
     animation: coinSpin 4.5s ease-in-out infinite;
   }
@@ -177,40 +187,48 @@
 
   .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
   .theme-mini-btn {
-    width: 34px;
+    width: 35px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--border);
     background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--primary-dark);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+    box-shadow: var(--shadow);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     padding: 0;
   }
   .theme-mini-btn:active { transform: scale(0.92); }
   .wallet-pill {
     background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 7px 10px;
+    border-radius: 12px;
+    padding: 7px 11px;
     font-size: 13px;
     font-weight: 700;
     color: var(--text);
     display: flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    box-shadow: var(--shadow);
     cursor: pointer;
+    transition: transform 0.15s ease;
   }
+  .wallet-pill:active { transform: scale(0.95); }
   .cart-btn {
     position: relative;
     background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     width: 36px;
     height: 36px;
     display: flex;
@@ -218,8 +236,11 @@
     justify-content: center;
     cursor: pointer;
     color: var(--text);
+    box-shadow: var(--shadow);
     padding: 0;
+    transition: transform 0.15s ease;
   }
+  .cart-btn:active { transform: scale(0.92); }
   .cart-badge {
     position: absolute;
     top: -6px;
@@ -235,14 +256,18 @@
     align-items: center;
     justify-content: center;
     padding: 0 4px;
+    box-shadow: 0 3px 10px rgba(155, 125, 212, 0.45);
   }
 
   .user-status-strip {
     margin: 10px 16px 2px;
-    padding: 8px 12px;
-    border-radius: 12px;
+    padding: 9px 13px;
+    border-radius: 16px;
     background: var(--surface);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
     border: 1px solid var(--border);
+    box-shadow: var(--shadow);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -258,92 +283,143 @@
     color: #fff;
     font-size: 11px;
     font-weight: 800;
-    padding: 6px 12px;
+    padding: 6px 13px;
     border-radius: 99px;
     cursor: pointer;
     flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(155, 125, 212, 0.34);
+    transition: transform 0.15s ease;
   }
-  .user-strip-btn.ghost { background: var(--primary-soft); color: var(--primary-dark); }
+  .user-strip-btn:active { transform: scale(0.94); }
+  .user-strip-btn.ghost { background: var(--primary-soft); color: var(--primary-dark); box-shadow: none; }
 
   .page-view { display: none; }
-  .page-view.active { display: block; }
+  .page-view.active { display: block; animation: fadeInSmooth 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes fadeInSmooth { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
 
   .hero-wrap { padding: 10px 16px 6px; }
-  .hero-slider { position: relative; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 26px rgba(45, 32, 74, 0.28); }
-  .hero-track { display: flex; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); will-change: transform; }
-  .hero-slide { min-width: 100%; min-height: 140px; padding: 16px 104px 16px 18px; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
-  .hero-badge { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 9.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.3px; backdrop-filter: blur(6px); }
-  .hero-badge.commission { background: rgba(251, 191, 36, 0.22); border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a; }
+  .hero-slider { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 12px 28px rgba(125, 93, 184, 0.22); border: 1px solid rgba(255, 255, 255, 0.28); }
+  .hero-track { display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+  .hero-slide { min-width: 100%; min-height: 142px; padding: 16px 104px 16px 18px; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
+  .hero-badge { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 9.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.3px; backdrop-filter: blur(8px); }
+  .hero-badge.commission { background: rgba(251, 191, 36, 0.24); border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a; }
   .hero-badge.santa { background: rgba(244, 63, 94, 0.26); border: 1px solid rgba(253, 164, 175, 0.55); color: #ffe4e6; }
   .hero-title { position: relative; z-index: 2; font-size: 16px; font-weight: 800; line-height: 1.2; margin: 0; }
-  .hero-desc { position: relative; z-index: 2; font-size: 11px; line-height: 1.38; color: rgba(255, 255, 255, 0.9); margin: 0; }
-  .hero-cta-link { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.36); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 11px; border-radius: 99px; }
+  .hero-desc { position: relative; z-index: 2; font-size: 11px; line-height: 1.38; color: rgba(255, 255, 255, 0.92); margin: 0; }
+  .hero-cta-link { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; background: rgba(255, 255, 255, 0.20); border: 1px solid rgba(255, 255, 255, 0.42); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 99px; backdrop-filter: blur(6px); }
   .hero-overlay-right { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
   .hero-emblem { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; }
-  .hero-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
-  .hero-status-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(20, 16, 32, 0.56); border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(8px); border-radius: 99px; padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .hero-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28)); }
+  .hero-status-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(20, 16, 32, 0.48); border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(8px); border-radius: 99px; padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #fff; white-space: nowrap; }
   .status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: greenGlow 1.8s ease-in-out infinite; }
   @keyframes greenGlow { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.2);opacity:0.8} }
   .hero-dots { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 0 2px; }
-  .hero-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.22s ease; }
+  .hero-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   .hero-dot.active { width: 20px; background: var(--primary); }
 
   .cats-wrap { padding: 8px 16px 10px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .cats-wrap::-webkit-scrollbar { display: none; }
-  .cat-tab { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 99px; padding: 8px 15px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-  .cat-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(124, 92, 191, 0.32); }
+  .cat-tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cat-tab:active { transform: scale(0.95); }
+  .cat-tab.active { background: var(--primary); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(155, 125, 212, 0.38); }
 
   .section-head { padding: 6px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
   .section-title { font-size: 15px; font-weight: 800; }
   .section-count { font-size: 12px; color: var(--muted); }
 
   .product-grid { padding: 0 16px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s ease; }
-  .p-card:active { transform: scale(0.98); }
-  .p-visual { height: 126px; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; overflow: hidden; background: var(--primary-soft); }
-  .p-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .p-sub-badge { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, 0.94); color: #1c182a; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-  .p-stock-mini { position: absolute; top: 8px; right: 8px; background: var(--success-bg); color: var(--success); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; z-index: 2; }
-  .p-stock-mini.out { background: var(--danger-bg); color: var(--danger); }
+  .p-card {
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  }
+  .p-card:active { transform: scale(0.97); }
+  .p-visual { height: 126px; border-radius: 14px; display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; overflow: hidden; background: var(--primary-soft); }
+  .p-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+  .p-card:hover .p-cover-img { transform: scale(1.03); }
+  .p-sub-badge { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px); color: #1e192c; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 99px; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .p-stock-mini { position: absolute; top: 8px; right: 8px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px); color: var(--success); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; z-index: 2; }
+  .p-stock-mini.out { background: rgba(255, 228, 230, 0.92); color: var(--danger); }
   .p-title { font-size: 14px; font-weight: 800; margin: 0 0 3px; }
   .p-desc { font-size: 11px; color: var(--muted); margin: 0 0 10px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .p-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 6px; }
   .p-price { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
-  .p-select-btn { background: var(--primary-soft); color: var(--primary-dark); border: none; border-radius: 9px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .p-select-btn { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: transform 0.14s ease; }
+  .p-select-btn:active { transform: scale(0.94); }
 
   .subpage-wrap { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-  .card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 15px 16px; box-shadow: var(--shadow); }
+  .card-panel {
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
   .card-panel-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .wallet-hero { background: linear-gradient(135deg, #2b1d47 0%, #6d28d9 60%, #9b59b6 100%); color: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 24px rgba(109, 40, 217, 0.28); }
-  .wallet-hero-lbl { font-size: 12px; color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+  .wallet-hero {
+    background: linear-gradient(135deg, #6e52a3 0%, #9b7dd4 58%, #b69de3 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 12px 28px rgba(155, 125, 212, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+  }
+  .wallet-hero-lbl { font-size: 12px; color: rgba(255, 255, 255, 0.9); font-weight: 700; }
   .wallet-hero-amt { font-size: 30px; font-weight: 900; margin: 4px 0 12px; display: flex; align-items: center; gap: 8px; }
   .topup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-  .topup-chip { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; border-radius: 11px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center; }
-  .topup-chip.active { background: rgba(255, 255, 255, 0.35); border-color: #fff; }
-  .custom-amt-box { display: flex; align-items: center; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 11px; padding: 0 12px; }
+  .topup-chip { background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.34); color: #fff; border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center; transition: all 0.16s ease; }
+  .topup-chip.active { background: rgba(255, 255, 255, 0.38); border-color: #fff; transform: scale(1.02); }
+  .custom-amt-box { display: flex; align-items: center; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.36); border-radius: 12px; padding: 0 12px; }
   .custom-amt-input { width: 100%; border: none; outline: none; background: transparent; color: #fff; font-size: 13.5px; font-weight: 700; padding: 10px 0; }
-  .custom-amt-input::placeholder { color: rgba(255, 255, 255, 0.72); }
+  .custom-amt-input::placeholder { color: rgba(255, 255, 255, 0.78); }
 
   .pay-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-  .pay-tab { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--text); }
+  .pay-tab { border: 1px solid var(--border); background: var(--surface-soft); border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; color: var(--text); transition: all 0.16s ease; }
   .pay-tab.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
   .pay-tab .pt-lbl { font-size: 10.5px; font-weight: 800; }
-  .pay-slide-wrap { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.25s ease; }
+  .pay-slide-wrap { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, margin-top 0.25s ease; }
   .pay-slide-wrap.open { max-height: 920px; opacity: 1; margin-top: 12px; }
-  .pay-detail-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
-  .pay-input { width: 100%; border: 1.5px solid var(--input-border); border-radius: 10px; padding: 10px 12px; font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; font-family: inherit; }
-  .pay-input:focus { border-color: var(--primary); }
-  .slip-drop { margin-top: 10px; border: 1.5px dashed var(--primary); background: var(--input-bg); border-radius: 12px; padding: 13px; text-align: center; cursor: pointer; }
+  .pay-detail-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
+  .pay-input { width: 100%; border: 1.5px solid var(--input-border); border-radius: 12px; padding: 10px 12px; font-size: 13px; background: var(--input-bg); color: var(--text); outline: none; font-family: inherit; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  .pay-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(155, 125, 212, 0.16); }
+  .slip-drop { margin-top: 10px; border: 1.5px dashed var(--primary); background: var(--input-bg); border-radius: 14px; padding: 13px; text-align: center; cursor: pointer; }
   .slip-preview-img { max-width: 100%; max-height: 170px; border-radius: 10px; margin-top: 8px; display: none; }
   .pay-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 12px; }
-  .btn-soft-cancel { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
-  .btn-topup-confirm { border: none; background: linear-gradient(135deg, var(--primary), #6d28d9); color: #fff; border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn-soft-cancel { border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .btn-topup-confirm { border: none; background: linear-gradient(135deg, #9b7dd4, #8465c2); color: #fff; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 16px rgba(155, 125, 212, 0.34); }
 
-  .auth-btn { width: 100%; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); color: var(--text); margin-bottom: 8px; }
-  .auth-btn.google { background: var(--google-bg); border-color: var(--google-border); color: var(--google-text); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); }
+  .auth-btn { width: 100%; border: 1.5px solid var(--border); border-radius: 14px; padding: 11px 14px; font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); color: var(--text); margin-bottom: 8px; transition: transform 0.14s ease; }
+  .auth-btn:active { transform: scale(0.98); }
+  .auth-btn.google { background: var(--google-bg); border-color: var(--google-border); color: var(--google-text); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05); }
   .auth-btn.primary-soft { background: var(--primary-soft); border-color: var(--border); color: var(--primary-dark); }
   .auth-btn.danger-soft { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
-  .menu-item-btn { width: 100%; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; margin-bottom: 8px; }
+  .menu-item-btn { width: 100%; border: 1px solid var(--border); background: var(--surface-soft); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer; margin-bottom: 8px; transition: transform 0.14s ease; }
+  .menu-item-btn:active { transform: scale(0.98); }
 
   .bottom-nav {
     position: fixed;
@@ -354,48 +430,78 @@
     max-width: 540px;
     height: calc(66px + env(safe-area-inset-bottom));
     background: var(--nav-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
     border-top: 1px solid var(--border);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     z-index: 40;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 10.5px; font-weight: 700; cursor: pointer; position: relative; }
-  .bnav-btn.active { color: var(--primary-dark); background: linear-gradient(180deg, rgba(124, 92, 191, 0.14) 0%, rgba(124, 92, 191, 0.02) 100%); }
-  .bnav-btn.active::after { content: ""; position: absolute; bottom: 0; left: 18%; right: 18%; height: 3px; border-radius: 99px 99px 0 0; background: var(--primary); }
+  .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 10.5px; font-weight: 700; cursor: pointer; position: relative; transition: color 0.18s ease; }
+  .bnav-btn.active { color: var(--primary-dark); background: linear-gradient(180deg, rgba(155, 125, 212, 0.14) 0%, rgba(155, 125, 212, 0.02) 100%); }
+  .bnav-btn.active::after { content: ""; position: absolute; bottom: 0; left: 22%; right: 22%; height: 3px; border-radius: 99px 99px 0 0; background: var(--primary); }
   .bnav-icon { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
   .bnav-icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .bnav-badge { position: absolute; top: -5px; right: -10px; min-width: 16px; height: 16px; border-radius: 99px; background: var(--primary); color: #fff; font-size: 9.5px; font-weight: 800; display: none; align-items: center; justify-content: center; padding: 0 4px; }
   .bnav-badge.show { display: flex; }
 
-  .backdrop { position: fixed; inset: 0; background: rgba(10, 8, 18, 0.68); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
-  .backdrop.open { display: flex; }
+  .backdrop { position: fixed; inset: 0; background: rgba(15, 12, 24, 0.56); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+  .backdrop.open { display: flex; animation: backdropFade 0.22s ease; }
   .backdrop.center-modal { align-items: center; justify-content: center; padding: 16px; }
-  .sheet { width: 100%; max-width: 540px; max-height: 88dvh; background: var(--surface); border-radius: 24px 24px 0 0; padding: 0 18px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: hidden; animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); border: 1px solid var(--border); border-bottom: none; }
-  .sheet.center-card { max-width: 400px; border-radius: 24px; padding: 18px; border-bottom: 1px solid var(--border); animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-  @keyframes slideUp { from{transform:translateY(42px);opacity:0.4} to{transform:translateY(0);opacity:1} }
-  @keyframes modalPop { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+  @keyframes backdropFade { from{opacity:0} to{opacity:1} }
+
+  .sheet {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88dvh;
+    background: var(--surface-solid);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border-radius: 28px 28px 0 0;
+    padding: 0 18px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.14);
+  }
+  .sheet.center-card { max-width: 400px; border-radius: 28px; padding: 18px; border-bottom: 1px solid var(--border); animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes slideUp { from{transform:translateY(48px);opacity:0.4} to{transform:translateY(0);opacity:1} }
+  @keyframes modalPop { from{transform:scale(0.9) translateY(10px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
   .sheet-drag-zone { padding: 12px 0 8px; cursor: grab; flex-shrink: 0; }
   .sheet-handle { width: 44px; height: 5px; background: var(--border); border-radius: 99px; margin: 0 auto; }
   .sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
-  .cta-btn { width: 100%; border: none; border-radius: 13px; padding: 13px; font-size: 14.5px; font-weight: 800; color: #fff; background: var(--primary); cursor: pointer; margin-top: 8px; }
-  .cta-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
-  .modal-close-light { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cta-btn {
+    width: 100%;
+    border: none;
+    border-radius: 15px;
+    padding: 13px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #9b7dd4, #8465c2);
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 6px 18px rgba(155, 125, 212, 0.35);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .cta-btn:active { transform: scale(0.97); }
+  .cta-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+  .modal-close-light { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; }
   .aff-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .aff-top-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-  .order-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+  .order-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 13px; margin-bottom: 10px; }
   .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .order-id { font-size: 13px; font-weight: 800; }
-  .order-status { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #b45309; }
 
-  /* Flavor Grid (แบบเก่าตามภาพอ้างอิง 3) */
   .flavor-label { font-size: 13px; font-weight: 800; margin: 0 0 8px; color: var(--text); }
   .flavor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-  .f-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.14s ease; min-height: 44px; }
-  .f-btn.active { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 2px 10px rgba(124, 92, 191, 0.18); }
+  .f-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.15s ease; min-height: 44px; }
+  .f-btn.active { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 4px 12px rgba(155, 125, 212, 0.22); }
   .f-btn.out { opacity: 0.52; background: var(--surface-soft); }
   .f-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .f-name { font-size: 12px; font-weight: 700; line-height: 1.25; }
@@ -403,9 +509,9 @@
   .f-tag-new { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #fef3c7; color: #b45309; }
   .f-tag-out { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--danger-bg); color: var(--danger); }
 
-  .toast { position: fixed; bottom: calc(146px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: #231f34; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 120; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+  .toast { position: fixed; bottom: calc(146px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(30, 25, 44, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); z-index: 150; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.14); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 11px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
   .hidden { display: none !important; }
 
   .pwa-float-card {
@@ -446,36 +552,34 @@
     100% { background-position: 120% 0; }
   }
   .pwa-float-card.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); pointer-events: auto; }
-  .pwa-icon-box { position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), #5a3a9e); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 5px 14px rgba(124, 92, 191, 0.42); }
+  .pwa-icon-box { position: relative; z-index: 1; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #9b7dd4, #8465c2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 5px 14px rgba(155, 125, 212, 0.42); }
   .pwa-text { position: relative; z-index: 1; min-width: 0; flex: 1; }
   .pwa-title { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pwa-sub { font-size: 10.5px; color: var(--pwa-sub); line-height: 1.28; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pwa-install-btn { position: relative; z-index: 1; border: none; border-radius: 12px; padding: 8px 13px; font-size: 11.5px; font-weight: 800; background: var(--pwa-btn-bg); color: var(--pwa-btn-text); cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(124, 92, 191, 0.35); }
+  .pwa-install-btn { position: relative; z-index: 1; border: none; border-radius: 12px; padding: 8px 13px; font-size: 11.5px; font-weight: 800; background: var(--pwa-btn-bg); color: var(--pwa-btn-text); cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(155, 125, 212, 0.35); }
   .pwa-close-btn { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; border: none; background: var(--pwa-close-bg); color: var(--pwa-close-text); font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; }
-  .ios-step-row { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 13px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 8px; }
+  .ios-step-row { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 14px; background: var(--surface-soft); border: 1px solid var(--border); margin-bottom: 8px; }
   .ios-step-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
-  /* ป้ายสถานะออเดอร์แยกสีชัดเจน ตรงตาม route_2.js และ admin_2.html */
   .order-status { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
   .st-pending { background: #fef3c7; color: #b45309; }
-  .st-toship { background: #ede9fe; color: #6d28d9; }
+  .st-toship { background: rgba(155, 125, 212, 0.2); color: #6f4ea8; }
   .st-shipping { background: #cffafe; color: #0e7490; }
   .st-shipped { background: #d1fae5; color: #047857; }
   .st-cancelled { background: #ffe4e6; color: #be123c; }
 
   html[data-theme="dark"] .st-pending { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-  html[data-theme="dark"] .st-toship { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+  html[data-theme="dark"] .st-toship { background: rgba(155, 125, 212, 0.25); color: #d8c7f7; }
   html[data-theme="dark"] .st-shipping { background: rgba(6, 182, 212, 0.22); color: #67e8f9; }
   html[data-theme="dark"] .st-shipped { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
   html[data-theme="dark"] .st-cancelled { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
 
-  /* ฟอร์มเลือกที่อยู่แบบ Cascading ในเมนูบัญชี */
   .addr-form-grid { display: flex; flex-direction: column; gap: 8px; }
   .addr-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .addr-select {
     width: 100%;
     border: 1.5px solid var(--input-border);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 10px;
     font-size: 13px;
     background: var(--input-bg);
@@ -487,38 +591,224 @@
   .addr-select:focus { border-color: var(--primary); }
   .addr-select:disabled { opacity: 0.55; cursor: not-allowed; }
 
-  /* การ์ดแสดงที่อยู่ที่บันทึกไว้ในหน้าตะกร้า */
-  .saved-addr-card {
-    background: var(--surface-soft);
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .saved-addr-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+  .saved-addr-card { background: var(--surface-soft); border: 1.5px solid var(--border); border-radius: 16px; padding: 12px 13px; display: flex; flex-direction: column; gap: 5px; }
+  .saved-addr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .saved-addr-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
   .saved-addr-text { font-size: 12px; color: var(--muted); line-height: 1.45; }
-  .addr-change-btn {
-    border: 1px solid var(--primary);
+  .addr-change-btn { border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary-dark); border-radius: 9px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .addr-status-note { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  /* ============ DEVDEK / SPOTIFY STYLE EVENT CAROUSEL POPUP ============ */
+  .event-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 12, 24, 0.58);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    z-index: 95;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .event-backdrop.open { display: flex; animation: backdropFade 0.28s ease; }
+
+  .event-card-shell {
+    position: relative;
+    width: min(350px, 100%);
+    border-radius: 28px;
+    background: var(--event-bg);
+    backdrop-filter: blur(26px) saturate(170%);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(45, 32, 74, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    overflow: hidden;
+    padding: 18px 16px 16px;
+    text-align: center;
+    animation: modalPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .event-card-shell::before,
+  .event-card-shell::after {
+    content: "";
+    position: absolute;
+    left: -20%;
+    width: 140%;
+    height: 110px;
+    border-radius: 45%;
+    background: var(--event-wave);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .event-card-shell::before { top: -64px; transform: rotate(-3deg); }
+  .event-card-shell::after { bottom: -68px; transform: rotate(3deg); }
+
+  .event-brand-pill {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 99px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    margin-bottom: 12px;
+  }
+  .event-brand-pill img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+  .event-brand-pill span { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); }
+
+  .event-carousel-viewport {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+  .event-carousel-track {
+    display: flex;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  .event-slide {
+    min-width: 100%;
+    padding: 4px 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .event-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
     background: var(--primary-soft);
     color: var(--primary-dark);
-    border-radius: 8px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
+    border: 1px solid var(--border);
   }
-  .addr-status-note {
-    font-size: 10.5px;
+  .event-title {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.24;
+    margin: 0;
+    color: var(--text);
+  }
+  .event-desc {
+    font-size: 12.5px;
+    line-height: 1.48;
     color: var(--muted);
+    margin: 0;
+    white-space: pre-line;
+  }
+  .event-media {
+    width: 100%;
+    max-height: 170px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .event-media img {
+    width: 100%;
+    height: 100%;
+    max-height: 170px;
+    object-fit: cover;
+    display: block;
+  }
+  .event-ref-box {
+    width: 100%;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .event-cta-btn {
+    width: 100%;
+    border: none;
+    border-radius: 99px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #9b7dd4, #8465c2);
+    box-shadow: 0 8px 20px rgba(155, 125, 212, 0.42);
+    cursor: pointer;
+    margin-top: 2px;
+    transition: transform 0.16s ease;
+  }
+  .event-cta-btn:active { transform: scale(0.96); }
+
+  .event-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface-solid);
+    color: var(--primary-dark);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 800;
+    transition: transform 0.15s ease, opacity 0.18s ease;
+    padding: 0;
+  }
+  .event-nav-btn:active { transform: translateY(-50%) scale(0.9); }
+  .event-nav-btn.prev { left: 8px; }
+  .event-nav-btn.next { right: 8px; }
+  .event-nav-btn.hidden { display: none; }
+
+  .event-dots {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0 8px;
+  }
+  .event-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--border);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .event-dot.active { width: 22px; background: var(--primary); }
+
+  .event-close-link {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 12px;
     margin-top: 2px;
   }
 </style>
@@ -685,6 +975,7 @@
         </div>
         <div class="card-panel">
           <div class="card-panel-title"><span>การจัดการบัญชี</span></div>
+          <button type="button" class="menu-item-btn" onclick="openEventPopup(true)"><span>ดูประกาศและกิจกรรมปักตะกร้า</span><span>›</span></button>
           <button type="button" class="menu-item-btn" onclick="switchBottomTab('orders')"><span>ประวัติออเดอร์ทั้งหมด</span><span>›</span></button>
           <button type="button" class="menu-item-btn" onclick="switchBottomTab('wallet')"><span>กระเป๋าเงินและประวัติเติม</span><span>›</span></button>
         </div>
@@ -700,6 +991,25 @@
   <button type="button" class="bnav-btn" data-tab="wallet" onclick="switchBottomTab('wallet')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M15.5 14h2.5"/></svg></span><span>กระเป๋า</span></button>
   <button type="button" class="bnav-btn" data-tab="account" onclick="switchBottomTab('account')"><span class="bnav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5"/></svg></span><span>บัญชี</span></button>
 </nav>
+
+<!-- Event Carousel Popup (DevDEK / Spotify Glassmorphic Style) -->
+<div class="event-backdrop" id="eventPopupModal" onclick="if(event.target===this)closeEventPopup()">
+  <div class="event-card-shell">
+    <div class="event-brand-pill">
+      <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span id="eventBrandName">Idont Smoke</span>
+    </div>
+
+    <div class="event-carousel-viewport" id="eventViewport">
+      <button type="button" class="event-nav-btn prev" id="eventPrevBtn" aria-label="ก่อนหน้า" onclick="stepEventSlide(-1)">‹</button>
+      <div class="event-carousel-track" id="eventCarouselTrack"></div>
+      <button type="button" class="event-nav-btn next" id="eventNextBtn" aria-label="ถัดไป" onclick="stepEventSlide(1)">›</button>
+    </div>
+
+    <div class="event-dots" id="eventCarouselDots"></div>
+    <button type="button" class="event-close-link" onclick="closeEventPopup()">ปิดหน้าต่างนี้</button>
+  </div>
+</div>
 
 <div class="backdrop center-modal" id="loginModal">
   <div class="sheet center-card" style="max-width:380px">
@@ -719,17 +1029,16 @@
   </div>
 </div>
 
-<!-- Product Detail Modal (แยกกลุ่มตามภาพอ้างอิง 3) -->
 <div class="backdrop" id="productModal">
   <div class="sheet">
     <div class="sheet-drag-zone" data-close="productModal"><div class="sheet-handle"></div></div>
     <div class="sheet-scroll" id="productScroll">
-      <div id="previewBox" style="border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px">
+      <div id="previewBox" style="border-radius:18px;padding:16px;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:14px">
         <div id="previewRender" style="flex-shrink:0"></div>
         <div style="min-width:0">
           <div id="previewModel" style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px"></div>
           <h2 id="previewFlavor" style="font-size:18px;font-weight:800;margin:2px 0 6px;line-height:1.25"></h2>
-          <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.9);color:#1c182a;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
+          <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.9);color:#1e192c;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -857,63 +1166,26 @@ const SVG_ICONS = {
   logout: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>`
 };
 
-/* นิยามรุ่น/ประเภทสินค้า สำหรับจัดกลุ่มแบบเก่า */
-const MODEL_CATALOG = [
-  {
-    key: "marbo_10k",
-    matchPrefixes: ["MBAR10K", "MARBO10K", "MARBO-10K"],
-    matchKeywords: ["10k", "10000", "แสนk"],
-    name: "Marbo Bar 10K",
-    modelCode: "MARBO 10K",
-    subTag: "10K",
-    cat: "disposable",
-    coverImage: "img/cover_10k.PNG",
-    desc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม",
-    actionWord: "เลือกกลิ่น"
-  },
-  {
-    key: "marbo_9k",
-    matchPrefixes: ["MBAR9K", "MARBO9K", "MARBO-9K"],
-    matchKeywords: ["9k", "9000"],
-    name: "Marbo Bar 9K",
-    modelCode: "MARBO 9K",
-    subTag: "9K",
-    cat: "disposable",
-    coverImage: "img/cover_9k.PNG",
-    desc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้",
-    actionWord: "เลือกกลิ่น"
-  },
-  {
-    key: "mswitch_pod",
-    matchPrefixes: ["MSWPOD", "MSW-POD"],
-    matchKeywords: ["m switch pod", "mswitch pod", "หัวพอต"],
-    name: "M Switch Pod",
-    modelCode: "MSWITCH POD",
-    subTag: "POD",
-    cat: "pod",
-    coverImage: "img/cover_pod.PNG",
-    desc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด",
-    actionWord: "เลือกกลิ่น"
-  },
-  {
-    key: "mswitch_kit",
-    matchPrefixes: ["MSWKIT", "MSW-KIT"],
-    matchKeywords: ["m switch kit", "mswitch kit", "ตัวเครื่อง"],
-    name: "M Switch Kit",
-    modelCode: "MSWITCH KIT",
-    subTag: "KIT",
-    cat: "device",
-    coverImage: "img/cover_kit.PNG",
-    desc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม",
-    actionWord: "เลือกสี"
+/* เก็บค่า ref จากลิงก์ปักตะกร้าไว้ใน localStorage ทันทีที่เปิดเว็บ */
+(function captureRefParam() {
+  const ref = new URLSearchParams(location.search).get("ref");
+  if (ref && ref.trim()) {
+    localStorage.setItem("ids_ref_code", ref.trim());
   }
+})();
+
+const MODEL_CATALOG = [
+  { key: "marbo_10k", matchPrefixes: ["MBAR10K", "MARBO10K", "MARBO-10K"], matchKeywords: ["10k", "10000", "แสนk"], name: "Marbo Bar 10K", modelCode: "MARBO 10K", subTag: "10K", cat: "disposable", coverImage: "img/cover_10k.PNG", desc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม", actionWord: "เลือกกลิ่น" },
+  { key: "marbo_9k", matchPrefixes: ["MBAR9K", "MARBO9K", "MARBO-9K"], matchKeywords: ["9k", "9000"], name: "Marbo Bar 9K", modelCode: "MARBO 9K", subTag: "9K", cat: "disposable", coverImage: "img/cover_9k.PNG", desc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้", actionWord: "เลือกกลิ่น" },
+  { key: "mswitch_pod", matchPrefixes: ["MSWPOD", "MSW-POD"], matchKeywords: ["m switch pod", "mswitch pod", "หัวพอต"], name: "M Switch Pod", modelCode: "MSWITCH POD", subTag: "POD", cat: "pod", coverImage: "img/cover_pod.PNG", desc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด", actionWord: "เลือกกลิ่น" },
+  { key: "mswitch_kit", matchPrefixes: ["MSWKIT", "MSW-KIT"], matchKeywords: ["m switch kit", "mswitch kit", "ตัวเครื่อง"], name: "M Switch Kit", modelCode: "MSWITCH KIT", subTag: "KIT", cat: "device", coverImage: "img/cover_kit.PNG", desc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม", actionWord: "เลือกสี" }
 ];
 
 const FLAVOR_COLOR_MAP = [
   { kw: ["บลู", "blue"], color: "#3b82f6" },
   { kw: ["เมนทอล", "menthol", "มิ้นต์", "mint", "ice"], color: "#10b981" },
   { kw: ["แตงโม", "watermelon"], color: "#f43f5e" },
-  { kw: ["องุ่น", "grape", "เคียวโฮ"], color: "#8b5cf6" },
+  { kw: ["องุ่น", "grape", "เคียวโฮ"], color: "#9b7dd4" },
   { kw: ["เบอร์รี่", "berry", "พิงก์"], color: "#ec4899" },
   { kw: ["สตรอว์", "strawberry", "กีวี"], color: "#84cc16" },
   { kw: ["โคล่า", "cola"], color: "#b45309" },
@@ -922,7 +1194,7 @@ const FLAVOR_COLOR_MAP = [
   { kw: ["มัทฉะ", "matcha", "ชาเขียว"], color: "#16a34a" },
   { kw: ["ดำ", "black"], color: "#3f3f46" },
   { kw: ["เงิน", "silver"], color: "#94a3b8" },
-  { kw: ["ม่วง", "purple"], color: "#a855f7" }
+  { kw: ["ม่วง", "purple"], color: "#9b7dd4" }
 ];
 
 function guessFlavorColor(text, idx) {
@@ -930,7 +1202,7 @@ function guessFlavorColor(text, idx) {
   for (const entry of FLAVOR_COLOR_MAP) {
     if (entry.kw.some(k => lower.includes(k))) return entry.color;
   }
-  const palette = ["#7c5cbf", "#3b82f6", "#ec4899", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
+  const palette = ["#9b7dd4", "#3b82f6", "#ec4899", "#10b981", "#f59e0b", "#ef4444", "#8465c2", "#06b6d4"];
   return palette[idx % palette.length];
 }
 
@@ -938,7 +1210,6 @@ function detectModelMeta(p) {
   const skuUp = String(p.sku || "").toUpperCase();
   const nameLo = String(p.name || "").toLowerCase();
   const cat = p.category || p.cat || "other";
-
   for (const m of MODEL_CATALOG) {
     if (m.matchPrefixes.some(pre => skuUp.startsWith(pre))) return m;
   }
@@ -973,95 +1244,61 @@ function extractFlavorName(rawName, modelName) {
 function buildGroupedProducts(flatList) {
   const visible = (flatList || []).filter(p => p.active !== 0 && p.active !== false);
   const groupMap = new Map();
-
   for (const p of visible) {
     if (Array.isArray(p.variants) && p.variants.length > 0) {
       const gid = `srv_${p.id}`;
       const totalStock = p.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
       groupMap.set(gid, {
-        id: gid,
-        isGroup: true,
-        name: p.name,
-        modelCode: p.modelCode || p.name.toUpperCase(),
-        subTag: p.subTag || p.category || p.cat || "ITEM",
-        category: p.category || p.cat || "other",
-        coverImage: p.coverImage || p.cover_image || p.img || "",
-        desc: p.desc || p.description || "",
-        price: Number(p.salePrice || p.sale_price || p.price || 0),
-        stock: totalStock || Number(p.stock || 0),
+        id: gid, isGroup: true, name: p.name, modelCode: p.modelCode || p.name.toUpperCase(),
+        subTag: p.subTag || p.category || p.cat || "ITEM", category: p.category || p.cat || "other",
+        coverImage: p.coverImage || p.cover_image || p.img || "", desc: p.desc || p.description || "",
+        price: Number(p.salePrice || p.sale_price || p.price || 0), stock: totalStock || Number(p.stock || 0),
         actionWord: "เลือกกลิ่น",
         variants: p.variants.map((v, i) => ({
-          productId: v.productId || p.id,
-          code: v.code || p.sku || `V${i + 1}`,
-          name: v.name || "มาตรฐาน",
-          color: v.color || guessFlavorColor(v.name, i),
-          stock: Number(v.stock ?? 0),
+          productId: v.productId || p.id, code: v.code || p.sku || `V${i + 1}`, name: v.name || "มาตรฐาน",
+          color: v.color || guessFlavorColor(v.name, i), stock: Number(v.stock ?? 0),
           price: Number(v.price ?? p.salePrice ?? p.sale_price ?? p.price ?? 0),
-          image: v.image || p.coverImage || p.cover_image || p.img || "",
-          isNew: Boolean(v.isNew)
+          image: v.image || p.coverImage || p.cover_image || p.img || "", isNew: Boolean(v.isNew)
         }))
       });
       continue;
     }
-
     const meta = detectModelMeta(p);
     if (!groupMap.has(meta.key)) {
       groupMap.set(meta.key, {
-        id: meta.key,
-        isGroup: true,
-        name: meta.name,
-        modelCode: meta.modelCode,
-        subTag: meta.subTag,
+        id: meta.key, isGroup: true, name: meta.name, modelCode: meta.modelCode, subTag: meta.subTag,
         category: meta.cat || p.category || p.cat || "other",
         coverImage: meta.coverImage || p.coverImage || p.cover_image || p.img || "",
         desc: meta.desc || p.desc || p.description || "",
-        price: Number(p.salePrice || p.sale_price || p.price || 0),
-        stock: 0,
-        actionWord: meta.actionWord || "เลือกกลิ่น",
-        variants: []
+        price: Number(p.salePrice || p.sale_price || p.price || 0), stock: 0,
+        actionWord: meta.actionWord || "เลือกกลิ่น", variants: []
       });
     }
-
     const g = groupMap.get(meta.key);
     const vPrice = Number(p.salePrice || p.sale_price || p.price || 0);
     const vStock = Number(p.stock ?? 0);
     const flavorName = extractFlavorName(p.name, meta.name);
     const vImg = p.coverImage || p.cover_image || p.img || g.coverImage || "";
-
     g.stock += vStock;
     if (g.price === 0 || (vPrice > 0 && vPrice < g.price)) g.price = vPrice;
     if (!g.coverImage && vImg) g.coverImage = vImg;
-
     g.variants.push({
-      productId: p.id,
-      code: p.sku || `SKU-${p.id}`,
-      name: flavorName,
+      productId: p.id, code: p.sku || `SKU-${p.id}`, name: flavorName,
       color: guessFlavorColor(`${flavorName} ${p.sku || ""}`, g.variants.length),
-      stock: vStock,
-      price: vPrice,
-      image: vImg,
-      desc: p.desc || p.description || "",
-      isNew: Boolean(p.isNew)
+      stock: vStock, price: vPrice, image: vImg, desc: p.desc || p.description || "", isNew: Boolean(p.isNew)
     });
   }
-
   return Array.from(groupMap.values());
 }
 
-const CAT_LABELS = {
-  all: "สินค้าทั้งหมด",
-  disposable: "ใช้แล้วทิ้ง",
-  device: "เครื่อง",
-  pod: "หัว-แทงค์",
-  other: "ตัวแทนจำหน่าย"
-};
+const CAT_LABELS = { all: "สินค้าทั้งหมด", disposable: "ใช้แล้วทิ้ง", device: "เครื่อง", pod: "หัว-แทงค์", other: "ตัวแทนจำหน่าย" };
 
 function applyTheme(theme) {
   const mode = theme === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", mode);
   localStorage.setItem("ids_theme", mode);
   const meta = document.getElementById("themeColorMeta");
-  if (meta) meta.setAttribute("content", mode === "dark" ? "#0e0b16" : "#f5f3fa");
+  if (meta) meta.setAttribute("content", mode === "dark" ? "#0f0c18" : "#f3effa");
   const btn = document.getElementById("themeToggleBtn");
   if (btn) btn.innerHTML = mode === "dark" ? SVG_ICONS.sun : SVG_ICONS.moon;
 }
@@ -1075,8 +1312,10 @@ function applySiteConfig() {
   if (SITE_CFG.brand) {
     const bt = document.querySelector(".brand-title");
     const bs = document.querySelector(".brand-sub");
+    const eb = document.getElementById("eventBrandName");
     if (bt && SITE_CFG.brand.name) bt.textContent = SITE_CFG.brand.name;
     if (bs && SITE_CFG.brand.subtitle) bs.textContent = SITE_CFG.brand.subtitle;
+    if (eb && SITE_CFG.brand.name) eb.textContent = SITE_CFG.brand.name;
     if (SITE_CFG.brand.name) document.title = `${SITE_CFG.brand.name} • ${SITE_CFG.brand.subtitle || "Store"}`;
   }
   if (SITE_CFG.pwa) {
@@ -1105,24 +1344,11 @@ function showPwaCard() {
 }
 function initPwa() {
   localStorage.removeItem("ids_pwa_dismiss_until");
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   const card = document.getElementById("pwaFloatCard");
   if (!card || isStandaloneMode()) return;
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    showPwaCard();
-  });
-
-  window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    card.classList.remove("show");
-    showToast("ติดตั้งแอปลงเครื่องเรียบร้อยแล้ว");
-  });
-
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; showPwaCard(); });
+  window.addEventListener("appinstalled", () => { deferredPrompt = null; card.classList.remove("show"); showToast("ติดตั้งแอปลงเครื่องเรียบร้อยแล้ว"); });
   setTimeout(() => { showPwaCard(); }, 550);
 }
 async function triggerPwaInstall() {
@@ -1146,12 +1372,9 @@ const API_BASE = SITE_CFG.apiBase || "/api";
 let PRODUCTS = [];
 let GROUPED_PRODUCTS = [];
 let STORE_SETTINGS = {
-  storeOpen: true,
-  promptpayId: "",
-  bankName: "ธนาคารกสิกรไทย (KBANK)",
-  bankAccount: "123-4-56789-0",
-  bankAccountName: "Idont Smoke Shop",
-  paypalEmail: "pay@idontsmoke.example"
+  storeOpen: true, announcement: "", promptpayId: "",
+  bankName: "ธนาคารกสิกรไทย (KBANK)", bankAccount: "123-4-56789-0",
+  bankAccountName: "Idont Smoke Shop", paypalEmail: "pay@idontsmoke.example"
 };
 let currentUser = null;
 let cart = JSON.parse(localStorage.getItem("ids_cart_v1") || "[]");
@@ -1178,13 +1401,13 @@ function initIcons() {
 }
 
 const HERO_SLIDES = [
-  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำบัญชีของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#21103b 0%,#4c1d95 55%,#7e22ce 100%)" },
-  { badge: "กิจกรรมพิเศษ", badgeClass: "santa", title: "วงล้อซานต้า 3D", desc: "หมุนวงล้อรับคอยน์และส่วนลด นำไปใช้แทนเงินสดได้ทุกรายการ", cta: "หมุนวงล้อ", bg: "linear-gradient(125deg,#3f0d1c 0%,#881337 52%,#1d4ed8 100%)" }
+  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำบัญชีของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#6f52a3 0%,#8d6dc9 55%,#a88ce0 100%)" },
+  { badge: "กิจกรรมพิเศษ", badgeClass: "santa", title: "วงล้อซานต้า 3D", desc: "หมุนวงล้อรับคอยน์และส่วนลด นำไปใช้แทนเงินสดได้ทุกรายการ", cta: "หมุนวงล้อ", bg: "linear-gradient(125deg,#8b4c70 0%,#9b7dd4 60%,#748fd6 100%)" }
 ];
 
 function renderHero() {
-  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map(s => `
-    <div class="hero-slide" style="background:${s.bg}">
+  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map((s, idx) => `
+    <div class="hero-slide" style="background:${s.bg}" onclick="${idx === 0 ? 'openEventPopup(true)' : ''}">
       <span class="hero-badge ${s.badgeClass}">${s.badge}</span>
       <h2 class="hero-title">${s.title}</h2>
       <p class="hero-desc">${s.desc}</p>
@@ -1199,9 +1422,177 @@ function updateHero() {
 }
 function goHero(i) { heroIndex = i; updateHero(); }
 
-async function loadBootstrap() {
+/* ==================== EVENT CAROUSEL POPUP LOGIC ==================== */
+const POPUP_COUNT_KEY = "ids_evt_popup_count";
+const POPUP_COOLDOWN_KEY = "ids_evt_popup_cooldown_until";
+const POPUP_MAX_SHOWS = 3;
+const POPUP_COOLDOWN_MS = 60 * 60 * 1000; // 1 ชั่วโมง
+
+let EVENT_SLIDES = [];
+let eventSlideIdx = 0;
+
+function parseEventsFromSettings() {
+  const raw = STORE_SETTINGS.announcement || "";
+  if (typeof raw === "string" && raw.trim().startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.__ids_events === true && Array.isArray(parsed.items)) {
+        return { enabled: parsed.enabled !== false, items: parsed.items };
+      }
+    } catch (e) {}
+  }
+  // กรณียังเป็นข้อความประกาศแบบเดิม หรือยังไม่ได้ตั้งค่า
+  return {
+    enabled: true,
+    items: [
+      {
+        isPrimary: true,
+        title: "ปักตะกร้ารับค่าคอมมิชชั่น",
+        desc: raw.trim() && raw.trim().toLowerCase() !== "open"
+          ? raw.trim()
+          : "แชร์ลิงก์ประจำตัวของคุณให้เพื่อนสมัครสมาชิกและสั่งซื้อสินค้า รับค่าคอมมิชชั่นเข้ากระเป๋าคอยน์ทันที",
+        image: "",
+        link: location.origin
+      }
+    ]
+  };
+}
+
+function getPersonalRefLink(baseUrl) {
+  const code = currentUser?.memberCode || currentUser?.member_code || "";
+  const origin = (baseUrl && /^https?:\/\//i.test(baseUrl)) ? baseUrl.replace(/\/$/, "") : location.origin;
+  if (!code) return origin;
+  const sep = origin.includes("?") ? "&" : "?";
+  return `${origin}${sep}ref=${encodeURIComponent(code)}`;
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function renderEventPopup() {
+  const data = parseEventsFromSettings();
+  EVENT_SLIDES = (data.items || []).filter(it => (it.title || it.desc || it.image));
+  if (!EVENT_SLIDES.length) return false;
+
+  const track = document.getElementById("eventCarouselTrack");
+  const dots = document.getElementById("eventCarouselDots");
+  const prevBtn = document.getElementById("eventPrevBtn");
+  const nextBtn = document.getElementById("eventNextBtn");
+
+  track.innerHTML = EVENT_SLIDES.map((ev, idx) => {
+    const isPrimary = idx === 0 || ev.isPrimary;
+    const badgeText = isPrimary ? "กิจกรรมหลัก • PARTNER" : "ประกาศกิจกรรม";
+    const refLink = isPrimary ? getPersonalRefLink(ev.link) : "";
+    const mediaHtml = ev.image
+      ? `<div class="event-media"><img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title)}" onerror="this.parentElement.style.display='none'"></div>`
+      : "";
+    const actionHtml = isPrimary
+      ? (currentUser
+          ? `<div class="event-ref-box">${escapeHtml(refLink)}</div>
+             <button type="button" class="event-cta-btn" onclick="copyRefLink('${escapeHtml(refLink)}')">คัดลอกลิงค์ปักตะกร้าของฉัน</button>`
+          : `<button type="button" class="event-cta-btn" onclick="closeEventPopup();openLoginModal()">ล็อกอินเพื่อรับลิงค์ประจำตัว</button>`)
+      : "";
+
+    return `
+      <div class="event-slide">
+        <span class="event-badge">${badgeText}</span>
+        ${mediaHtml}
+        <h3 class="event-title">${escapeHtml(ev.title || "ประกาศจากทางร้าน")}</h3>
+        <p class="event-desc">${escapeHtml(ev.desc || "")}</p>
+        ${actionHtml}
+      </div>`;
+  }).join("");
+
+  if (EVENT_SLIDES.length > 1) {
+    prevBtn.classList.remove("hidden");
+    nextBtn.classList.remove("hidden");
+    dots.innerHTML = EVENT_SLIDES.map((_, i) => `<button type="button" class="event-dot ${i===eventSlideIdx?'active':''}" onclick="goEventSlide(${i})"></button>`).join("");
+  } else {
+    prevBtn.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    dots.innerHTML = "";
+  }
+  eventSlideIdx = 0;
+  updateEventSlide();
+  return data.enabled;
+}
+
+function updateEventSlide() {
+  const track = document.getElementById("eventCarouselTrack");
+  if (track) track.style.transform = `translateX(-${eventSlideIdx * 100}%)`;
+  document.querySelectorAll(".event-dot").forEach((d, i) => d.classList.toggle("active", i === eventSlideIdx));
+}
+function stepEventSlide(delta) {
+  if (EVENT_SLIDES.length <= 1) return;
+  eventSlideIdx = (eventSlideIdx + delta + EVENT_SLIDES.length) % EVENT_SLIDES.length;
+  updateEventSlide();
+}
+function goEventSlide(idx) {
+  eventSlideIdx = idx;
+  updateEventSlide();
+}
+
+function copyRefLink(link) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(link).then(() => showToast("คัดลอกลิงค์ปักตะกร้าเรียบร้อยแล้ว")).catch(() => showToast(link));
+  } else {
+    prompt("คัดลอกลิงค์ปักตะกร้าของคุณ:", link);
+  }
+}
+
+function canAutoShowEventPopup() {
+  const now = Date.now();
+  const cooldownUntil = Number(localStorage.getItem(POPUP_COOLDOWN_KEY) || 0);
+  if (cooldownUntil && now < cooldownUntil) return false;
+  if (cooldownUntil && now >= cooldownUntil) {
+    localStorage.removeItem(POPUP_COOLDOWN_KEY);
+    localStorage.setItem(POPUP_COUNT_KEY, "0");
+  }
+  return true;
+}
+
+function recordEventPopupShow() {
+  const nextCount = Number(localStorage.getItem(POPUP_COUNT_KEY) || 0) + 1;
+  if (nextCount >= POPUP_MAX_SHOWS) {
+    localStorage.setItem(POPUP_COUNT_KEY, "0");
+    localStorage.setItem(POPUP_COOLDOWN_KEY, String(Date.now() + POPUP_COOLDOWN_MS));
+  } else {
+    localStorage.setItem(POPUP_COUNT_KEY, String(nextCount));
+  }
+}
+
+function openEventPopup(forceManual = false) {
+  const enabled = renderEventPopup();
+  if (!forceManual) {
+    if (!enabled) return;
+    if (!canAutoShowEventPopup()) return;
+    recordEventPopupShow();
+  }
+  if (!EVENT_SLIDES.length) return;
+  document.getElementById("eventPopupModal").classList.add("open");
+}
+
+function closeEventPopup() {
+  document.getElementById("eventPopupModal").classList.remove("open");
+}
+
+// รองรับ Swipe ซ้าย-ขวาบน Event Carousel
+(function bindEventSwipe() {
+  const vp = document.getElementById("eventViewport");
+  if (!vp) return;
+  let startX = 0;
+  vp.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+  vp.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 42) stepEventSlide(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
+/* ==================== BOOTSTRAP & AUTH ==================== */
+async function loadBootstrap(triggerPopup = true) {
   try {
-    const res = await fetch(`${API_BASE}/config`);
+    const res = await fetch(`${API_BASE}/config`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
       if (data.settings) STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
@@ -1225,10 +1616,15 @@ async function loadBootstrap() {
     }
   } catch (e) {}
   syncUI();
+
+  // ถ้าล็อกอินอยู่แล้ว ให้เด้งป็อปอัพทันทีที่เข้าหน้าร้าน (นับครบ 3 รอบพัก 1 ชม.)
+  if (triggerPopup && currentUser) {
+    setTimeout(() => openEventPopup(false), 380);
+  }
 }
 
 function startGoogleLogin() {
-  const ref = new URLSearchParams(location.search).get("ref") || "";
+  const ref = new URLSearchParams(location.search).get("ref") || localStorage.getItem("ids_ref_code") || "";
   location.href = `${API_BASE}/auth/google${ref ? "?ref=" + encodeURIComponent(ref) : ""}`;
 }
 
@@ -1245,15 +1641,17 @@ async function requestPhoneOtp() {
 async function verifyPhoneOtp() {
   const phone = document.getElementById("phoneInput").value.trim();
   const otp = document.getElementById("otpInput").value.trim();
+  const ref = localStorage.getItem("ids_ref_code") || "";
   if (!phone || !otp) return showToast("กรุณากรอกเบอร์โทรและรหัส OTP");
   const res = await fetch(`${API_BASE}/auth/phone/verify-otp`, {
-    method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp })
+    method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, otp, ref })
   });
   const data = await res.json();
   if (!data.ok) return showToast(data.error || "ยืนยัน OTP ไม่สำเร็จ");
   closeModal("loginModal");
-  await loadBootstrap();
   showToast("เข้าสู่ระบบสำเร็จ");
+  await loadBootstrap(true);
 }
 
 async function logoutUser() {
@@ -1304,17 +1702,12 @@ function renderGrid() {
   const grid = document.getElementById("productGrid");
   const titleEl = document.getElementById("sectionTitle");
   if (titleEl) titleEl.textContent = CAT_LABELS[activeCategory] || "สินค้าทั้งหมด";
-
-  const list = activeCategory === "all"
-    ? GROUPED_PRODUCTS
-    : GROUPED_PRODUCTS.filter(g => g.category === activeCategory);
-
+  const list = activeCategory === "all" ? GROUPED_PRODUCTS : GROUPED_PRODUCTS.filter(g => g.category === activeCategory);
   document.getElementById("sectionCount").textContent = `${list.length} รายการ`;
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;font-size:12.5px">ยังไม่มีสินค้าในหมวดนี้ (เพิ่มสินค้าได้จากหน้าแอดมิน)</div>`;
     return;
   }
-
   grid.innerHTML = list.map(g => {
     const vCount = g.variants.length;
     const stockNum = Number(g.stock || 0);
@@ -1389,12 +1782,9 @@ function updateProductModal() {
 
   const addBtn = document.getElementById("addToCartBtn");
   if (vStock <= 0) {
-    addBtn.disabled = true;
-    addBtn.textContent = `สินค้าหมด • ${v.name}`;
-    addBtn.onclick = null;
+    addBtn.disabled = true; addBtn.textContent = `สินค้าหมด • ${v.name}`; addBtn.onclick = null;
   } else {
-    addBtn.disabled = false;
-    addBtn.textContent = `เพิ่มลงตะกร้า • ${v.name}`;
+    addBtn.disabled = false; addBtn.textContent = `เพิ่มลงตะกร้า • ${v.name}`;
     addBtn.onclick = () => {
       const pid = v.productId || g.id;
       const key = `${pid}_${v.code}`;
@@ -1402,9 +1792,7 @@ function updateProductModal() {
       if (found) found.qty += 1;
       else cart.push({ key, productId: pid, name: g.name, variant: v.name, price: unitPrice, qty: 1 });
       localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
-      updateCartBadge();
-      closeModal("productModal");
-      showToast(`เพิ่ม ${v.name} ลงตะกร้าแล้ว`);
+      updateCartBadge(); closeModal("productModal"); showToast(`เพิ่ม ${v.name} ลงตะกร้าแล้ว`);
     };
   }
 }
@@ -1419,7 +1807,6 @@ function updateCartBadge() {
 function renderCart() {
   const listEl = document.getElementById("cartList");
   syncCartAddressView();
-
   if (!cart.length) {
     listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
     document.getElementById("cartTotal").textContent = "฿0"; return;
@@ -1436,7 +1823,6 @@ function chgQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1)
 document.getElementById("checkoutBtn").onclick = async () => {
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนสั่งซื้อ"); }
   if (!cart.length) return;
-
   const editForm = document.getElementById("cartAddrEditForm");
   let saved = getSavedAddress();
   if (editForm && !editForm.classList.contains("hidden")) {
@@ -1449,7 +1835,6 @@ document.getElementById("checkoutBtn").onclick = async () => {
     return showToast("กรุณากรอกและเลือกที่อยู่จัดส่งให้ครบ");
   }
   const { shippingName, shippingPhone, shippingAddress } = saved;
-
   const res = await fetch(`${API_BASE}/orders`, {
     method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ items: cart, shippingName, shippingPhone, shippingAddress })
@@ -1457,114 +1842,51 @@ document.getElementById("checkoutBtn").onclick = async () => {
   const data = await res.json();
   if (!data.ok) return showToast(data.error || "สั่งซื้อไม่สำเร็จ");
   cart = []; localStorage.setItem("ids_cart_v1", "[]");
-  closeModal("cartModal"); await loadBootstrap(); switchBottomTab("orders");
+  closeModal("cartModal"); await loadBootstrap(false); switchBottomTab("orders");
   showToast(`สั่งซื้อ ${data.orderId} เรียบร้อย`);
 };
 
-// แปลงสถานะออเดอร์ให้ตรงกับ route_2.js และ admin_2.html
 function getOrderStatusMeta(status) {
   const st = String(status || "PENDING").toUpperCase();
-  if (st === "PENDING" || st === "PENDING_VERIFY") {
-    return { cls: "st-pending", label: "รอตรวจสอบ" };
-  }
-  if (st === "TO_SHIP") {
-    return { cls: "st-toship", label: "รอจัดส่ง" };
-  }
-  if (st === "SHIPPING") {
-    return { cls: "st-shipping", label: "กำลังจัดส่ง" };
-  }
-  if (st === "SHIPPED" || st === "COMPLETED") {
-    return { cls: "st-shipped", label: "สำเร็จ" };
-  }
-  if (st === "CANCELLED") {
-    return { cls: "st-cancelled", label: "ยกเลิก (คืนคอยน์แล้ว)" };
-  }
+  if (st === "PENDING" || st === "PENDING_VERIFY") return { cls: "st-pending", label: "รอตรวจสอบ" };
+  if (st === "TO_SHIP") return { cls: "st-toship", label: "รอจัดส่ง" };
+  if (st === "SHIPPING") return { cls: "st-shipping", label: "กำลังจัดส่ง" };
+  if (st === "SHIPPED" || st === "COMPLETED") return { cls: "st-shipped", label: "สำเร็จ" };
+  if (st === "CANCELLED") return { cls: "st-cancelled", label: "ยกเลิก (คืนคอยน์แล้ว)" };
   return { cls: "st-pending", label: st };
 }
 
 function renderOrders() {
   const el = document.getElementById("ordersList");
   document.getElementById("ordersCountText").textContent = `${orders.length} รายการ`;
-  if (!currentUser) {
-    el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">กรุณาล็อกอินเพื่อดูประวัติออเดอร์</div>`;
-    return;
-  }
-  if (!orders.length) {
-    el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">ยังไม่มีประวัติออเดอร์</div>`;
-    return;
-  }
+  if (!currentUser) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">กรุณาล็อกอินเพื่อดูประวัติออเดอร์</div>`; return; }
+  if (!orders.length) { el.innerHTML = `<div style="text-align:center;color:var(--muted);padding:18px">ยังไม่มีประวัติออเดอร์</div>`; return; }
   el.innerHTML = orders.map(o => {
     const st = getOrderStatusMeta(o.status);
-    const shipInfo = o.tracking
-      ? `${o.courier || "ขนส่ง"}: ${o.tracking}`
-      : (String(o.status || "").toUpperCase() === "CANCELLED" ? "คืนคอยน์เข้ากระเป๋าแล้ว" : "รอจัดส่ง");
+    const shipInfo = o.tracking ? `${o.courier || "ขนส่ง"}: ${o.tracking}` : (String(o.status || "").toUpperCase() === "CANCELLED" ? "คืนคอยน์เข้ากระเป๋าแล้ว" : "รอจัดส่ง");
     return `
     <div class="order-card">
-      <div class="order-top">
-        <span class="order-id">${o.id}</span>
-        <span class="order-status ${st.cls}">${st.label}</span>
-      </div>
+      <div class="order-top"><span class="order-id">${o.id}</span><span class="order-status ${st.cls}">${st.label}</span></div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${o.items_summary || "-"}</div>
-      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800">
-        <span>${shipInfo}</span>
-        <span>฿${Number(o.total || 0).toLocaleString()}</span>
-      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span>${shipInfo}</span><span>฿${Number(o.total || 0).toLocaleString()}</span></div>
     </div>`;
   }).join("");
 }
 
-// ข้อมูลที่อยู่ไทยสำหรับ Cascading Dropdown (ดึงครบ 77 จังหวัดจาก JSON มาตรฐาน พร้อมข้อมูลสำรอง)
 let TH_ADDR_DATA = [
-  {
-    province: "สระบุรี",
-    districts: [
-      { name: "เมืองสระบุรี", subdistricts: [{ name: "ปากเพรียว", zip: "18000" }, { name: "ดาวเรือง", zip: "18000" }, { name: "ตะกุด", zip: "18000" }, { name: "นาโฉง", zip: "18000" }, { name: "โคกสว่าง", zip: "18000" }, { name: "หนองโน", zip: "18000" }, { name: "หนองยาว", zip: "18000" }] },
-      { name: "พระพุทธบาท", subdistricts: [{ name: "พระพุทธบาท", zip: "18120" }, { name: "พุกร่าง", zip: "18120" }, { name: "ขุนโขลน", zip: "18120" }, { name: "ธารเกษม", zip: "18120" }, { name: "นายาว", zip: "18120" }, { name: "หนองแก", zip: "18120" }, { name: "ห้วยป่าหวาย", zip: "18120" }, { name: "เขาวง", zip: "18120" }] },
-      { name: "แก่งคอย", subdistricts: [{ name: "แก่งคอย", zip: "18110" }, { name: "ทับกวาง", zip: "18260" }, { name: "บ้านป่า", zip: "18110" }, { name: "ตาลเดี่ยว", zip: "18110" }] },
-      { name: "หนองแค", subdistricts: [{ name: "หนองแค", zip: "18140" }, { name: "หินกอง", zip: "18230" }, { name: "ห้วยขมิ้น", zip: "18230" }] },
-      { name: "มวกเหล็ก", subdistricts: [{ name: "มวกเหล็ก", zip: "18180" }, { name: "มิตรภาพ", zip: "18180" }] }
-    ]
-  },
-  {
-    province: "กรุงเทพมหานคร",
-    districts: [
-      { name: "ปทุมวัน", subdistricts: [{ name: "ลุมพินี", zip: "10330" }, { name: "ปทุมวัน", zip: "10330" }, { name: "รองเมือง", zip: "10330" }] },
-      { name: "จตุจักร", subdistricts: [{ name: "ลาดยาว", zip: "10900" }, { name: "จอมพล", zip: "10900" }, { name: "จตุจักร", zip: "10900" }] },
-      { name: "วัฒนา", subdistricts: [{ name: "คลองเตยเหนือ", zip: "10110" }, { name: "คลองตันเหนือ", zip: "10110" }, { name: "พระโขนงเหนือ", zip: "10110" }] },
-      { name: "บางรัก", subdistricts: [{ name: "สีลม", zip: "10500" }, { name: "สุริยวงศ์", zip: "10500" }, { name: "มหาพฤฒาราม", zip: "10500" }] }
-    ]
-  },
-  {
-    province: "นนทบุรี",
-    districts: [
-      { name: "เมืองนนทบุรี", subdistricts: [{ name: "สวนใหญ่", zip: "11000" }, { name: "บางกระสอ", zip: "11000" }, { name: "ท่าทราย", zip: "11000" }] },
-      { name: "ปากเกร็ด", subdistricts: [{ name: "ปากเกร็ด", zip: "11120" }, { name: "บางพูด", zip: "11120" }, { name: "คลองเกลือ", zip: "11120" }] }
-    ]
-  },
-  {
-    province: "ปทุมธานี",
-    districts: [
-      { name: "คลองหลวง", subdistricts: [{ name: "คลองหนึ่ง", zip: "12120" }, { name: "คลองสอง", zip: "12120" }] },
-      { name: "ธัญบุรี", subdistricts: [{ name: "ประชาธิปัตย์", zip: "12130" }, { name: "บึงยี่โถ", zip: "12130" }] }
-    ]
-  },
-  {
-    province: "เชียงใหม่",
-    districts: [
-      { name: "เมืองเชียงใหม่", subdistricts: [{ name: "สุเทพ", zip: "50200" }, { name: "ศรีภูมิ", zip: "50200" }, { name: "ช้างเผือก", zip: "50300" }] }
-    ]
-  }
+  { province: "สระบุรี", districts: [
+    { name: "เมืองสระบุรี", subdistricts: [{ name: "ปากเพรียว", zip: "18000" }, { name: "ดาวเรือง", zip: "18000" }, { name: "ตะกุด", zip: "18000" }] },
+    { name: "พระพุทธบาท", subdistricts: [{ name: "พระพุทธบาท", zip: "18120" }, { name: "พุกร่าง", zip: "18120" }, { name: "ขุนโขลน", zip: "18120" }] }
+  ]},
+  { province: "กรุงเทพมหานคร", districts: [
+    { name: "ปทุมวัน", subdistricts: [{ name: "ลุมพินี", zip: "10330" }, { name: "ปทุมวัน", zip: "10330" }] }
+  ]}
 ];
 let TH_ADDR_LOADED_FULL = false;
 
 function getSavedAddress() {
-  try {
-    return JSON.parse(localStorage.getItem("ids_last_addr") || "null");
-  } catch (e) {
-    return null;
-  }
+  try { return JSON.parse(localStorage.getItem("ids_last_addr") || "null"); } catch (e) { return null; }
 }
-
 function getThText(item, keys) {
   if (!item || typeof item !== "object") return "";
   for (const k of keys) {
@@ -1577,37 +1899,23 @@ function getThText(item, keys) {
   }
   return "";
 }
-
 async function loadFullThaiAddressData() {
   if (TH_ADDR_LOADED_FULL) return;
-
   const urls = [
     "./thai_provinces.json",
     "https://cdn.jsdelivr.net/gh/kongvut/thai-province-data@master/api/latest/province_with_district_and_sub_district.json",
     "https://raw.githubusercontent.com/kongvut/thai-province-data/master/api/latest/province_with_district_and_sub_district.json"
   ];
-
   const note = document.getElementById("addrDataSourceNote");
-  if (note) {
-    note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด...";
-    note.style.color = "var(--muted)";
-  }
-
+  if (note) { note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด..."; note.style.color = "var(--muted)"; }
   let lastErr = "";
   for (const url of urls) {
     try {
       const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) {
-        lastErr = `HTTP ${res.status}`;
-        continue;
-      }
+      if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
       const raw = await res.json();
       const list = Array.isArray(raw) ? raw : (raw.data || raw.provinces || []);
-      if (!Array.isArray(list) || list.length < 70) {
-        lastErr = `โครงสร้างข้อมูลไม่ตรง (${list.length} รายการ)`;
-        continue;
-      }
-
+      if (!Array.isArray(list) || list.length < 70) { lastErr = `โครงสร้างข้อมูลไม่ตรง (${list.length} รายการ)`; continue; }
       const mapped = list.map(p => ({
         province: getThText(p, ["name_th", "PROVINCE_NAME", "name", "province"]),
         districts: (Array.isArray(p?.districts) ? p.districts : (Array.isArray(p?.amphure) ? p.amphure : [])).map(d => ({
@@ -1618,46 +1926,22 @@ async function loadFullThaiAddressData() {
           })).filter(s => s.name)
         })).filter(d => d.name)
       })).filter(p => p.province);
-
-      if (mapped.length < 70) {
-        lastErr = `อ่านชื่อจังหวัดได้เพียง ${mapped.length} รายการ`;
-        continue;
-      }
-
+      if (mapped.length < 70) { lastErr = `อ่านชื่อจังหวัดได้เพียง ${mapped.length} รายการ`; continue; }
       TH_ADDR_DATA = mapped.sort((a, b) => a.province.localeCompare(b.province, "th"));
       TH_ADDR_LOADED_FULL = true;
-      if (note) {
-        note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`;
-        note.style.color = "var(--success)";
-      }
+      if (note) { note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`; note.style.color = "var(--success)"; }
       populateAddressForm("acc", getSavedAddress());
       populateAddressForm("cart", getSavedAddress());
       return;
-    } catch (e) {
-      lastErr = e.message || "Fetch error";
-    }
+    } catch (e) { lastErr = e.message || "Fetch error"; }
   }
-
-  if (note) {
-    note.textContent = `โหลดไม่สำเร็จ: ${lastErr} (แสดงเฉพาะจังหวัดสำรอง)`;
-    note.style.color = "var(--danger)";
-  }
+  if (note) { note.textContent = `โหลดไม่สำเร็จ: ${lastErr} (แสดงเฉพาะจังหวัดสำรอง)`; note.style.color = "var(--danger)"; }
 }
-
-function initAccountAddressForm() {
-  populateAddressForm("acc", getSavedAddress());
-  populateAddressForm("cart", getSavedAddress());
-  syncCartAddressView();
-  loadFullThaiAddressData();
-}
-
+function initAccountAddressForm() { populateAddressForm("acc", getSavedAddress()); populateAddressForm("cart", getSavedAddress()); syncCartAddressView(); loadFullThaiAddressData(); }
 function populateAddressForm(prefix, saved) {
   const provEl = document.getElementById(prefix + "Province");
   if (!provEl) return;
-
-  provEl.innerHTML = `<option value="">เลือกจังหวัด</option>` +
-    TH_ADDR_DATA.map(p => `<option value="${p.province}">${p.province}</option>`).join("");
-
+  provEl.innerHTML = `<option value="">เลือกจังหวัด</option>` + TH_ADDR_DATA.map(p => `<option value="${p.province}">${p.province}</option>`).join("");
   if (saved) {
     const nameEl = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName");
     const phoneEl = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone");
@@ -1665,75 +1949,39 @@ function populateAddressForm(prefix, saved) {
     if (nameEl) nameEl.value = saved.shippingName || "";
     if (phoneEl) phoneEl.value = saved.shippingPhone || "";
     if (lineEl) lineEl.value = saved.addressLine || "";
-    if (saved.province) {
-      provEl.value = saved.province;
-      onCascadingProvinceChange(prefix, saved.district || "", saved.subdistrict || "", saved.zipcode || "");
-    }
-    if (prefix === "acc") {
-      const badge = document.getElementById("addrSavedBadge");
-      if (badge) badge.textContent = "บันทึกแล้ว";
-    }
+    if (saved.province) { provEl.value = saved.province; onCascadingProvinceChange(prefix, saved.district || "", saved.subdistrict || "", saved.zipcode || ""); }
+    if (prefix === "acc") { const badge = document.getElementById("addrSavedBadge"); if (badge) badge.textContent = "บันทึกแล้ว"; }
   }
 }
-
 function onCascadingProvinceChange(prefix, presetDistrict = "", presetSubdistrict = "", presetZip = "") {
   const provName = document.getElementById(prefix + "Province").value;
   const distEl = document.getElementById(prefix + "District");
   const subEl = document.getElementById(prefix + "Subdistrict");
   const zipEl = document.getElementById(prefix + "Zipcode");
-
-  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`;
-  subEl.disabled = true;
-  zipEl.value = "";
-
+  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; subEl.disabled = true; zipEl.value = "";
   const provObj = TH_ADDR_DATA.find(p => p.province === provName);
-  if (!provObj) {
-    distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>`;
-    distEl.disabled = true;
-    return;
-  }
-
+  if (!provObj) { distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>`; distEl.disabled = true; return; }
   distEl.disabled = false;
-  distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>` +
-    provObj.districts.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
-
-  if (presetDistrict) {
-    distEl.value = presetDistrict;
-    onCascadingDistrictChange(prefix, presetSubdistrict, presetZip);
-  }
+  distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>` + provObj.districts.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
+  if (presetDistrict) { distEl.value = presetDistrict; onCascadingDistrictChange(prefix, presetSubdistrict, presetZip); }
 }
-
 function onCascadingDistrictChange(prefix, presetSubdistrict = "", presetZip = "") {
   const provName = document.getElementById(prefix + "Province").value;
   const distName = document.getElementById(prefix + "District").value;
   const subEl = document.getElementById(prefix + "Subdistrict");
   const zipEl = document.getElementById(prefix + "Zipcode");
-
   zipEl.value = "";
   const provObj = TH_ADDR_DATA.find(p => p.province === provName);
   const distObj = provObj ? provObj.districts.find(d => d.name === distName) : null;
-
-  if (!distObj) {
-    subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`;
-    subEl.disabled = true;
-    return;
-  }
-
+  if (!distObj) { subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; subEl.disabled = true; return; }
   subEl.disabled = false;
-  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>` +
-    distObj.subdistricts.map(s => `<option value="${s.name}" data-zip="${s.zip}">${s.name}</option>`).join("");
-
-  if (presetSubdistrict) {
-    subEl.value = presetSubdistrict;
-    zipEl.value = presetZip || subEl.selectedOptions[0]?.dataset?.zip || "";
-  }
+  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>` + distObj.subdistricts.map(s => `<option value="${s.name}" data-zip="${s.zip}">${s.name}</option>`).join("");
+  if (presetSubdistrict) { subEl.value = presetSubdistrict; zipEl.value = presetZip || subEl.selectedOptions[0]?.dataset?.zip || ""; }
 }
-
 function onCascadingSubdistrictChange(prefix) {
   const subEl = document.getElementById(prefix + "Subdistrict");
   document.getElementById(prefix + "Zipcode").value = subEl.selectedOptions[0]?.dataset?.zip || "";
 }
-
 function saveAddressFromPrefix(prefix, silent = false) {
   const shippingName = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName").value.trim();
   const shippingPhone = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone").value.trim();
@@ -1742,34 +1990,17 @@ function saveAddressFromPrefix(prefix, silent = false) {
   const district = document.getElementById(prefix + "District").value;
   const subdistrict = document.getElementById(prefix + "Subdistrict").value;
   const zipcode = document.getElementById(prefix + "Zipcode").value.trim();
-
   if (!shippingName || !shippingPhone || !addressLine || !province || !district || !subdistrict || !zipcode) {
-    showToast("กรุณากรอกและเลือกที่อยู่ให้ครบทุกช่อง");
-    return false;
+    showToast("กรุณากรอกและเลือกที่อยู่ให้ครบทุกช่อง"); return false;
   }
-
   const shippingAddress = `${addressLine} ต.${subdistrict} อ.${district} จ.${province} ${zipcode}`;
-  const obj = {
-    shippingName,
-    shippingPhone,
-    addressLine,
-    province,
-    district,
-    subdistrict,
-    zipcode,
-    shippingAddress
-  };
+  const obj = { shippingName, shippingPhone, addressLine, province, district, subdistrict, zipcode, shippingAddress };
   localStorage.setItem("ids_last_addr", JSON.stringify(obj));
-
-  const badge = document.getElementById("addrSavedBadge");
-  if (badge) badge.textContent = "บันทึกแล้ว";
-  populateAddressForm("acc", obj);
-  populateAddressForm("cart", obj);
-  syncCartAddressView();
+  const badge = document.getElementById("addrSavedBadge"); if (badge) badge.textContent = "บันทึกแล้ว";
+  populateAddressForm("acc", obj); populateAddressForm("cart", obj); syncCartAddressView();
   if (!silent) showToast("บันทึกที่อยู่จัดส่งเรียบร้อยแล้ว");
   return true;
 }
-
 function syncCartAddressView() {
   const saved = getSavedAddress();
   const card = document.getElementById("cartSavedAddrCard");
@@ -1777,38 +2008,23 @@ function syncCartAddressView() {
   const changeBtn = document.getElementById("cartChangeAddrBtn");
   const cancelBtn = document.getElementById("cartCancelAddrBtn");
   if (!card || !form) return;
-
   if (saved && saved.shippingName && saved.shippingPhone && saved.shippingAddress) {
     document.getElementById("cartSavedName").textContent = saved.shippingName;
     document.getElementById("cartSavedPhone").textContent = `โทร: ${saved.shippingPhone}`;
     document.getElementById("cartSavedAddr").textContent = saved.shippingAddress;
-    card.classList.remove("hidden");
-    form.classList.add("hidden");
-    changeBtn.classList.remove("hidden");
-    cancelBtn.classList.remove("hidden");
+    card.classList.remove("hidden"); form.classList.add("hidden"); changeBtn.classList.remove("hidden"); cancelBtn.classList.remove("hidden");
   } else {
-    card.classList.add("hidden");
-    form.classList.remove("hidden");
-    changeBtn.classList.add("hidden");
-    cancelBtn.classList.add("hidden");
+    card.classList.add("hidden"); form.classList.remove("hidden"); changeBtn.classList.add("hidden"); cancelBtn.classList.add("hidden");
   }
 }
-
 function toggleCartAddressEdit(editing) {
   const saved = getSavedAddress();
   const card = document.getElementById("cartSavedAddrCard");
   const form = document.getElementById("cartAddrEditForm");
   const changeBtn = document.getElementById("cartChangeAddrBtn");
   const cancelBtn = document.getElementById("cartCancelAddrBtn");
-  if (editing) {
-    populateAddressForm("cart", saved);
-    card.classList.add("hidden");
-    form.classList.remove("hidden");
-    changeBtn.classList.add("hidden");
-    if (saved) cancelBtn.classList.remove("hidden");
-  } else {
-    syncCartAddressView();
-  }
+  if (editing) { populateAddressForm("cart", saved); card.classList.add("hidden"); form.classList.remove("hidden"); changeBtn.classList.add("hidden"); if (saved) cancelBtn.classList.remove("hidden"); }
+  else syncCartAddressView();
 }
 
 function renderWallet() {
@@ -1819,75 +2035,43 @@ function renderWallet() {
   histEl.innerHTML = walletLogs.length ? walletLogs.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;color:var(--text)">${t.note || t.type}</div><div style="font-size:10.5px;color:var(--muted)">${t.ref || ""}</div></div><b style="color:${t.amount>0?'var(--success)':'var(--danger)'}">${t.amount>0?'+':''}${t.amount}</b></div>`).join("") : "ยังไม่มีรายการ";
 }
 
-// คำนวณค่า CRC16-CCITT สำหรับมาตรฐาน PromptPay EMVCo
 function crc16PromptPay(payload) {
   let crc = 0xFFFF;
   for (let i = 0; i < payload.length; i++) {
     crc ^= payload.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) {
-      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-      crc &= 0xFFFF;
-    }
+    for (let j = 0; j < 8; j++) { crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1); crc &= 0xFFFF; }
   }
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
-
-// สร้างข้อความ TLV (Tag-Length-Value)
-function formatTlv(id, value) {
-  const len = String(value.length).padStart(2, "0");
-  return `${id}${len}${value}`;
-}
-
-// สร้าง Payload EMVCo รองรับเบอร์โทร 10 หลัก, บัตร ปชช. 13 หลัก และ e-Wallet 15 หลัก
+function formatTlv(id, value) { return `${id}${String(value.length).padStart(2, "0")}${value}`; }
 function buildPromptPayPayload(target, amount) {
   const digits = String(target || "").replace(/\D/g, "");
   let merchantTarget = "";
-  if (digits.length === 15) {
-    merchantTarget = formatTlv("03", digits); // e-Wallet (TrueMoney Wallet)
-  } else if (digits.length === 13) {
-    merchantTarget = formatTlv("02", digits); // เลขบัตร ปชช. / นิติบุคคล
-  } else if (digits.length === 10 && digits.startsWith("0")) {
-    merchantTarget = formatTlv("01", "0066" + digits.slice(1)); // เบอร์มือถือ
-  } else {
-    return "";
-  }
-
+  if (digits.length === 15) merchantTarget = formatTlv("03", digits);
+  else if (digits.length === 13) merchantTarget = formatTlv("02", digits);
+  else if (digits.length === 10 && digits.startsWith("0")) merchantTarget = formatTlv("01", "0066" + digits.slice(1));
+  else return "";
   const merchantInfo = formatTlv("00", "A000000677010111") + merchantTarget;
-  let data =
-    formatTlv("00", "01") +
-    formatTlv("01", amount > 0 ? "12" : "11") +
-    formatTlv("29", merchantInfo) +
-    formatTlv("53", "764");
-
-  if (amount > 0) {
-    data += formatTlv("54", Number(amount).toFixed(2));
-  }
-
+  let data = formatTlv("00", "01") + formatTlv("01", amount > 0 ? "12" : "11") + formatTlv("29", merchantInfo) + formatTlv("53", "764");
+  if (amount > 0) data += formatTlv("54", Number(amount).toFixed(2));
   data += formatTlv("58", "TH") + "6304";
   return data + crc16PromptPay(data);
 }
-
 function renderQrContent() {
   const box = document.getElementById("payDetailContent");
   const pp = (STORE_SETTINGS.promptpayId || "").replace(/\D/g, "");
   if (pp && topupAmount > 0) {
     const payload = buildPromptPayPayload(pp, topupAmount);
-    if (!payload) {
-      box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">รูปแบบเลขพร้อมเพย์ไม่ถูกต้อง (ต้องเป็น 10, 13 หรือ 15 หลัก)</div></div>`;
-      return;
-    }
+    if (!payload) { box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">รูปแบบเลขพร้อมเพย์ไม่ถูกต้อง (ต้องเป็น 10, 13 หรือ 15 หลัก)</div></div>`; return; }
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(payload)}`;
     box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="margin:10px auto;width:200px;background:#fff;padding:8px;border-radius:12px"><img src="${qrUrl}" alt="PromptPay QR" style="width:100%;display:block"></div><div style="font-size:12px;color:var(--muted)">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
   } else {
     box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">${!pp ? "ยังไม่ได้ตั้งเลขพร้อมเพย์ในหน้าแอดมิน" : "กรุณาเลือกยอดเงินเติมก่อนเพื่อสร้าง QR"}</div></div>`;
   }
 }
-
 function selectTopupAmount(amt, btn) {
-  topupAmount = amt;
-  document.getElementById("customTopupInput").value = amt;
-  document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
+  topupAmount = amt; document.getElementById("customTopupInput").value = amt;
+  document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
   document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${amt.toLocaleString()}`;
   if (activePayMethod === "qr") renderQrContent();
 }
@@ -1913,21 +2097,17 @@ function handleSlipSelected(e) {
   document.getElementById("slipFileLabel").textContent = uploadedSlipFile.name;
   const r = new FileReader(); r.onload = ev => { const img = document.getElementById("slipPreviewImg"); img.src = ev.target.result; img.style.display = "inline-block"; }; r.readAsDataURL(uploadedSlipFile);
 }
-
 async function confirmTopup() {
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเติมเงิน"); }
   if (topupAmount <= 0) return showToast("กรุณาระบุยอดเติมเงิน");
   if (!uploadedSlipFile && activePayMethod !== "truemoney") return showToast("กรุณาแนบไฟล์รูปสลิป");
-  const fd = new FormData();
-  fd.append("file", uploadedSlipFile);
-  fd.append("amount", String(topupAmount));
-  const btn = document.getElementById("confirmTopupBtn");
-  btn.disabled = true; btn.textContent = "กำลังตรวจสลิป...";
+  const fd = new FormData(); fd.append("file", uploadedSlipFile); fd.append("amount", String(topupAmount));
+  const btn = document.getElementById("confirmTopupBtn"); btn.disabled = true; btn.textContent = "กำลังตรวจสลิป...";
   try {
     const res = await fetch(`${API_BASE}/topup/verify-slip`, { method: "POST", credentials: "include", body: fd });
     const data = await res.json();
     if (!data.ok) showToast(data.error || "ตรวจสลิปไม่ผ่าน");
-    else { showToast(`เติมเงินสำเร็จ +${data.addedCoins} คอยน์`); closePayChannel(); await loadBootstrap(); }
+    else { showToast(`เติมเงินสำเร็จ +${data.addedCoins} คอยน์`); closePayChannel(); await loadBootstrap(false); }
   } catch (e) { showToast("เชื่อมต่อระบบตรวจสลิปไม่สำเร็จ"); }
   btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน";
 }
@@ -1935,8 +2115,7 @@ async function confirmTopup() {
 function switchBottomTab(tab) {
   document.querySelectorAll(".bnav-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
   document.querySelectorAll(".page-view").forEach(v=>v.classList.toggle("active", v.id===`view-${tab}`));
-  const sc = document.getElementById("mainScroll");
-  if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+  const sc = document.getElementById("mainScroll"); if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
 }
 function openCartFromNav() { renderCart(); openModal("cartModal"); }
 function openLoginModal() { openModal("loginModal"); }
@@ -1955,7 +2134,7 @@ applyTheme(localStorage.getItem("ids_theme") || "light");
 applySiteConfig();
 initIcons();
 renderHero();
-loadBootstrap();
+loadBootstrap(true);
 initPwa();
 initAccountAddressForm();
 </script>
