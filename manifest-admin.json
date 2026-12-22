@@ -1,6 +1,6 @@
 {
-  "name": "Admin Idont",
-  "short_name": "Admin Idont",
+  "name": "IDS.ADMIN",
+  "short_name": "IDS ADMIN",
   "description": "ระบบจัดการหลังบ้าน Idont Smoke Shop",
   "start_url": "/admin.html",
   "scope": "/",
@@ -10,13 +10,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "img/logo.png",
+      "src": "img/IMG_5678.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "img/logo.png",
+      "src": "img/IMG_5678.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
