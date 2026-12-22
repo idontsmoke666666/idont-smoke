@@ -1088,7 +1088,7 @@
     <section class="page-view" id="view-wallet">
       <div class="subpage-wrap">
         <div class="wallet-hero">
-          <div class="wallet-hero-lbl">ยอดคอยน์ในกระเป๋า (1 คอยน์ = ฿1)</div>
+          <div class="wallet-hero-lbl">ยอดคอยน์ในกระเป๋า (1 คอยน์ = 1 บาท)</div>
           <div class="wallet-hero-amt"><span id="icoCoinWallet"></span><span id="walletPageAmount">0</span></div>
           <div class="topup-grid">
             <button type="button" class="topup-chip" onclick="selectTopupAmount(100, this)">+100 คอยน์</button>
@@ -1096,7 +1096,7 @@
             <button type="button" class="topup-chip" onclick="selectTopupAmount(500, this)">+500 คอยน์</button>
           </div>
           <div class="custom-amt-box">
-            <span style="font-weight:800;margin-right:6px">฿</span>
+            <span style="font-weight:800;margin-right:6px">Baht</span>
             <input type="number" id="customTopupInput" class="custom-amt-input" min="1" placeholder="หรือกรอกจำนวนที่ต้องการเติมเอง..." oninput="onCustomTopupInput()">
           </div>
         </div>
@@ -1104,7 +1104,7 @@
         <div class="card-panel">
           <div class="card-panel-title">
             <span>เติมเงิน Auto</span>
-            <span style="font-size:11.5px;color:var(--primary-dark)" id="topupSelectedLabel">ยอดเติม: ฿0</span>
+            <span style="font-size:11.5px;color:var(--primary-dark)" id="topupSelectedLabel">ยอดเติม: 0 Baht</span>
           </div>
           <div class="pay-tabs">
             <button type="button" class="pay-tab" data-method="qr" onclick="openPayChannel('qr', this)"><span id="icoQr"></span><span class="pt-lbl">QR CODE</span></button>
@@ -1381,7 +1381,7 @@
       <div class="ios-step-icon">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
       </div>
-      <div style="font-size:12.5px;line-height:1.35"><b>2. เลือก "เพิ่มไปยังหน้าจอโฮม"</b><div style="font-size:11px;color:var(--muted)">จากนั้นกด "เพิ่ม" ที่มุมขวาบน</div></div>
+      <div style="font-size:12.5px;line-height:1.35"><b>2. เลือก "เพิ่มไปยังหน้าจอโฮม"</b><div style="font-size:11px;color:var(--muted)">จากนั้นกด "เพิ่ม" </div></div>
     </div>
     <button type="button" class="cta-btn" onclick="closeModal('iosInstallModal')">เข้าใจแล้ว</button>
   </div>
@@ -1678,7 +1678,7 @@ function initIcons() {
 }
 
 const HERO_SLIDES = [
-  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำบัญชีของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#6f52a3 0%,#8d6dc9 55%,#a88ce0 100%)" },
+  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำตัวของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#6f52a3 0%,#8d6dc9 55%,#a88ce0 100%)" },
   { badge: "กิจกรรมพิเศษ", badgeClass: "santa", title: "วงล้อซานต้า 3D", desc: "หมุนวงล้อรับคอยน์และส่วนลด นำไปใช้แทนเงินสดได้ทุกรายการ", cta: "หมุนวงล้อ", bg: "linear-gradient(125deg,#8b4c70 0%,#9b7dd4 60%,#748fd6 100%)" }
 ];
 
@@ -1726,7 +1726,7 @@ function parseEventsFromSettings() {
         title: "ปักตะกร้ารับค่าคอมมิชชั่น",
         desc: raw.trim() && raw.trim().toLowerCase() !== "open"
           ? raw.trim()
-          : "แชร์ลิงก์ประจำตัวของคุณให้เพื่อนสมัครสมาชิกและสั่งซื้อสินค้า รับโบนัสทุกออเดอร์",
+          : "แชร์ลิงก์ประจำตัวของคุณให้เพื่อนสมัครสมาชิกและสั่งซื้อสินค้า เพื่อรับคอมมิชชั่นทุกออเดอร์",
         image: "",
         link: location.origin
       }
@@ -1748,8 +1748,8 @@ function escapeHtml(s) {
 
 function formatPartnerTitle(rawTitle) {
   const safe = escapeHtml(rawTitle || "ปักตะกร้ารับค่าคอมมิชชั่น");
-  if (safe.includes("ค่าคอมมิชชั่น")) {
-    return safe.replace("ค่าคอมมิชชั่น", '<span class="highlight">ค่าคอมมิชชั่น</span>') + "<br />เข้ากระเป๋าคอยน์ทันที";
+  if (safe.includes("คอมมิชชั่น")) {
+    return safe.replace("คอมมิชชั่น", '<span class="highlight">คอมมิชชั่น</span>') + "<br />เข้ากระเป๋าคอยน์ทันที";
   }
   return safe;
 }
