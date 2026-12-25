@@ -17,6 +17,16 @@ const WHEEL_PRIZES = [
   { id: "c20c", label: "คอยน์ 20", type: "coin", value: 20, weight: 28 }
 ];
 
+const ORDER_STATUS_TH = {
+  PENDING: "รอตรวจสอบ",
+  PENDING_VERIFY: "รอตรวจสอบ",
+  TO_SHIP: "ยืนยันออเดอร์แล้ว รอจัดส่ง",
+  SHIPPING: "กำลังจัดส่ง",
+  SHIPPED: "จัดส่งสำเร็จแล้ว",
+  COMPLETED: "คำสั่งซื้อสำเร็จ",
+  CANCELLED: "ยกเลิกออเดอร์แล้ว"
+};
+
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -99,7 +109,7 @@ async function getSettingsMap(db) {
   (results || []).forEach(r => {
     if (r.value === "true") map[r.key] = true;
     else if (r.value === "false") map[r.key] = false;
-    else if (r.key === "shipFee" || r.key === "freeShipMin") map[r.key] = Number(r.value) || 0;
+    else if (r.key === "shipFee" || r.key === "freeShipMin" || r.key === "wholesaleMinQty") map[r.key] = Number(r.value) || 0;
     else map[r.key] = r.value;
   });
   return map;
@@ -137,6 +147,165 @@ async function sendDiscordWebhook(webhookUrl, embed) {
   } catch (e) {}
 }
 
+function runBg(context, promise) {
+  if (context && typeof context.waitUntil === "function") context.waitUntil(promise.catch(() => {}));
+  else promise.catch(() => {});
+}
+
+function base64UrlToUint8Array(input) {
+  const clean = String(input || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+  const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+  const bin = atob(clean + pad);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function uint8ArrayToBase64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function concatBytes(...arrays) {
+  let total = 0;
+  for (const a of arrays) total += a.length;
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of arrays) {
+    out.set(a, off);
+    off += a.length;
+  }
+  return out;
+}
+
+async function hmacSha256(keyBytes, dataBytes) {
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, dataBytes));
+}
+
+async function hkdfExpandSingle(prk, info, length) {
+  const block = await hmacSha256(prk, concatBytes(info, new Uint8Array([1])));
+  return block.slice(0, length);
+}
+
+async function encryptWebPushPayload(payloadString, p256dhB64, authB64) {
+  const uaPublic = base64UrlToUint8Array(p256dhB64);
+  const authSecret = base64UrlToUint8Array(authB64);
+  if (uaPublic.length !== 65 || uaPublic[0] !== 0x04 || authSecret.length < 16) {
+    throw new Error("Invalid push subscription keys");
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const asKeyPair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", asKeyPair.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, asKeyPair.privateKey, 256));
+
+  const enc = new TextEncoder();
+  const prkKey = await hmacSha256(authSecret, ecdhSecret);
+  const ikm = await hkdfExpandSingle(prkKey, concatBytes(enc.encode("WebPush: info\0"), uaPublic, asPublic), 32);
+  const prk = await hmacSha256(salt, ikm);
+  const cek = await hkdfExpandSingle(prk, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdfExpandSingle(prk, enc.encode("Content-Encoding: nonce\0"), 12);
+
+  const padded = concatBytes(enc.encode(payloadString), new Uint8Array([2]));
+  if (padded.length + 16 > 4096) throw new Error("Push payload too large");
+
+  const cekKey = await crypto.subtle.importKey("raw", cek, { name: "AES-GCM" }, false, ["encrypt"]);
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce, tagLength: 128 }, cekKey, padded));
+
+  const header = new Uint8Array(21 + asPublic.length);
+  header.set(salt, 0);
+  new DataView(header.buffer).setUint32(16, 4096, false);
+  header[20] = asPublic.length;
+  header.set(asPublic, 21);
+  return concatBytes(header, ciphertext);
+}
+
+async function buildVapidAuthHeader(endpoint, env) {
+  const pubBytes = base64UrlToUint8Array(env.VAPID_PUBLIC_KEY);
+  if (pubBytes.length !== 65 || pubBytes[0] !== 0x04) throw new Error("Invalid VAPID_PUBLIC_KEY");
+  const x = uint8ArrayToBase64Url(pubBytes.slice(1, 33));
+  const y = uint8ArrayToBase64Url(pubBytes.slice(33, 65));
+  const d = String(env.VAPID_PRIVATE_KEY || "").trim().replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const rawSub = String(env.VAPID_SUBJECT || "mailto:admin@idontsmoke.pages.dev").trim();
+  const sub = (rawSub.startsWith("mailto:") || rawSub.startsWith("https://")) ? rawSub : ("mailto:" + rawSub);
+  const aud = new URL(endpoint).origin;
+  const exp = Math.floor(Date.now() / 1000) + 12 * 3600;
+
+  const enc = new TextEncoder();
+  const headerB64 = uint8ArrayToBase64Url(enc.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const payloadB64 = uint8ArrayToBase64Url(enc.encode(JSON.stringify({ aud, exp, sub })));
+  const unsigned = `${headerB64}.${payloadB64}`;
+
+  const signKey = await crypto.subtle.importKey(
+    "jwk",
+    { kty: "EC", crv: "P-256", x, y, d, ext: true },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, signKey, enc.encode(unsigned)));
+  return `vapid t=${unsigned}.${uint8ArrayToBase64Url(sig)}, k=${uint8ArrayToBase64Url(pubBytes)}`;
+}
+
+async function sendPushToSubscription(db, env, sub, payloadObj) {
+  try {
+    const safePayload = JSON.stringify({
+      title: String(payloadObj.title || "Idont Smoke").slice(0, 120),
+      body: String(payloadObj.body || "").slice(0, 500),
+      url: String(payloadObj.url || "/"),
+      tag: String(payloadObj.tag || "ids-notification"),
+      icon: "/img/logo.png",
+      badge: "/img/logo.png"
+    });
+    const encrypted = await encryptWebPushPayload(safePayload, sub.p256dh, sub.auth);
+    const authorization = await buildVapidAuthHeader(sub.endpoint, env);
+    const res = await fetch(sub.endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: authorization,
+        "Content-Type": "application/octet-stream",
+        "Content-Encoding": "aes128gcm",
+        TTL: "86400",
+        Urgency: "high"
+      },
+      body: encrypted
+    });
+    if (res.status === 404 || res.status === 410) {
+      await db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(sub.endpoint).run().catch(() => {});
+      return { ok: false, status: res.status, removed: true };
+    }
+    return { ok: res.ok, status: res.status, removed: false };
+  } catch (err) {
+    return { ok: false, status: 0, error: err?.message || "send failed", removed: false };
+  }
+}
+
+async function notifyRolePush(db, env, role, payloadObj, memberCode = null) {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+    return { ok: false, skipped: true, reason: "ยังไม่ได้ตั้งค่า VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY", total: 0, sent: 0, failed: 0, removed: 0 };
+  }
+  const stmt = memberCode
+    ? db.prepare("SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE role = ? AND member_code = ?").bind(role, memberCode)
+    : db.prepare("SELECT endpoint, p256dh, auth FROM push_subscriptions WHERE role = ?").bind(role);
+  const { results } = await stmt.all();
+  const subs = results || [];
+  if (!subs.length) {
+    return { ok: true, skipped: false, total: 0, sent: 0, failed: 0, removed: 0 };
+  }
+  const settled = await Promise.all(subs.map(s => sendPushToSubscription(db, env, s, payloadObj)));
+  let sent = 0;
+  let failed = 0;
+  let removed = 0;
+  for (const r of settled) {
+    if (r.ok) sent++;
+    else failed++;
+    if (r.removed) removed++;
+  }
+  return { ok: sent > 0 || subs.length === 0, total: subs.length, sent, failed, removed };
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -165,6 +334,65 @@ export async function onRequest(context) {
         variants: byProd[p.id] || []
       }));
       return json({ ok: true, settings, products });
+    }
+
+    if (path === "/push/public-key" && method === "GET") {
+      const key = String(env.VAPID_PUBLIC_KEY || "").trim();
+      if (!key) return json({ ok: false, configured: false, error: "VAPID_PUBLIC_KEY not configured" }, 200);
+      return json({ ok: true, configured: true, publicKey: key });
+    }
+
+    if (path === "/push/subscribe" && method === "POST") {
+      const body = await request.json();
+      const role = body.role === "admin" ? "admin" : "customer";
+      const sub = body.subscription || body;
+      const endpoint = String(sub?.endpoint || "").trim();
+      const p256dh = String(sub?.keys?.p256dh || body.p256dh || "").trim();
+      const auth = String(sub?.keys?.auth || body.auth || "").trim();
+
+      if (!endpoint || !/^https:\/\//i.test(endpoint) || !p256dh || !auth) {
+        return json({ ok: false, error: "ข้อมูล Push Subscription ไม่ครบถ้วน" }, 400);
+      }
+
+      let memberCode = null;
+      if (role === "admin") {
+        const isAdmin = await verifyAdmin(request, env);
+        if (!isAdmin) return json({ ok: false, error: "Unauthorized" }, 401);
+      } else {
+        const user = await getAuthUser(request, db);
+        if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนเปิดรับการแจ้งเตือน" }, 401);
+        memberCode = user.member_code || null;
+      }
+
+      await db.prepare(
+        `INSERT INTO push_subscriptions (role, member_code, endpoint, p256dh, auth, updated_at)
+         VALUES (?, ?, ?, ?, ?, datetime('now'))
+         ON CONFLICT(endpoint) DO UPDATE SET
+           role = excluded.role,
+           member_code = excluded.member_code,
+           p256dh = excluded.p256dh,
+           auth = excluded.auth,
+           updated_at = datetime('now')`
+      ).bind(role, memberCode, endpoint, p256dh, auth).run();
+
+      return json({ ok: true, role, memberCode });
+    }
+
+    if (path === "/push/unsubscribe" && method === "POST") {
+      const body = await request.json();
+      const endpoint = String(body.endpoint || "").trim();
+      if (!endpoint) return json({ ok: false, error: "Missing endpoint" }, 400);
+
+      const isAdmin = await verifyAdmin(request, env);
+      if (isAdmin) {
+        await db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
+        return json({ ok: true });
+      }
+      const user = await getAuthUser(request, db);
+      if (!user) return json({ ok: false, error: "Unauthorized" }, 401);
+      await db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ? AND member_code = ?")
+        .bind(endpoint, user.member_code || "").run();
+      return json({ ok: true });
     }
 
     if (path === "/auth/google" && method === "GET") {
@@ -260,28 +488,17 @@ export async function onRequest(context) {
 
       const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/v2/otp/request";
       const projectId = env.SMSKUB_PROJECT_ID || "668cc35202f3a7634f532266";
-      const payload = {
-        phone: phone,
-        project: projectId,
-        otp: otp
-      };
+      const payload = { phone, project: projectId, otp };
 
       const smsRes = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "key": apiKey
-        },
+        headers: { "Content-Type": "application/json", key: apiKey },
         body: JSON.stringify(payload)
       });
 
       const rawText = await smsRes.text();
       let smsData = null;
-      try {
-        smsData = JSON.parse(rawText);
-      } catch (_) {
-        smsData = { raw: rawText };
-      }
+      try { smsData = JSON.parse(rawText); } catch (_) { smsData = { raw: rawText }; }
 
       const isFailed = !smsRes.ok ||
         (typeof smsData?.code === "number" && smsData.code >= 400) ||
@@ -291,11 +508,7 @@ export async function onRequest(context) {
 
       if (isFailed) {
         const msg = smsData?.message || smsData?.error || rawText.slice(0, 120) || "ไม่ทราบสาเหตุ";
-        return json({
-          ok: false,
-          error: `HTTP ${smsRes.status}: ${msg}`,
-          detail: smsData
-        }, 502);
+        return json({ ok: false, error: `HTTP ${smsRes.status}: ${msg}`, detail: smsData }, 502);
       }
 
       return json({
@@ -404,6 +617,13 @@ export async function onRequest(context) {
           .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
       ]);
 
+      runBg(context, notifyRolePush(db, env, "admin", {
+        title: `ออเดอร์ใหม่ ${orderId}`,
+        body: `${custName} • ${total.toLocaleString()} คอยน์ (${items.length} รายการ)`,
+        url: "/admin.html",
+        tag: `admin-order-${orderId}`
+      }));
+
       await sendDiscordWebhook(env.DISCORD_WEBHOOK_ORDER || env.DISCORD_WEBHOOK_URL, {
         title: `ออเดอร์ใหม่ (รอตรวจสอบ): ${orderId}`,
         color: 0x7c5cbf,
@@ -469,6 +689,21 @@ export async function onRequest(context) {
           .bind(user.id, credits, newCoins, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
       ]);
 
+      runBg(context, notifyRolePush(db, env, "admin", {
+        title: "มีรายการเติมเงินใหม่",
+        body: `${user.name} (${user.member_code || "-"}) เติม +${credits.toLocaleString()} คอยน์`,
+        url: "/admin.html",
+        tag: `admin-topup-${transRef}`
+      }));
+      if (user.member_code) {
+        runBg(context, notifyRolePush(db, env, "customer", {
+          title: "เติมคอยน์สำเร็จ",
+          body: `ได้รับ +${credits.toLocaleString()} คอยน์ (คงเหลือ ${newCoins.toLocaleString()} คอยน์)`,
+          url: "/",
+          tag: `cust-topup-${transRef}`
+        }, user.member_code));
+      }
+
       await sendDiscordWebhook(env.DISCORD_WEBHOOK_SLIP || env.DISCORD_WEBHOOK_URL, {
         title: "แจ้งเตือนเติมเงินสำเร็จ (Slip2Go)",
         color: 0x10b981,
@@ -524,16 +759,45 @@ export async function onRequest(context) {
       return json({ ok: true, token }, 200, { "Set-Cookie": cookie });
     }
 
+    if (path === "/admin/logout" && method === "POST") {
+      return json({ ok: true }, 200, { "Set-Cookie": "ids_admin_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" });
+    }
+
     if (path.startsWith("/admin/")) {
       const isAdmin = await verifyAdmin(request, env);
       if (!isAdmin) return json({ ok: false, error: "Unauthorized" }, 401);
+
+      if (path === "/admin/push/status" && method === "GET") {
+        const adminRow = await db.prepare("SELECT COUNT(*) AS cnt FROM push_subscriptions WHERE role = 'admin'").first();
+        const custRow = await db.prepare("SELECT COUNT(*) AS cnt FROM push_subscriptions WHERE role = 'customer'").first();
+        return json({
+          ok: true,
+          configured: Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY),
+          hasSubject: Boolean(env.VAPID_SUBJECT),
+          adminDevices: Number(adminRow?.cnt || 0),
+          customerDevices: Number(custRow?.cnt || 0)
+        });
+      }
+
+      if (path === "/admin/push/test" && method === "POST") {
+        const b = await request.json().catch(() => ({}));
+        const targetRole = b.role === "customer" ? "customer" : "admin";
+        const memberCode = targetRole === "customer" ? (String(b.memberCode || "").trim() || null) : null;
+        const result = await notifyRolePush(db, env, targetRole, {
+          title: b.title || "ทดสอบแจ้งเตือน Idont Smoke",
+          body: b.body || "ระบบ Web Push ทำงานปกติแล้ว",
+          url: targetRole === "admin" ? "/admin.html" : "/",
+          tag: "ids-push-test"
+        }, memberCode);
+        return json(result, result.skipped ? 400 : 200);
+      }
 
       if (path === "/admin/products" && method === "GET") {
         const { results } = await db.prepare("SELECT * FROM products ORDER BY sort_order ASC, id ASC").all();
         return json({ ok: true, products: results || [] });
       }
 
-      if (path === "/admin/products" && method === "POST") {
+      if (path === "/admin/products" && (method === "POST" || method === "PATCH")) {
         const b = await request.json();
         const id = b.id || ("p_" + randomHex(5));
         await db.prepare(
@@ -543,7 +807,7 @@ export async function onRequest(context) {
            price=excluded.price, sale_price=excluded.sale_price, coin_price=excluded.coin_price,
            stock=excluded.stock, cover_image=excluded.cover_image, description=excluded.description,
            active=excluded.active, updated_at=datetime('now')`
-        ).bind(id, b.sku, b.name, b.modelCode || b.name.toUpperCase(), b.subTag || b.cat, b.cat || "other",
+        ).bind(id, b.sku, b.name, b.modelCode || String(b.name || "").toUpperCase(), b.subTag || b.cat, b.cat || "other",
           Number(b.price) || 0, Number(b.salePrice) || 0, Number(b.coinPrice) || 0, Number(b.stock) || 0,
           b.img || "", b.desc || "", b.active ? 1 : 0).run();
         return json({ ok: true, id });
@@ -592,6 +856,20 @@ export async function onRequest(context) {
 
         await db.batch(stmts);
 
+        if (existingOrder.member_code) {
+          const effCourier = b.courier || existingOrder.courier || "";
+          const effTracking = b.tracking ?? existingOrder.tracking ?? "";
+          let bodyText = `ออเดอร์ ${b.id} • ${ORDER_STATUS_TH[nextStatus] || nextStatus}`;
+          if (effTracking) bodyText += ` (${effCourier || "ขนส่ง"}: ${effTracking})`;
+          if (refundedCoins > 0) bodyText += ` คืน +${refundedCoins.toLocaleString()} คอยน์`;
+          runBg(context, notifyRolePush(db, env, "customer", {
+            title: "อัปเดตสถานะออเดอร์",
+            body: bodyText,
+            url: "/",
+            tag: `order-${b.id}`
+          }, existingOrder.member_code));
+        }
+
         await sendDiscordWebhook(env.DISCORD_WEBHOOK_SHIP || env.DISCORD_WEBHOOK_URL, {
           title: `อัปเดตสถานะออเดอร์: ${b.id}`,
           color: nextStatus === "CANCELLED" ? 0xef4444 : (nextStatus === "SHIPPED" || nextStatus === "COMPLETED") ? 0x059669 : 0xf59e0b,
@@ -611,6 +889,13 @@ export async function onRequest(context) {
         const { results: members } = await db.prepare("SELECT id, member_code, name, email, phone, coins, total_topup, total_spent, status, joined_at, last_active_at FROM users ORDER BY coins DESC LIMIT 300").all();
         const { results: txs } = await db.prepare("SELECT * FROM coin_transactions ORDER BY id DESC LIMIT 500").all();
         return json({ ok: true, members: members || [], transactions: txs || [] });
+      }
+
+      if (path === "/admin/wallet-logs" && method === "GET") {
+        const { results } = await db.prepare(
+          "SELECT ct.*, u.member_code, u.name AS member_name FROM coin_transactions ct LEFT JOIN users u ON u.id = ct.user_id ORDER BY ct.id DESC LIMIT 300"
+        ).all();
+        return json({ ok: true, logs: results || [] });
       }
 
       if (path === "/admin/coins" && method === "POST") {
