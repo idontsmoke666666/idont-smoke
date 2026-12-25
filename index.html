@@ -1277,6 +1277,117 @@
   #iosInstallModal {
     z-index: 9999 !important;
   }
+  .cat-tab.promo-tab.active {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    box-shadow: 0 6px 16px rgba(244, 63, 94, 0.34);
+  }
+  .p-promo-badge {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(244, 63, 94, 0.35);
+  }
+  .p-price-wrap { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .p-price.promo { color: #e11d48; }
+  html[data-theme="dark"] .p-price.promo { color: #fb7185; }
+  .p-price-orig { font-size: 10.5px; font-weight: 600; color: var(--muted); text-decoration: line-through; }
+  .f-tag-promo {
+    background: rgba(244, 63, 94, 0.14);
+    color: #e11d48;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 99px;
+  }
+  html[data-theme="dark"] .f-tag-promo { background: rgba(244, 63, 94, 0.24); color: #fda4af; }
+  .maint-overlay.is-hidden { display: none !important; }
+
+  .qty-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 2px 0 10px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+  .qty-bar-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .qty-bar-label { font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .qty-bar-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .qty-bar-hint.warn { color: var(--danger); }
+  .qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 16px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .qty-btn:active:not(:disabled) { transform: scale(0.92); }
+  .qty-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .qty-input {
+    width: 56px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 0 4px;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .qty-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
+  .qty-input:disabled { opacity: 0.45; }
+  .qty-input.compact { width: 48px; height: 30px; font-size: 15px; }
+  .qty-btn.compact { width: 28px; height: 30px; font-size: 15px; }
+  .cart-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item-info { min-width: 0; flex: 1; }
+  .cart-item-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .cart-del-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 4px;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+  .cart-del-btn:active { opacity: 1; }
+
   #toast {
     z-index: 10000 !important;
   }
@@ -1330,7 +1441,9 @@
 
       <nav class="cats-wrap" id="catTabs">
         <button class="cat-tab active" data-cat="all">ทั้งหมด</button>
+        <button class="cat-tab promo-tab" data-cat="promo">โปรโมชั่น</button>
         <button class="cat-tab" data-cat="disposable">ใช้แล้วทิ้ง</button>
+        <button class="cat-tab" data-cat="eliquid">น้ำยา</button>
         <button class="cat-tab" data-cat="device">เครื่อง</button>
         <button class="cat-tab" data-cat="pod">หัว-แทงค์</button>
         <button class="cat-tab" data-cat="other">ตัวแทนจำหน่าย</button>
@@ -1547,13 +1660,29 @@
           <span id="previewCode" style="display:inline-block;background:rgba(255,255,255,0.9);color:#1e192c;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700"></span>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-        <div id="sheetPrice" style="font-size:22px;font-weight:800"></div>
-        <div id="sheetStock" style="background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px">
+        <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
+          <div id="sheetPrice" style="font-size:22px;font-weight:800"></div>
+          <span id="sheetOrigPrice" style="font-size:13px;color:var(--muted);text-decoration:line-through;display:none"></span>
+          <span id="sheetPromoBadge" class="f-tag-promo" style="display:none"></span>
+        </div>
+        <div id="sheetStock" style="background:var(--primary-soft);color:var(--primary-dark);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap"></div>
       </div>
+      <div id="sheetCoinNote" style="font-size:11.5px;color:var(--muted);margin:0 0 6px;display:none"></div>
       <p id="sheetSub" style="font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.4"></p>
       <div class="flavor-label" id="flavorGridLabel">เลือกกลิ่น / ตัวเลือก:</div>
       <div class="flavor-grid" id="flavorGrid"></div>
+    </div>
+    <div class="qty-bar" id="sheetQtyBar">
+      <div class="qty-bar-meta">
+        <span class="qty-bar-label">จำนวน</span>
+        <span class="qty-bar-hint" id="sheetQtyHint"></span>
+      </div>
+      <div class="qty-stepper">
+        <button type="button" class="qty-btn" id="sheetQtyMinus" aria-label="ลดจำนวน">−</button>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" id="sheetQtyInput" class="qty-input" value="1" aria-label="จำนวนสินค้า">
+        <button type="button" class="qty-btn" id="sheetQtyPlus" aria-label="เพิ่มจำนวน">+</button>
+      </div>
     </div>
     <button class="cta-btn" id="addToCartBtn">เพิ่มลงตะกร้า</button>
   </div>
@@ -1608,9 +1737,18 @@
         <div id="addrDataSourceNote" class="addr-status-note"></div>
       </div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-      <span style="font-weight:700;color:var(--muted)">ยอดรวมทั้งหมด</span>
-      <span id="cartTotal" style="font-size:20px;font-weight:800">฿0</span>
+    <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+        <span>ยอดสินค้า</span><span id="cartSubtotal">฿0</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+        <span>ค่าจัดส่ง</span><span id="cartShipFee">฿0</span>
+      </div>
+      <div id="cartFreeShipHint" style="font-size:11px;color:var(--primary-dark);text-align:right;display:none"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--border)">
+        <span style="font-weight:700;color:var(--muted)">ยอดรวมทั้งหมด</span>
+        <span id="cartTotal" style="font-size:20px;font-weight:800">฿0</span>
+      </div>
     </div>
     <button class="cta-btn" id="checkoutBtn">ยืนยันสั่งซื้อ</button>
   </div>
@@ -1652,15 +1790,15 @@
 </div>
 
 <!-- ป้ายปรับปรุงระบบชั่วคราว (ลบออกได้เมื่ออัปเดตเสร็จ) -->
-<div class="maint-overlay" id="maintenanceOverlay" role="dialog" aria-modal="true" aria-label="ปรับปรุงอัพเดทระบบ">
+<div class="maint-overlay is-hidden" id="maintenanceOverlay" role="dialog" aria-modal="true" aria-label="ปรับปรุงอัพเดทระบบ">
   <div class="maint-card">
     <div class="maint-badge">
       <span class="maint-dot"></span>
       <span>MAINTENANCE</span>
     </div>
-    <h2 class="maint-title">ปรับปรุงอัพเดทใหญ่ของระบบ ชั่วคราว V1.1</h2>
-    <p class="maint-desc">จะเปิดทำการปกติในเวลาประมาณ 15:00 - 17:00 น.<br>ติดตั้งแอป เพื่อรับการแจ้งเตือน</p>
-    <p class="maint-sub">⚠️ หากต้องการสั่งสินค้าเร่งด่วน<br>สามารถติดต่อพ่อค้าโดยตรง</p>
+    <h2 class="maint-title">ปรับปรุงอัพเดทระบบ</h2>
+    <p class="maint-desc" id="maintDesc">ระบบกำลังปรับปรุงชั่วคราว<br>ขออภัยในความไม่สะดวก</p>
+    <p class="maint-sub">หากต้องการสั่งสินค้าเร่งด่วน<br>สามารถติดต่อพ่อค้าโดยตรง</p>
   </div>
 
   <div class="maint-pwa-slot">
@@ -1739,31 +1877,56 @@ const PARTNER_COIN_SVG = `
   }
 })();
 
-/* แยกรายการราคาส่ง 9K และ 10K ออกจากรุ่นปกติชัดเจน */
 const MODEL_CATALOG = [
-  { key: "ws_marbo_10k", isWholesale: true, matchPrefixes: ["WS10K", "WS-10K", "W10K"], matchKeywords: ["10k ราคาส่ง", "10kราคาส่ง", "ราคาส่ง 10k"], name: "Marbo Bar 10K ราคาส่ง", modelCode: "MARBO 10K • WHOLESALE", subTag: "10K ส่ง", cat: "other", coverImage: "img/cover_10k.PNG", desc: "ราคาตัวแทน 10 ชิ้นขึ้นไป ใช้แล้วทิ้ง 10,000 คำ", actionWord: "เลือกกลิ่น" },
-  { key: "ws_marbo_9k", isWholesale: true, matchPrefixes: ["WS9K", "WS-9K", "W9K"], matchKeywords: ["9k ราคาส่ง", "9kราคาส่ง", "ราคาส่ง 9k"], name: "Marbo Bar 9K ราคาส่ง", modelCode: "MARBO 9K • WHOLESALE", subTag: "9K ส่ง", cat: "other", coverImage: "img/cover_9k.PNG", desc: "ราคาตัวแทน 10 ชิ้นขึ้นไป ใช้แล้วทิ้ง 9,000 คำ", actionWord: "เลือกกลิ่น" },
-  { key: "marbo_10k", isWholesale: false, matchPrefixes: ["MBAR10K", "MARBO10K", "MARBO-10K"], matchKeywords: ["10k", "10000", "แสนk"], name: "Marbo Bar 10K", modelCode: "MARBO 10K", subTag: "10K", cat: "disposable", coverImage: "img/cover_10k.PNG", desc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม", actionWord: "เลือกกลิ่น" },
-  { key: "marbo_9k", isWholesale: false, matchPrefixes: ["MBAR9K", "MARBO9K", "MARBO-9K"], matchKeywords: ["9k", "9000"], name: "Marbo Bar 9K", modelCode: "MARBO 9K", subTag: "9K", cat: "disposable", coverImage: "img/cover_9k.PNG", desc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้", actionWord: "เลือกกลิ่น" },
-  { key: "mswitch_pod", isWholesale: false, matchPrefixes: ["MSWPOD", "MSW-POD"], matchKeywords: ["m switch pod", "mswitch pod", "หัวพอต"], name: "M Switch Pod", modelCode: "MSWITCH POD", subTag: "POD", cat: "pod", coverImage: "img/cover_pod.PNG", desc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด", actionWord: "เลือกกลิ่น" },
-  { key: "mswitch_kit", isWholesale: false, matchPrefixes: ["MSWKIT", "MSW-KIT"], matchKeywords: ["m switch kit", "mswitch kit", "ตัวเครื่อง"], name: "M Switch Kit", modelCode: "MSWITCH KIT", subTag: "KIT", cat: "device", coverImage: "img/cover_kit.PNG", desc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม", actionWord: "เลือกสี" }
+  { key: "ws_marbo_10k", isWholesale: true, matchPrefixes: ["WS10K", "WS-10K", "W10K"], matchFolders: ["mbar_10k/"], matchKeywords: ["10k ราคาส่ง", "10kราคาส่ง", "ราคาส่ง 10k", "10k"], name: "Marbo Bar 10K ราคาส่ง", modelCode: "MARBO 10K • WHOLESALE", subTag: "10K ส่ง", cat: "other", coverImage: "img/cover_10k.PNG", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 10,000 คำ", actionWord: "เลือกกลิ่น" },
+  { key: "ws_marbo_9k", isWholesale: true, matchPrefixes: ["WS9K", "WS-9K", "W9K"], matchFolders: ["mbar_9k/"], matchKeywords: ["9k ราคาส่ง", "9kราคาส่ง", "ราคาส่ง 9k", "9k"], name: "Marbo Bar 9K ราคาส่ง", modelCode: "MARBO 9K • WHOLESALE", subTag: "9K ส่ง", cat: "other", coverImage: "img/cover_9k.PNG", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 9,000 คำ", actionWord: "เลือกกลิ่น" },
+  { key: "ws_joiway_f3", isWholesale: true, matchPrefixes: ["WSJWF3", "WS-JWF3"], matchFolders: ["joiway_f3/"], matchKeywords: ["joiway", " f3"], name: "JOIWAY F3 ราคาส่ง", modelCode: "JOIWAY F3 • WHOLESALE", subTag: "F3 ส่ง", cat: "other", coverImage: "img/cover_joiway_f3.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 12,000 คำ • นิโคติน 3% • 14ml • 650mAh", actionWord: "เลือกกลิ่น" },
+  { key: "ws_infy_20k", isWholesale: true, matchPrefixes: ["WSINFY20K", "WS-INFY20K"], matchFolders: ["infy_20k/"], matchKeywords: ["infy"], name: "INFY 20K ราคาส่ง", modelCode: "INFY 20K • WHOLESALE", subTag: "INFY ส่ง", cat: "other", coverImage: "img/cover_infy_20k.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 20,000 คำ • หน้าจอบอกแบต • Type-C", actionWord: "เลือกกลิ่น" },
+  { key: "ws_vplus_16k", isWholesale: true, matchPrefixes: ["WSVPLUS16K", "WS-VPLUS16K"], matchFolders: ["vplus_16k/"], matchKeywords: ["vplus", "v plus", "16k"], name: "V PLUS 16K ราคาส่ง", modelCode: "V PLUS 16K • WHOLESALE", subTag: "VPLUS ส่ง", cat: "other", coverImage: "img/cover_vplus_16k.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 16,000 คำ", actionWord: "เลือกกลิ่น" },
+  { key: "ws_relx_50k", isWholesale: true, matchPrefixes: ["WSRELX50K", "WS-RELX50K"], matchFolders: ["relx_50k/"], matchKeywords: ["relx", "50k"], name: "RELX Double 50K ราคาส่ง", modelCode: "RELX 50K • WHOLESALE", subTag: "RELX ส่ง", cat: "other", coverImage: "img/cover_relx_50k.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 50,000 คำ • 30ml • 30W • 850mAh", actionWord: "เลือกกลิ่น" },
+  { key: "ws_mplus_15k", isWholesale: true, matchPrefixes: ["WSMPLUS15K", "WS-MPLUS15K"], matchFolders: ["mplus_15k/"], matchKeywords: ["mplus", "m plus", "15k"], name: "MPLUS 15K ราคาส่ง", modelCode: "MPLUS 15K • WHOLESALE", subTag: "MPLUS ส่ง", cat: "other", coverImage: "img/cover_mplus_15k.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 15,000 คำ • 15ml • Mesh Coil", actionWord: "เลือกกลิ่น" },
+  { key: "ws_esko_20k", isWholesale: true, matchPrefixes: ["WSESKO20K", "WS-ESKO20K"], matchFolders: ["esko_20k/"], matchKeywords: ["esko"], name: "ESKO BAR 20K ราคาส่ง", modelCode: "ESKO 20K • WHOLESALE", subTag: "ESKO ส่ง", cat: "other", coverImage: "img/cover_esko_20k.png", desc: "ราคาตัวแทน ใช้แล้วทิ้ง 20,000 คำ • นิโคติน 5% • Dual Mesh Coil", actionWord: "เลือกกลิ่น" },
+  { key: "ws_marbo_salt", isWholesale: true, matchPrefixes: ["WSMBSALT", "WS-MBSALT"], matchFolders: ["marbo_salt/"], matchKeywords: ["marbo salt", "salt nic", "น้ำยา"], name: "Marbo Salt Nic ราคาส่ง", modelCode: "MARBO SALT • WHOLESALE", subTag: "SALT ส่ง", cat: "other", coverImage: "img/cover_marbo_salt.png", desc: "ราคาตัวแทน น้ำยา Salt Nic (ขวด Salt Fruit นำเข้า)", actionWord: "เลือกกลิ่น" },
+  { key: "joiway_f3", isWholesale: false, matchPrefixes: ["JWF3", "JOIWAYF3", "JOIWAY-F3"], matchFolders: ["joiway_f3/"], matchKeywords: ["joiway", " f3"], name: "JOIWAY F3", modelCode: "JOIWAY F3", subTag: "12K", cat: "disposable", coverImage: "img/cover_joiway_f3.png", desc: "ใช้แล้วทิ้ง 12,000 คำ • นิโคติน 3% • แบต 650mAh (Type-C) • น้ำยา 14ml • 1.0Ω Mesh Coil • ปรับรูลมได้ • ไฟ Colorful Lighting", actionWord: "เลือกกลิ่น" },
+  { key: "infy_20k", isWholesale: false, matchPrefixes: ["INFY20K", "INFY-20K"], matchFolders: ["infy_20k/"], matchKeywords: ["infy"], name: "INFY 20K", modelCode: "INFY 20K", subTag: "20K", cat: "disposable", coverImage: "img/cover_infy_20k.png", desc: "ใช้แล้วทิ้ง 20,000 คำ • หน้าจอบอกแบต • ชาร์จ Type-C • ไฟ Breathing Light", actionWord: "เลือกกลิ่น" },
+  { key: "vplus_16k", isWholesale: false, matchPrefixes: ["VPLUS16K", "VPLUS-16K"], matchFolders: ["vplus_16k/"], matchKeywords: ["vplus", "v plus", "16k"], name: "V PLUS 16K", modelCode: "V PLUS 16K", subTag: "16K", cat: "disposable", coverImage: "img/cover_vplus_16k.png", desc: "ใช้แล้วทิ้ง 16,000 คำ • Smooth Vaping Experience", actionWord: "เลือกกลิ่น" },
+  { key: "relx_50k", isWholesale: false, matchPrefixes: ["RELX50K", "RELX-50K"], matchFolders: ["relx_50k/"], matchKeywords: ["relx", "50k"], name: "RELX Double 50K", modelCode: "RELX DOUBLE 50K", subTag: "50K", cat: "disposable", coverImage: "img/cover_relx_50k.png", desc: "ใช้แล้วทิ้ง 50,000 คำ • น้ำยา 30ml • กำลังไฟ 30W • แบต 850mAh • ฟีลสูบ MTL / RDL", actionWord: "เลือกกลิ่น" },
+  { key: "mplus_15k", isWholesale: false, matchPrefixes: ["MPLUS15K", "MPLUS-15K"], matchFolders: ["mplus_15k/"], matchKeywords: ["mplus", "m plus", "15k"], name: "MPLUS 15K", modelCode: "MPLUS 15K", subTag: "15K", cat: "disposable", coverImage: "img/cover_mplus_15k.png", desc: "ใช้แล้วทิ้ง 15,000 คำ • น้ำยา 15ml • Mesh Coil • ชาร์จ Type-C • ผิวเคลือบ Rubber Painting", actionWord: "เลือกกลิ่น" },
+  { key: "esko_20k", isWholesale: false, matchPrefixes: ["ESKO20K", "ESKO-20K"], matchFolders: ["esko_20k/"], matchKeywords: ["esko"], name: "ESKO BAR 20K", modelCode: "ESKO BAR 20K", subTag: "20K", cat: "disposable", coverImage: "img/cover_esko_20k.png", desc: "ใช้แล้วทิ้ง 20,000 คำ • นิโคติน 5% • Dual Mesh Coil • แถมสายคล้องในกล่อง", actionWord: "เลือกกลิ่น" },
+  { key: "marbo_salt", isWholesale: false, matchPrefixes: ["MBSALT", "MARBOSALT", "MARBO-SALT"], matchFolders: ["marbo_salt/"], matchKeywords: ["marbo salt", "salt nic", "น้ำยา"], name: "Marbo Salt Nic", modelCode: "MARBO SALT", subTag: "SALT", cat: "eliquid", coverImage: "img/cover_marbo_salt.png", desc: "น้ำยา Salt Nic (ขวด Salt Fruit นำเข้า)", actionWord: "เลือกกลิ่น" },
+  { key: "marbo_10k", isWholesale: false, matchPrefixes: ["MBAR10K", "MARBO10K", "MARBO-10K"], matchFolders: ["mbar_10k/"], matchKeywords: ["10k", "10000"], name: "Marbo Bar 10K", modelCode: "MARBO 10K", subTag: "10K", cat: "disposable", coverImage: "img/cover_10k.PNG", desc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม", actionWord: "เลือกกลิ่น" },
+  { key: "marbo_9k", isWholesale: false, matchPrefixes: ["MBAR9K", "MARBO9K", "MARBO-9K"], matchFolders: ["mbar_9k/"], matchKeywords: ["9k", "9000"], name: "Marbo Bar 9K", modelCode: "MARBO 9K", subTag: "9K", cat: "disposable", coverImage: "img/cover_9k.PNG", desc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้", actionWord: "เลือกกลิ่น" },
+  { key: "mswitch_pod", isWholesale: false, matchPrefixes: ["MSWPOD", "MSW-POD"], matchFolders: ["mswitch_pod/"], matchKeywords: ["m switch pod", "mswitch pod", "หัวพอต"], name: "M Switch Pod", modelCode: "MSWITCH POD", subTag: "POD", cat: "pod", coverImage: "img/cover_pod.PNG", desc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด", actionWord: "เลือกกลิ่น" },
+  { key: "mswitch_kit", isWholesale: false, matchPrefixes: ["MSWKIT", "MSW-KIT"], matchFolders: ["mswitch_kit/"], matchKeywords: ["m switch kit", "mswitch kit", "ตัวเครื่อง"], name: "M Switch Kit", modelCode: "MSWITCH KIT", subTag: "KIT", cat: "device", coverImage: "img/cover_kit.PNG", desc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม", actionWord: "เลือกสี" }
 ];
 
 const FLAVOR_COLOR_MAP = [
-  { kw: ["บลู", "blue"], color: "#3b82f6" },
-  { kw: ["เมนทอล", "menthol", "มิ้นต์", "mint", "ice"], color: "#10b981" },
+  { kw: ["บลู", "blue", "mineral", "น้ำแร่"], color: "#3b82f6" },
+  { kw: ["เมนทอล", "menthol", "มิ้นต์", "mint"], color: "#10b981" },
   { kw: ["แตงโม", "watermelon"], color: "#f43f5e" },
-  { kw: ["องุ่น", "grape", "เคียวโฮ"], color: "#9b7dd4" },
-  { kw: ["เบอร์รี่", "berry", "พิงก์"], color: "#ec4899" },
-  { kw: ["สตรอว์", "strawberry", "กีวี"], color: "#84cc16" },
-  { kw: ["โคล่า", "cola"], color: "#b45309" },
-  { kw: ["มะม่วง", "mango", "ส้ม", "orange", "พีช", "peach"], color: "#f59e0b" },
+  { kw: ["องุ่น", "grape", "เคียวโฮ", "kyoho", "yoyo"], color: "#9b7dd4" },
+  { kw: ["เบอร์รี่", "berry", "ราสป์", "pink", "พิงก์", "guava", "ฝรั่ง"], color: "#ec4899" },
+  { kw: ["สตรอว์", "strawberry", "candy", "ลูกอม", "bubblegum", "บับเบิลกัม"], color: "#fb7185" },
+  { kw: ["แอปเปิล", "apple", "กีวี", "kiwi", "เมลอน", "melon", "funta", "เขียว", "aloe", "ว่านหาง"], color: "#84cc16" },
+  { kw: ["โคล่า", "cola", "คุกกี้", "cookie"], color: "#b45309" },
+  { kw: ["มะม่วง", "mango", "ส้ม", "orange", "พีช", "peach", "gummy", "กัมมี่"], color: "#f59e0b" },
+  { kw: ["เลมอน", "lemon", "tea", "ชา", "กล้วย", "banana"], color: "#eab308" },
+  { kw: ["เสาวรส", "passion"], color: "#d946ef" },
   { kw: ["ลิ้นจี่", "lychee"], color: "#f472b6" },
   { kw: ["มัทฉะ", "matcha", "ชาเขียว"], color: "#16a34a" },
   { kw: ["ดำ", "black"], color: "#3f3f46" },
   { kw: ["เงิน", "silver"], color: "#94a3b8" },
   { kw: ["ม่วง", "purple"], color: "#9b7dd4" }
 ];
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function blockNonDigitKey(e) {
+  if (["-", "+", "e", "E", "."].includes(e.key)) { e.preventDefault(); return false; }
+  return true;
+}
 
 function guessFlavorColor(text, idx) {
   const lower = String(text || "").toLowerCase();
@@ -1776,34 +1939,29 @@ function guessFlavorColor(text, idx) {
 
 function detectModelMeta(p) {
   const skuUp = String(p.sku || "").toUpperCase();
+  const skuNorm = skuUp.replace(/-/g, "");
   const nameLo = String(p.name || "").toLowerCase();
+  const imgLo = String(p.coverImage || p.cover_image || p.img || "").toLowerCase();
   const cat = p.category || p.cat || "other";
-  const isWsItem = cat === "other" || skuUp.startsWith("WS") || nameLo.includes("ราคาส่ง");
-
-  /* เช็กกลุ่มราคาส่งก่อนเสมอ เพื่อไม่ให้ปนกับ 9K / 10K ปกติ */
-  if (isWsItem) {
-    if (skuUp.startsWith("WS10K") || nameLo.includes("10k")) {
-      return MODEL_CATALOG.find(m => m.key === "ws_marbo_10k");
-    }
-    if (skuUp.startsWith("WS9K") || nameLo.includes("9k")) {
-      return MODEL_CATALOG.find(m => m.key === "ws_marbo_9k");
-    }
+  const isWsItem = cat === "other" || skuNorm.startsWith("WS") || nameLo.includes("ราคาส่ง");
+  const pool = MODEL_CATALOG.filter(m => m.isWholesale === isWsItem);
+  for (const m of pool) {
+    if (m.matchPrefixes.some(pre => skuUp.startsWith(pre) || skuNorm.startsWith(pre.replace(/-/g, "")))) return m;
   }
-
-  for (const m of MODEL_CATALOG) {
-    if (m.matchPrefixes.some(pre => skuUp.startsWith(pre))) return m;
+  for (const m of pool) {
+    if (m.matchFolders && m.matchFolders.some(fd => imgLo.includes(fd))) return m;
   }
-  for (const m of MODEL_CATALOG) {
+  for (const m of pool) {
     if (m.matchKeywords.some(kw => nameLo.includes(kw))) return m;
   }
   const parts = String(p.name || "สินค้าทั่วไป").split(/\s*[-–]\s*/);
   const baseName = parts[0].trim() || "สินค้าทั่วไป";
   return {
-    key: `custom_${cat}_${baseName.toLowerCase().replace(/\s+/g, "_")}`,
-    isWholesale: cat === "other",
+    key: `custom_${cat}_${baseName.toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f]+/g, "_")}`,
+    isWholesale: isWsItem,
     name: baseName,
     modelCode: baseName.toUpperCase(),
-    subTag: cat === "disposable" ? "POD" : cat === "device" ? "DEVICE" : cat === "pod" ? "TANK" : "ส่ง",
+    subTag: cat === "disposable" ? "POD" : cat === "eliquid" ? "SALT" : cat === "device" ? "DEVICE" : cat === "pod" ? "TANK" : "ส่ง",
     cat,
     coverImage: p.coverImage || p.cover_image || p.img || "",
     desc: p.desc || p.description || "",
@@ -1822,6 +1980,27 @@ function extractFlavorName(rawName, modelName) {
   return s || "มาตรฐาน";
 }
 
+function parsePriceMeta(obj, fallback) {
+  const eff = Number(obj.salePrice ?? obj.sale_price ?? obj.price ?? fallback ?? 0);
+  const norm = Number(obj.normalPrice ?? obj.origPrice ?? obj.price ?? eff);
+  const isPromo = norm > 0 && eff > 0 && eff < norm;
+  const discountPct = isPromo ? Math.round(((norm - eff) / norm) * 100) : 0;
+  const coinRaw = Number(obj.coinPrice ?? obj.coin_price ?? 0);
+  const coinPrice = coinRaw > 0 ? coinRaw : eff;
+  return { price: eff, normalPrice: isPromo ? norm : eff, coinPrice, isPromo, discountPct };
+}
+
+function getDefaultWsMinQty() {
+  const v = Math.floor(Number(STORE_SETTINGS.wholesaleMinQty) || 10);
+  return v >= 1 ? v : 10;
+}
+
+function resolveItemMinQty(obj, isWholesaleFlag) {
+  const explicit = Math.floor(Number(obj?.minQty ?? obj?.min_qty));
+  if (Number.isFinite(explicit) && explicit >= 1) return explicit;
+  return isWholesaleFlag ? getDefaultWsMinQty() : 1;
+}
+
 function buildGroupedProducts(flatList) {
   const visible = (flatList || []).filter(p => p.active !== 0 && p.active !== false);
   const groupMap = new Map();
@@ -1829,52 +2008,81 @@ function buildGroupedProducts(flatList) {
     if (Array.isArray(p.variants) && p.variants.length > 0) {
       const gid = `srv_${p.id}`;
       const cat = p.category || p.cat || "other";
-      const totalStock = p.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
-      groupMap.set(gid, {
-        id: gid, isGroup: true, isWholesale: cat === "other", name: p.name, modelCode: p.modelCode || p.name.toUpperCase(),
-        subTag: p.subTag || cat || "ITEM", category: cat,
-        coverImage: p.coverImage || p.cover_image || p.img || "", desc: p.desc || p.description || "",
-        price: Number(p.salePrice || p.sale_price || p.price || 0), stock: totalStock || Number(p.stock || 0),
-        actionWord: "เลือกกลิ่น",
-        variants: p.variants.map((v, i) => ({
+      const isWs = cat === "other" || String(p.sku || "").toUpperCase().startsWith("WS") || String(p.name || "").includes("ราคาส่ง");
+      const basePm = parsePriceMeta(p, 0);
+      const baseMinQty = resolveItemMinQty(p, isWs);
+      const variants = p.variants.map((v, i) => {
+        const vp = parsePriceMeta(v, basePm.price);
+        const vMin = resolveItemMinQty(v, isWs);
+        return {
           productId: v.productId || p.id, code: v.code || p.sku || `V${i + 1}`, name: v.name || "มาตรฐาน",
           color: v.color || guessFlavorColor(v.name, i), stock: Number(v.stock ?? 0),
-          price: Number(v.price ?? p.salePrice ?? p.sale_price ?? p.price ?? 0),
+          minQty: (v.minQty !== undefined || v.min_qty !== undefined) ? vMin : baseMinQty,
+          price: vp.price, normalPrice: vp.normalPrice, coinPrice: vp.coinPrice,
+          isPromo: vp.isPromo, discountPct: vp.discountPct,
           image: v.image || p.coverImage || p.cover_image || p.img || "", isNew: Boolean(v.isNew)
-        }))
+        };
+      });
+      const totalStock = variants.reduce((sum, v) => sum + v.stock, 0);
+      const hasPromo = basePm.isPromo || variants.some(v => v.isPromo);
+      const maxDiscountPct = Math.max(basePm.discountPct, ...variants.map(v => v.discountPct));
+      const minGroupQty = variants.length ? Math.min(...variants.map(v => v.minQty)) : baseMinQty;
+      groupMap.set(gid, {
+        id: gid, isGroup: true, isWholesale: isWs, name: p.name, modelCode: p.modelCode || p.name.toUpperCase(),
+        subTag: p.subTag || cat || "ITEM", category: cat,
+        coverImage: p.coverImage || p.cover_image || p.img || "", desc: p.desc || p.description || "",
+        price: basePm.price, normalPrice: basePm.normalPrice, coinPrice: basePm.coinPrice,
+        priceIsPromo: basePm.isPromo, hasPromo, maxDiscountPct, minQty: minGroupQty,
+        stock: totalStock || Number(p.stock || 0), actionWord: "เลือกกลิ่น", variants
       });
       continue;
     }
     const meta = detectModelMeta(p);
+    const isWs = Boolean(meta.isWholesale || meta.cat === "other" || p.category === "other");
+    const pm = parsePriceMeta(p, 0);
+    const vMinQty = resolveItemMinQty(p, isWs);
     if (!groupMap.has(meta.key)) {
       groupMap.set(meta.key, {
-        id: meta.key, isGroup: true, isWholesale: Boolean(meta.isWholesale || meta.cat === "other" || p.category === "other"),
+        id: meta.key, isGroup: true, isWholesale: isWs,
         name: meta.name, modelCode: meta.modelCode, subTag: meta.subTag,
         category: meta.cat || p.category || p.cat || "other",
         coverImage: meta.coverImage || p.coverImage || p.cover_image || p.img || "",
         desc: meta.desc || p.desc || p.description || "",
-        price: Number(p.salePrice || p.sale_price || p.price || 0), stock: 0,
-        actionWord: meta.actionWord || "เลือกกลิ่น", variants: []
+        price: pm.price, normalPrice: pm.normalPrice, coinPrice: pm.coinPrice,
+        priceIsPromo: pm.isPromo, hasPromo: pm.isPromo, maxDiscountPct: pm.discountPct,
+        minQty: vMinQty, stock: 0, actionWord: meta.actionWord || "เลือกกลิ่น", variants: []
       });
     }
     const g = groupMap.get(meta.key);
-    const vPrice = Number(p.salePrice || p.sale_price || p.price || 0);
     const vStock = Number(p.stock ?? 0);
     const flavorName = extractFlavorName(p.name, meta.name);
     const vImg = p.coverImage || p.cover_image || p.img || g.coverImage || "";
     g.stock += vStock;
-    if (g.price === 0 || (vPrice > 0 && vPrice < g.price)) g.price = vPrice;
+    if (vMinQty < g.minQty) g.minQty = vMinQty;
+    if (g.price === 0 || (pm.price > 0 && pm.price < g.price)) {
+      g.price = pm.price;
+      g.normalPrice = pm.normalPrice;
+      g.coinPrice = pm.coinPrice;
+      g.priceIsPromo = pm.isPromo;
+    }
+    if (pm.isPromo) g.hasPromo = true;
+    if (pm.discountPct > g.maxDiscountPct) g.maxDiscountPct = pm.discountPct;
     if (!g.coverImage && vImg) g.coverImage = vImg;
     g.variants.push({
       productId: p.id, code: p.sku || `SKU-${p.id}`, name: flavorName,
       color: guessFlavorColor(`${flavorName} ${p.sku || ""}`, g.variants.length),
-      stock: vStock, price: vPrice, image: vImg, desc: p.desc || p.description || "", isNew: Boolean(p.isNew)
+      stock: vStock, minQty: vMinQty, price: pm.price, normalPrice: pm.normalPrice, coinPrice: pm.coinPrice,
+      isPromo: pm.isPromo, discountPct: pm.discountPct,
+      image: vImg, desc: p.desc || p.description || "", isNew: Boolean(p.isNew)
     });
   }
   return Array.from(groupMap.values());
 }
 
-const CAT_LABELS = { all: "สินค้าทั้งหมด", disposable: "ใช้แล้วทิ้ง", device: "เครื่อง", pod: "หัว-แทงค์", other: "ตัวแทนจำหน่าย" };
+const CAT_LABELS = {
+  all: "สินค้าทั้งหมด", promo: "สินค้าโปรโมชั่น", disposable: "ใช้แล้วทิ้ง",
+  eliquid: "น้ำยา", device: "เครื่อง", pod: "หัว-แทงค์", other: "ตัวแทนจำหน่าย"
+};
 
 function applyTheme(theme) {
   const mode = theme === "dark" ? "dark" : "light";
@@ -1955,10 +2163,86 @@ const API_BASE = SITE_CFG.apiBase || "/api";
 let PRODUCTS = [];
 let GROUPED_PRODUCTS = [];
 let STORE_SETTINGS = {
-  storeOpen: true, announcement: "", promptpayId: "",
-  bankName: "ธนาคารกสิกรไทย (KBANK)", bankAccount: "123-4-56789-0",
-  bankAccountName: "Idont Smoke Shop", paypalEmail: "pay@idontsmoke.example"
+  storeOpen: true,
+  maintenanceMessage: "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก",
+  shipFee: 40,
+  freeShipMin: 800,
+  wholesaleMinQty: 10,
+  announcement: "",
+  promptpayId: "",
+  bankName: "ธนาคารกสิกรไทย (KBANK)",
+  bankAccount: "123-4-56789-0",
+  bankAccountName: "Idont Smoke Shop",
+  paypalEmail: "pay@idontsmoke.example"
 };
+let selectedQty = 1;
+
+function isStoreCurrentlyOpen() {
+  const v = STORE_SETTINGS.storeOpen;
+  return v !== false && v !== 0 && String(v).toLowerCase() !== "false" && String(v) !== "0";
+}
+
+function syncMaintenanceUI() {
+  const open = isStoreCurrentlyOpen();
+  const statusEl = document.getElementById("heroStatusText");
+  if (statusEl) statusEl.textContent = open ? "เปิดทำการปกติ" : "ปิดปรับปรุงชั่วคราว";
+  const ov = document.getElementById("maintenanceOverlay");
+  const desc = document.getElementById("maintDesc");
+  if (desc) {
+    const msg = String(STORE_SETTINGS.maintenanceMessage || "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก").trim();
+    desc.innerHTML = escHtml(msg).replace(/\n/g, "<br>");
+  }
+  if (ov) ov.classList.toggle("is-hidden", open);
+}
+
+function findCatalogVariant(productId, variantCode) {
+  for (const g of GROUPED_PRODUCTS) {
+    for (const v of g.variants) {
+      if (String(v.productId || g.id) === String(productId) && String(v.code || "") === String(variantCode || "")) {
+        return { group: g, variant: v };
+      }
+    }
+  }
+  for (const g of GROUPED_PRODUCTS) {
+    for (const v of g.variants) {
+      if (String(v.productId || g.id) === String(productId)) {
+        return { group: g, variant: v };
+      }
+    }
+  }
+  return null;
+}
+
+function syncCartWithCatalog() {
+  if (!GROUPED_PRODUCTS.length || !cart.length) return;
+  let changed = false;
+  cart = cart.map(item => {
+    const hit = findCatalogVariant(item.productId, item.variantCode);
+    if (!hit) return item;
+    const v = hit.variant;
+    const minQ = Math.max(1, Number(v.minQty || hit.group.minQty || 1));
+    const maxS = Math.max(0, Number(v.stock ?? 0));
+    let q = Math.floor(Number(item.qty) || minQ);
+    if (q < minQ) q = minQ;
+    if (maxS >= minQ && q > maxS) q = maxS;
+    if (item.minQty !== minQ || item.maxStock !== maxS || item.qty !== q || item.price !== v.price || item.coinPrice !== v.coinPrice) {
+      changed = true;
+    }
+    return {
+      ...item,
+      variantCode: item.variantCode || v.code,
+      price: Number(v.price ?? item.price ?? 0),
+      coinPrice: Number(v.coinPrice ?? v.price ?? item.coinPrice ?? item.price ?? 0),
+      minQty: minQ,
+      maxStock: maxS,
+      qty: q
+    };
+  });
+  if (changed) {
+    localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+    updateCartBadge();
+  }
+}
 let currentUser = null;
 let cart = JSON.parse(localStorage.getItem("ids_cart_v1") || "[]");
 let orders = [];
@@ -2186,7 +2470,8 @@ async function loadBootstrap(triggerPopup = true) {
     }
   } catch (e) {}
   GROUPED_PRODUCTS = buildGroupedProducts(PRODUCTS);
-  document.getElementById("heroStatusText").textContent = STORE_SETTINGS.storeOpen ? "เปิดทำการปกติ" : "ปิดปรับปรุงชั่วคราว";
+  syncCartWithCatalog();
+  syncMaintenanceUI();
   renderGrid();
 
   try {
@@ -2203,7 +2488,7 @@ async function loadBootstrap(triggerPopup = true) {
   } catch (e) {}
   syncUI();
 
-  if (triggerPopup) {
+  if (triggerPopup && isStoreCurrentlyOpen()) {
     setTimeout(() => openEventPopup(false), 380);
   }
 }
@@ -2287,7 +2572,11 @@ function renderGrid() {
   const grid = document.getElementById("productGrid");
   const titleEl = document.getElementById("sectionTitle");
   if (titleEl) titleEl.textContent = CAT_LABELS[activeCategory] || "สินค้าทั้งหมด";
-  const list = activeCategory === "all" ? GROUPED_PRODUCTS : GROUPED_PRODUCTS.filter(g => g.category === activeCategory);
+  const list = activeCategory === "all"
+    ? GROUPED_PRODUCTS
+    : activeCategory === "promo"
+      ? GROUPED_PRODUCTS.filter(g => g.hasPromo)
+      : GROUPED_PRODUCTS.filter(g => g.category === activeCategory);
   document.getElementById("sectionCount").textContent = `${list.length} รายการ`;
   if (!list.length) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;font-size:12.5px">ยังไม่มีสินค้าในหมวดนี้ (เพิ่มสินค้าได้จากหน้าแอดมิน)</div>`;
@@ -2298,28 +2587,36 @@ function renderGrid() {
     const stockNum = Number(g.stock || 0);
     const outClass = stockNum <= 0 ? "out" : "";
     const stockText = stockNum > 0 ? `พร้อมส่ง ${stockNum.toLocaleString()}` : "หมด";
-    const descLine = g.desc ? `${g.desc} (${vCount} ${g.actionWord === 'เลือกสี' ? 'สี' : 'กลิ่น'})` : `มี ${vCount} ตัวเลือกพร้อมส่ง`;
+    const minLabel = Number(g.minQty || 1) > 1 ? ` • ขั้นต่ำ ${Number(g.minQty)} ชิ้น` : "";
+    const descLine = g.desc ? `${g.desc}${minLabel} (${vCount} ${g.actionWord === "เลือกสี" ? "สี" : "กลิ่น"})` : `มี ${vCount} ตัวเลือกพร้อมส่ง${minLabel}`;
     const isWs = Boolean(g.isWholesale || g.category === "other");
-    /* แสดงอนิเมชั่นเปลวไฟเฉพาะหมวด "ทั้งหมด" (all) เท่านั้น */
     const wsClass = isWs ? (activeCategory === "all" ? "wholesale-card show-flame" : "wholesale-card") : "";
+    const ribbonText = `${Number(g.minQty || getDefaultWsMinQty())} ชิ้น+`;
     const ribbonHtml = isWs
-      ? `<div class="ws-ribbon-wrap" aria-hidden="true"><div class="ws-ribbon">${SVG_ICONS.flameMini}<span>10 ชิ้น+</span></div></div>`
+      ? `<div class="ws-ribbon-wrap" aria-hidden="true"><div class="ws-ribbon">${SVG_ICONS.flameMini}<span>${escHtml(ribbonText)}</span></div></div>`
       : "";
+    const promoBadgeHtml = g.hasPromo && g.maxDiscountPct > 0
+      ? `<span class="p-promo-badge">โปร -${g.maxDiscountPct}%</span>`
+      : "";
+    const priceHtml = g.priceIsPromo
+      ? `<div class="p-price-wrap"><span class="p-price-orig">฿${Number(g.normalPrice || 0).toLocaleString()}</span><span class="p-price promo">฿${Number(g.price || 0).toLocaleString()}</span></div>`
+      : `<div class="p-price-wrap"><span class="p-price">฿${Number(g.price || 0).toLocaleString()}</span></div>`;
     return `
-      <div class="p-card ${wsClass}" onclick="openProduct('${g.id}')">
+      <div class="p-card ${wsClass}" data-gid="${escHtml(g.id)}" onclick="openProduct(this.dataset.gid)">
         ${ribbonHtml}
         <div>
           <div class="p-visual">
-            <span class="p-sub-badge">${g.subTag}</span>
+            <span class="p-sub-badge">${escHtml(g.subTag)}</span>
             <span class="p-stock-mini ${outClass}">${stockText}</span>
-            ${g.coverImage ? `<img src="${g.coverImage}" alt="${g.name}" class="p-cover-img" loading="lazy" onerror="this.style.display='none'">` : SVG_ICONS.box}
+            ${promoBadgeHtml}
+            ${g.coverImage ? `<img src="${escHtml(g.coverImage)}" alt="${escHtml(g.name)}" class="p-cover-img" loading="lazy" onerror="this.style.display='none'">` : SVG_ICONS.box}
           </div>
-          <h3 class="p-title">${g.name}</h3>
-          <p class="p-desc">${descLine}</p>
+          <h3 class="p-title">${escHtml(g.name)}</h3>
+          <p class="p-desc">${escHtml(descLine)}</p>
         </div>
         <div class="p-foot">
-          <span class="p-price">฿${Number(g.price || 0).toLocaleString()}</span>
-          <button class="p-select-btn" type="button">${g.actionWord} (${vCount})</button>
+          ${priceHtml}
+          <button class="p-select-btn" type="button">${escHtml(g.actionWord)} (${vCount})</button>
         </div>
       </div>`;
   }).join("");
@@ -2328,10 +2625,62 @@ function renderGrid() {
 function openProduct(groupId) {
   currentProduct = GROUPED_PRODUCTS.find(g => String(g.id) === String(groupId));
   if (!currentProduct) return;
-  const firstInStock = currentProduct.variants.findIndex(v => v.stock > 0);
-  selectedVariantIdx = firstInStock >= 0 ? firstInStock : 0;
+  const firstOrderable = currentProduct.variants.findIndex(v => Number(v.stock ?? 0) >= Math.max(1, Number(v.minQty || currentProduct.minQty || 1)));
+  const firstInStock = currentProduct.variants.findIndex(v => Number(v.stock ?? 0) > 0);
+  selectedVariantIdx = firstOrderable >= 0 ? firstOrderable : (firstInStock >= 0 ? firstInStock : 0);
   updateProductModal();
   openModal("productModal");
+}
+
+function getActiveModalBounds() {
+  const g = currentProduct;
+  const v = g ? (g.variants[selectedVariantIdx] || g.variants[0]) : null;
+  const vStock = Math.max(0, Number(v?.stock ?? 0));
+  const minQty = Math.max(1, Math.floor(Number(v?.minQty || g?.minQty || 1)));
+  return { g, v, vStock, minQty };
+}
+
+function syncSheetQtyControls() {
+  const { v, vStock, minQty } = getActiveModalBounds();
+  const inputEl = document.getElementById("sheetQtyInput");
+  const minusEl = document.getElementById("sheetQtyMinus");
+  const plusEl = document.getElementById("sheetQtyPlus");
+  const hintEl = document.getElementById("sheetQtyHint");
+  const addBtn = document.getElementById("addToCartBtn");
+  if (!inputEl || !v) return;
+
+  const canOrder = vStock >= minQty && vStock > 0;
+  if (!canOrder) {
+    inputEl.value = "0";
+    inputEl.disabled = true;
+    minusEl.disabled = true;
+    plusEl.disabled = true;
+    if (vStock <= 0) {
+      hintEl.textContent = "สินค้าหมดชั่วคราว";
+      hintEl.className = "qty-bar-hint warn";
+      addBtn.disabled = true;
+      addBtn.textContent = `สินค้าหมด • ${v.name}`;
+    } else {
+      hintEl.textContent = `ต้องสั่งขั้นต่ำ ${minQty} ชิ้น (เหลือ ${vStock} ชิ้น)`;
+      hintEl.className = "qty-bar-hint warn";
+      addBtn.disabled = true;
+      addBtn.textContent = `สต็อกไม่ถึงขั้นต่ำ (${minQty} ชิ้น)`;
+    }
+    return;
+  }
+
+  selectedQty = Math.min(vStock, Math.max(minQty, Math.floor(Number(selectedQty) || minQty)));
+  inputEl.disabled = false;
+  inputEl.value = String(selectedQty);
+  minusEl.disabled = selectedQty <= minQty;
+  plusEl.disabled = selectedQty >= vStock;
+  hintEl.textContent = minQty > 1
+    ? `ขั้นต่ำ ${minQty.toLocaleString()} ชิ้น • สูงสุด ${vStock.toLocaleString()} ชิ้น`
+    : `คงเหลือ ${vStock.toLocaleString()} ชิ้น`;
+  hintEl.className = "qty-bar-hint";
+  addBtn.disabled = false;
+  const unitCoin = Number(v.coinPrice || v.price || currentProduct.price || 0);
+  addBtn.textContent = `เพิ่มลงตะกร้า ${selectedQty.toLocaleString()} ชิ้น • ฿${(unitCoin * selectedQty).toLocaleString()}`;
 }
 
 function updateProductModal() {
@@ -2340,18 +2689,47 @@ function updateProductModal() {
   const v = vars[selectedVariantIdx] || vars[0];
   const img = v.image || g.coverImage || "";
   const unitPrice = Number(v.price || g.price || 0);
-  const vStock = Number(v.stock ?? 0);
+  const unitNormal = Number(v.normalPrice || unitPrice);
+  const unitCoin = Number(v.coinPrice || unitPrice);
+  const vStock = Math.max(0, Number(v.stock ?? 0));
+  const minQty = Math.max(1, Math.floor(Number(v.minQty || g.minQty || 1)));
+
+  selectedQty = vStock >= minQty ? minQty : 0;
 
   document.getElementById("previewBox").style.background = `linear-gradient(135deg,${v.color}1c,${v.color}36)`;
   document.getElementById("previewRender").innerHTML = img
-    ? `<img src="${img}" alt="${v.name}" style="width:92px;height:92px;object-fit:cover;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,0.14)" onerror="this.style.display='none'">`
+    ? `<img src="${escHtml(img)}" alt="${escHtml(v.name)}" style="width:92px;height:92px;object-fit:cover;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,0.14)" onerror="this.style.display='none'">`
     : `<div style="width:82px;height:82px;border-radius:14px;background:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center">${SVG_ICONS.box}</div>`;
 
   document.getElementById("previewModel").textContent = g.modelCode || g.name;
   document.getElementById("previewFlavor").textContent = v.name;
   document.getElementById("previewCode").textContent = `รหัสกลิ่น: ${v.code}`;
-  document.getElementById("sheetPrice").textContent = `฿${unitPrice.toLocaleString()}`;
-  document.getElementById("sheetStock").textContent = vStock > 0 ? `สต็อก ${vStock} ชิ้น` : "สินค้าหมด";
+
+  const priceEl = document.getElementById("sheetPrice");
+  priceEl.textContent = `฿${unitPrice.toLocaleString()}`;
+  priceEl.style.color = v.isPromo ? "#e11d48" : "";
+
+  const origEl = document.getElementById("sheetOrigPrice");
+  const badgeEl = document.getElementById("sheetPromoBadge");
+  if (v.isPromo && unitNormal > unitPrice) {
+    origEl.textContent = `฿${unitNormal.toLocaleString()}`;
+    origEl.style.display = "inline";
+    badgeEl.textContent = `โปร -${v.discountPct}%`;
+    badgeEl.style.display = "inline-block";
+  } else {
+    origEl.style.display = "none";
+    badgeEl.style.display = "none";
+  }
+
+  const coinNote = document.getElementById("sheetCoinNote");
+  if (unitCoin !== unitPrice) {
+    coinNote.textContent = `ชำระด้วยคอยน์: ${unitCoin.toLocaleString()} คอยน์ / ชิ้น`;
+    coinNote.style.display = "block";
+  } else {
+    coinNote.style.display = "none";
+  }
+
+  document.getElementById("sheetStock").textContent = vStock > 0 ? `สต็อก ${vStock.toLocaleString()} ชิ้น` : "สินค้าหมด";
   document.getElementById("sheetStock").style.background = vStock > 0 ? "var(--primary-soft)" : "var(--danger-bg)";
   document.getElementById("sheetStock").style.color = vStock > 0 ? "var(--primary-dark)" : "var(--danger)";
   document.getElementById("sheetSub").textContent = v.desc || g.desc || "";
@@ -2360,61 +2738,275 @@ function updateProductModal() {
   document.getElementById("flavorGrid").innerHTML = vars.map((item, idx) => {
     const isOut = Number(item.stock ?? 0) <= 0;
     return `
-      <button type="button" class="f-btn ${idx === selectedVariantIdx ? 'active' : ''} ${isOut ? 'out' : ''}" onclick="selectedVariantIdx=${idx};updateProductModal()">
+      <button type="button" class="f-btn ${idx === selectedVariantIdx ? "active" : ""} ${isOut ? "out" : ""}" onclick="selectedVariantIdx=${idx};updateProductModal()">
         <span style="display:flex;align-items:center;gap:7px;min-width:0">
           <span class="f-dot" style="background:${item.color}"></span>
-          <span class="f-name">${idx + 1}. ${item.name}</span>
+          <span class="f-name">${idx + 1}. ${escHtml(item.name)}</span>
         </span>
         <span class="f-badges">
-          ${item.isNew ? '<span class="f-tag-new">NEW</span>' : ''}
-          ${isOut ? '<span class="f-tag-out">หมด</span>' : ''}
+          ${item.isPromo ? `<span class="f-tag-promo">-${item.discountPct}%</span>` : ""}
+          ${item.isNew ? '<span class="f-tag-new">NEW</span>' : ""}
+          ${isOut ? '<span class="f-tag-out">หมด</span>' : ""}
         </span>
       </button>`;
   }).join("");
 
+  const inputEl = document.getElementById("sheetQtyInput");
+  const minusEl = document.getElementById("sheetQtyMinus");
+  const plusEl = document.getElementById("sheetQtyPlus");
   const addBtn = document.getElementById("addToCartBtn");
-  if (vStock <= 0) {
-    addBtn.disabled = true; addBtn.textContent = `สินค้าหมด • ${v.name}`; addBtn.onclick = null;
-  } else {
-    addBtn.disabled = false; addBtn.textContent = `เพิ่มลงตะกร้า • ${v.name}`;
-    addBtn.onclick = () => {
-      const pid = v.productId || g.id;
-      const key = `${pid}_${v.code}`;
-      const found = cart.find(i => i.key === key);
-      if (found) found.qty += 1;
-      else cart.push({ key, productId: pid, name: g.name, variant: v.name, price: unitPrice, qty: 1 });
-      localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
-      updateCartBadge(); closeModal("productModal"); showToast(`เพิ่ม ${v.name} ลงตะกร้าแล้ว`);
-    };
-  }
+
+  minusEl.onclick = () => {
+    const b = getActiveModalBounds();
+    if (b.vStock < b.minQty) return;
+    selectedQty = Math.max(b.minQty, selectedQty - 1);
+    syncSheetQtyControls();
+  };
+  plusEl.onclick = () => {
+    const b = getActiveModalBounds();
+    if (b.vStock < b.minQty) return;
+    if (selectedQty >= b.vStock) return showToast(`สูงสุดตามสต็อก ${b.vStock.toLocaleString()} ชิ้น`);
+    selectedQty = Math.min(b.vStock, selectedQty + 1);
+    syncSheetQtyControls();
+  };
+  inputEl.onkeydown = blockNonDigitKey;
+  inputEl.oninput = () => {
+    const b = getActiveModalBounds();
+    if (b.vStock < b.minQty) { inputEl.value = "0"; return; }
+    const digits = inputEl.value.replace(/\D+/g, "");
+    if (inputEl.value !== digits) inputEl.value = digits;
+    if (digits === "") return;
+    let num = parseInt(digits, 10);
+    if (num > b.vStock) {
+      num = b.vStock;
+      inputEl.value = String(num);
+      showToast(`สั่งได้สูงสุดตามสต็อก ${b.vStock.toLocaleString()} ชิ้น`);
+    }
+    selectedQty = num;
+    minusEl.disabled = num <= b.minQty;
+    plusEl.disabled = num >= b.vStock;
+    const unitC = Number(b.v.coinPrice || b.v.price || b.g.price || 0);
+    if (num >= b.minQty) {
+      addBtn.disabled = false;
+      addBtn.textContent = `เพิ่มลงตะกร้า ${num.toLocaleString()} ชิ้น • ฿${(unitC * num).toLocaleString()}`;
+    } else {
+      addBtn.textContent = `ขั้นต่ำ ${b.minQty.toLocaleString()} ชิ้น`;
+    }
+  };
+  inputEl.onblur = () => {
+    const b = getActiveModalBounds();
+    if (b.vStock < b.minQty) return;
+    const raw = inputEl.value.replace(/\D+/g, "");
+    let num = raw === "" ? b.minQty : parseInt(raw, 10);
+    if (!Number.isFinite(num) || num < b.minQty) {
+      num = b.minQty;
+      if (b.minQty > 1) showToast(`สั่งซื้อขั้นต่ำ ${b.minQty.toLocaleString()} ชิ้น`);
+    } else if (num > b.vStock) {
+      num = b.vStock;
+      showToast(`สั่งได้สูงสุดตามสต็อก ${b.vStock.toLocaleString()} ชิ้น`);
+    }
+    selectedQty = num;
+    syncSheetQtyControls();
+  };
+
+  syncSheetQtyControls();
+
+  addBtn.onclick = () => {
+    const b = getActiveModalBounds();
+    if (b.vStock <= 0) return showToast("สินค้าหมด");
+    if (b.vStock < b.minQty) return showToast(`สต็อกไม่ถึงขั้นต่ำ ${b.minQty} ชิ้น`);
+    const raw = inputEl.value.replace(/\D+/g, "");
+    let qtyToAdd = raw === "" ? b.minQty : parseInt(raw, 10);
+    if (!Number.isFinite(qtyToAdd) || qtyToAdd < b.minQty) {
+      selectedQty = b.minQty;
+      syncSheetQtyControls();
+      return showToast(`ต้องสั่งซื้อขั้นต่ำ ${b.minQty.toLocaleString()} ชิ้น`);
+    }
+    if (qtyToAdd > b.vStock) {
+      qtyToAdd = b.vStock;
+      selectedQty = b.vStock;
+      syncSheetQtyControls();
+      return showToast(`สั่งได้สูงสุดตามสต็อก ${b.vStock.toLocaleString()} ชิ้น`);
+    }
+    const pid = b.v.productId || b.g.id;
+    const key = `${pid}_${b.v.code}`;
+    const found = cart.find(i => i.key === key);
+    if (found) {
+      if (found.qty + qtyToAdd > b.vStock) {
+        const remain = Math.max(0, b.vStock - found.qty);
+        return showToast(remain > 0
+          ? `ในตะกร้ามีอยู่ ${found.qty.toLocaleString()} ชิ้น (เพิ่มได้อีก ${remain.toLocaleString()} ชิ้น)`
+          : `ในตะกร้าครบตามสต็อก ${b.vStock.toLocaleString()} ชิ้นแล้ว`);
+      }
+      found.qty += qtyToAdd;
+      found.minQty = b.minQty;
+      found.maxStock = b.vStock;
+      found.price = unitPrice;
+      found.coinPrice = unitCoin;
+    } else {
+      cart.push({
+        key, productId: pid, variantCode: b.v.code, name: b.g.name, variant: b.v.name,
+        price: unitPrice, coinPrice: unitCoin, minQty: b.minQty, maxStock: b.vStock, qty: qtyToAdd
+      });
+    }
+    localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+    updateCartBadge();
+    closeModal("productModal");
+    showToast(`เพิ่ม ${b.v.name} x${qtyToAdd.toLocaleString()} ลงตะกร้าแล้ว`);
+  };
 }
 
 function updateCartBadge() {
-  const qty = cart.reduce((s, i) => s + i.qty, 0);
+  const qty = cart.reduce((s, i) => s + Number(i.qty || 0), 0);
   document.getElementById("cartCount").textContent = qty;
   const nb = document.getElementById("navCartBadge");
   nb.textContent = qty; nb.classList.toggle("show", qty > 0);
 }
 
+function getCartItemBounds(item) {
+  const hit = findCatalogVariant(item.productId, item.variantCode);
+  const minQty = Math.max(1, Math.floor(Number(hit?.variant?.minQty ?? hit?.group?.minQty ?? item.minQty ?? 1)));
+  const maxStock = Math.max(0, Math.floor(Number(hit?.variant?.stock ?? item.maxStock ?? 9999)));
+  return { minQty, maxStock };
+}
+
 function renderCart() {
+  syncCartWithCatalog();
   const listEl = document.getElementById("cartList");
+  const subEl = document.getElementById("cartSubtotal");
+  const shipEl = document.getElementById("cartShipFee");
+  const hintEl = document.getElementById("cartFreeShipHint");
+  const totalEl = document.getElementById("cartTotal");
   syncCartAddressView();
   if (!cart.length) {
     listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
-    document.getElementById("cartTotal").textContent = "฿0"; return;
+    if (subEl) subEl.textContent = "฿0";
+    if (shipEl) { shipEl.textContent = "฿0"; shipEl.style.color = ""; }
+    if (hintEl) hintEl.style.display = "none";
+    totalEl.textContent = "฿0";
+    return;
   }
-  listEl.innerHTML = cart.map((item, i) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-      <div><div style="font-size:13px;font-weight:800">${item.name}</div><div style="font-size:12px;color:var(--muted)">${item.variant} • ฿${item.price}</div></div>
-      <div style="display:flex;align-items:center;gap:8px"><button class="p-select-btn" onclick="chgQty(${i},-1)">-</button><b>${item.qty}</b><button class="p-select-btn" onclick="chgQty(${i},1)">+</button></div>
-    </div>`).join("");
-  document.getElementById("cartTotal").textContent = `฿${cart.reduce((s,i)=>s+i.price*i.qty,0).toLocaleString()}`;
+  const subtotal = cart.reduce((s, i) => s + Number(i.coinPrice ?? i.price ?? 0) * Number(i.qty || 0), 0);
+  const baseShip = Math.max(0, Number(STORE_SETTINGS.shipFee ?? 40));
+  const freeMin = Math.max(0, Number(STORE_SETTINGS.freeShipMin ?? 0));
+  const shipFee = (freeMin > 0 && subtotal >= freeMin) ? 0 : baseShip;
+  const grandTotal = subtotal + shipFee;
+
+  listEl.innerHTML = cart.map((item, i) => {
+    const unit = Number(item.coinPrice ?? item.price ?? 0);
+    const { minQty, maxStock } = getCartItemBounds(item);
+    const curQty = Math.max(minQty, Math.floor(Number(item.qty) || minQty));
+    const metaNote = minQty > 1
+      ? `ขั้นต่ำ ${minQty.toLocaleString()} • เหลือ ${maxStock.toLocaleString()}`
+      : `เหลือ ${maxStock.toLocaleString()} ชิ้น`;
+    const isStockLow = maxStock < minQty;
+    return `
+      <div class="cart-item-row">
+        <div class="cart-item-info">
+          <div style="font-size:13px;font-weight:800">${escHtml(item.name)}</div>
+          <div style="font-size:11.5px;color:var(--muted)">${escHtml(item.variant)} • ฿${unit.toLocaleString()}</div>
+          <div style="font-size:10.5px;color:${isStockLow ? "var(--danger)" : "var(--muted)"};margin-top:2px">${metaNote}</div>
+        </div>
+        <div class="cart-item-controls">
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn compact" ${curQty <= minQty || isStockLow ? "disabled" : ""} onclick="chgQty(${i},-1)" aria-label="ลดจำนวน">−</button>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input compact" value="${curQty}" ${isStockLow ? "disabled" : ""} onkeydown="return blockNonDigitKey(event)" oninput="onCartQtyInput(${i}, this)" onblur="commitCartQty(${i}, this)" aria-label="จำนวน ${escHtml(item.variant)}">
+            <button type="button" class="qty-btn compact" ${curQty >= maxStock || isStockLow ? "disabled" : ""} onclick="chgQty(${i},1)" aria-label="เพิ่มจำนวน">+</button>
+          </div>
+          <button type="button" class="cart-del-btn" onclick="removeCartItem(${i})">ลบรายการ</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  if (subEl) subEl.textContent = `฿${subtotal.toLocaleString()}`;
+  if (shipEl) {
+    shipEl.textContent = shipFee === 0 ? "ส่งฟรี" : `฿${shipFee.toLocaleString()}`;
+    shipEl.style.color = shipFee === 0 ? "var(--success)" : "";
+  }
+  if (hintEl) {
+    if (freeMin > 0 && subtotal < freeMin) {
+      hintEl.textContent = `ซื้อเพิ่มอีก ฿${(freeMin - subtotal).toLocaleString()} ส่งฟรี`;
+      hintEl.style.display = "block";
+    } else {
+      hintEl.style.display = "none";
+    }
+  }
+  totalEl.textContent = `฿${grandTotal.toLocaleString()}`;
 }
-function chgQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1); localStorage.setItem("ids_cart_v1", JSON.stringify(cart)); updateCartBadge(); renderCart(); }
+
+function chgQty(i, d) {
+  const item = cart[i]; if (!item) return;
+  const { minQty, maxStock } = getCartItemBounds(item);
+  if (maxStock < minQty) return showToast(`สต็อกไม่ถึงขั้นต่ำ ${minQty.toLocaleString()} ชิ้น`);
+  let next = Math.floor(Number(item.qty) || minQty) + d;
+  if (next < minQty) {
+    next = minQty;
+    showToast(minQty > 1 ? `สั่งซื้อขั้นต่ำ ${minQty.toLocaleString()} ชิ้น` : "จำนวนต่ำสุดคือ 1 ชิ้น (กดลบรายการหากไม่ต้องการ)");
+  }
+  if (next > maxStock) {
+    next = maxStock;
+    showToast(`สั่งได้สูงสุดตามสต็อก ${maxStock.toLocaleString()} ชิ้น`);
+  }
+  item.qty = next;
+  item.minQty = minQty;
+  item.maxStock = maxStock;
+  localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+
+function onCartQtyInput(i, el) {
+  const item = cart[i]; if (!item) return;
+  const { maxStock } = getCartItemBounds(item);
+  const digits = el.value.replace(/\D+/g, "");
+  if (el.value !== digits) el.value = digits;
+  if (digits === "") return;
+  const num = parseInt(digits, 10);
+  if (num > maxStock) {
+    el.value = String(maxStock);
+    showToast(`สั่งได้สูงสุดตามสต็อก ${maxStock.toLocaleString()} ชิ้น`);
+  }
+}
+
+function commitCartQty(i, el) {
+  const item = cart[i]; if (!item) return;
+  const { minQty, maxStock } = getCartItemBounds(item);
+  if (maxStock < minQty) { renderCart(); return; }
+  const digits = el.value.replace(/\D+/g, "");
+  let num = digits === "" ? minQty : parseInt(digits, 10);
+  if (!Number.isFinite(num) || num < minQty) {
+    num = minQty;
+    showToast(minQty > 1 ? `สั่งซื้อขั้นต่ำ ${minQty.toLocaleString()} ชิ้น` : "จำนวนต่ำสุดคือ 1 ชิ้น");
+  } else if (num > maxStock) {
+    num = maxStock;
+    showToast(`สั่งได้สูงสุดตามสต็อก ${maxStock.toLocaleString()} ชิ้น`);
+  }
+  item.qty = num;
+  item.minQty = minQty;
+  item.maxStock = maxStock;
+  localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+
+function removeCartItem(i) {
+  cart.splice(i, 1);
+  localStorage.setItem("ids_cart_v1", JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
 
 document.getElementById("checkoutBtn").onclick = async () => {
+  if (!isStoreCurrentlyOpen()) return showToast(STORE_SETTINGS.maintenanceMessage || "ร้านปิดปรับปรุงชั่วคราว");
   if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนสั่งซื้อ"); }
   if (!cart.length) return;
+  syncCartWithCatalog();
+  for (const item of cart) {
+    const { minQty, maxStock } = getCartItemBounds(item);
+    const q = Math.floor(Number(item.qty) || 0);
+    if (q < minQty) { renderCart(); return showToast(`${item.name} (${item.variant}) ต้องสั่งขั้นต่ำ ${minQty} ชิ้น`); }
+    if (q > maxStock) { renderCart(); return showToast(`สต็อก ${item.name} (${item.variant}) เหลือ ${maxStock} ชิ้น`); }
+  }
   const editForm = document.getElementById("cartAddrEditForm");
   let saved = getSavedAddress();
   if (editForm && !editForm.classList.contains("hidden")) {
@@ -2433,7 +3025,7 @@ document.getElementById("checkoutBtn").onclick = async () => {
   });
   const data = await res.json();
   if (!data.ok) return showToast(data.error || "สั่งซื้อไม่สำเร็จ");
-  cart = []; localStorage.setItem("ids_cart_v1", "[]");
+  cart = []; localStorage.setItem("ids_cart_v1", "[]"); updateCartBadge();
   closeModal("cartModal"); await loadBootstrap(false); switchBottomTab("orders");
   showToast(`สั่งซื้อ ${data.orderId} เรียบร้อย`);
 };
