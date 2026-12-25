@@ -151,7 +151,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .price-line{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
 .price-strike{text-decoration:line-through;opacity:.62}
 .price-promo{color:#fda4af;font-weight:700}
-.prod-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(244,244,245,0.1);font-size:.74rem;font-weight:700;color:var(--primary-soft);margin-top:4px}
+.prod-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(244,244,245,0.1);font-size:.75rem;font-weight:700;color:var(--primary-soft);margin-top:6px}
+.prod-group-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
 @media(min-width:900px){
   .app-layout{grid-template-columns:minmax(0,1fr) 250px}
   .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -203,7 +204,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             <div class="glass kpi-card"><span>คอยน์ในระบบ</span><strong id="kpiCoins" style="color:var(--sky)">0 คอยน์</strong></div>
           </div>
           <nav class="nav-tabs">
-            <button type="button" class="tab-btn active" data-tab="products">สินค้า</button>
+            <button type="button" class="tab-btn active" data-tab="products">เพิ่ม/แก้ไขสินค้า</button>
+            <button type="button" class="tab-btn" data-tab="stock">สต็อคหน้าร้าน</button>
             <button type="button" class="tab-btn" data-tab="orders">ออเดอร์ &amp; จัดส่ง</button>
             <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; Give คอยน์</button>
             <button type="button" class="tab-btn" data-tab="history">ประวัติ ซื้อ/เติมเงิน</button>
@@ -212,12 +214,15 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
         </div>
 
         <div class="content-scroll">
-          <!-- TAB: PRODUCTS -->
+          <!-- TAB: ADD / EDIT PRODUCT -->
           <div id="tab-products" class="grid">
             <div class="glass panel">
               <div class="panel-head">
                 <h2 id="prodFormTitle">เพิ่มสินค้าใหม่</h2>
-                <button type="button" class="btn ghost xs hidden" id="cancelEditBtn">ยกเลิกการแก้ไข</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn ghost xs" onclick="switchTab('stock')">ดูสต็อคหน้าร้าน →</button>
+                  <button type="button" class="btn ghost xs hidden" id="cancelEditBtn">ยกเลิกการแก้ไข</button>
+                </div>
               </div>
               <div class="form-grid">
                 <div class="field"><label>ชื่อสินค้า</label><input id="pName" placeholder="เช่น Marbo Bar 10K"></div>
@@ -246,7 +251,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                 <div class="field">
                   <label>ราคาโปรโมชั่น (บาท)</label>
                   <input type="number" id="pSalePrice" placeholder="เว้นว่างถ้าไม่มีโปร">
-                  <span class="field-hint">ถ้าต่ำกว่าราคาขายจริง จะแสดงราคาโปรทั้งในหมวดหลักและหมวด <b>สินค้าโปรโมชั่น</b> อัตโนมัติ</span>
+                  <span class="field-hint">ถ้าต่ำกว่าราคาขายจริง จะแสดงราคาโปรทั้งในประเภทย่อยของตัวเองและแท็บ <b>สินค้าโปรโมชั่น</b> อัตโนมัติ</span>
                 </div>
                 <div class="field"><label>ราคาคอยน์ (เว้นว่าง = เท่าราคาที่ขายจริง)</label><input type="number" id="pCoinPrice" placeholder="320"></div>
                 <div class="field"><label>สต็อก</label><input type="number" id="pStock" min="0" value="20"></div>
@@ -263,9 +268,19 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               </div>
               <div class="msg" id="prodMsg"></div>
             </div>
+          </div>
+
+          <!-- TAB: STOREFRONT STOCK -->
+          <div id="tab-stock" class="grid hidden">
             <div class="glass panel">
-              <div class="panel-head"><h2 id="prodListTitle">รายการสินค้า</h2><input id="prodSearch" placeholder="ค้นหาชื่อสินค้า, SKU..." style="max-width:240px;min-height:34px;font-size:.76rem"></div>
-              <div class="status-tabs" id="prodCatTabs"></div>
+              <div class="panel-head">
+                <h2 id="prodListTitle">สต็อคหน้าร้าน</h2>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input id="prodSearch" placeholder="ค้นหาชื่อสินค้า, SKU..." style="max-width:220px;min-height:34px;font-size:.76rem">
+                  <button type="button" class="btn accent xs" onclick="goAddNewProd()">+ เพิ่มสินค้า</button>
+                </div>
+              </div>
+              <div class="status-tabs" id="prodTypeTabs"></div>
               <div class="list" id="prodList"></div>
             </div>
           </div>
@@ -400,19 +415,21 @@ const CATEGORIES = [
   { key: "device", label: "เครื่อง", sub: "Device / Kit", color: "#a78bfa" },
   { key: "other", label: "ราคาตัวแทน", sub: "Wholesale / Others", color: "#fbbf24" }
 ];
-const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c.label]));
 const PRODUCT_TYPES = {
   disposable: [
-    { key: "marbo_10k", label: "Marbo Bar 10K", sub: "mbar_10k/", cover: "img/cover_10k.PNG", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
-    { key: "marbo_9k", label: "Marbo Bar 9K", sub: "mbar_9k/", cover: "img/cover_9k.PNG", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
+    { key: "marbo_10k", label: "Marbo Bar 10K", short: "10K", sub: "mbar_10k/", cover: "img/cover_10k.PNG", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
+    { key: "marbo_9k", label: "Marbo Bar 9K", short: "9K", sub: "mbar_9k/", cover: "img/cover_9k.PNG", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
   ],
-  pod: [{ key: "mswitch_pod", label: "M Switch Pod", sub: "mswitch_pod/", cover: "img/cover_pod.PNG", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }],
-  device: [{ key: "mswitch_kit", label: "M Switch Kit", sub: "mswitch_kit/", cover: "img/cover_kit.PNG", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }],
+  pod: [{ key: "mswitch_pod", label: "M Switch Pod", short: "Switch Pod", sub: "mswitch_pod/", cover: "img/cover_pod.PNG", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }],
+  device: [{ key: "mswitch_kit", label: "M Switch Kit", short: "Switch Kit", sub: "mswitch_kit/", cover: "img/cover_kit.PNG", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }],
   other: [
-    { key: "marbo_10k_wholesale", label: "10K ราคาส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_10k.PNG", prefix: "WS10K", color: "#fbbf24", defaultPrice: 250, defaultOrig: 320 },
-    { key: "marbo_9k_wholesale", label: "9K ราคาส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_9k.PNG", prefix: "WS9K", color: "#f59e0b", defaultPrice: 220, defaultOrig: 290 }
+    { key: "marbo_10k_wholesale", label: "10K ราคาส่ง", short: "10K ส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_10k.PNG", prefix: "WS10K", color: "#fbbf24", defaultPrice: 250, defaultOrig: 320 },
+    { key: "marbo_9k_wholesale", label: "9K ราคาส่ง", short: "9K ส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_9k.PNG", prefix: "WS9K", color: "#f59e0b", defaultPrice: 220, defaultOrig: 290 }
   ]
 };
+const ALL_TYPE_LIST = Object.entries(PRODUCT_TYPES).flatMap(([cat, arr]) => arr.map(t => ({ ...t, cat })));
+const TYPE_MAP = Object.fromEntries(ALL_TYPE_LIST.map(t => [t.key, t]));
+
 const FLAVOR_PRESETS = {
   marbo_10k: [
     { name: "All Berry (รวมเบอร์รี่)", sku: "MBAR10K-ALL-BERRY", img: "mbar_10k/mbar10k_all_berry.png", color: "#c084fc" },
@@ -453,7 +470,7 @@ let allOrders = [];
 let allMembers = [];
 let allWalletLogs = [];
 let editingProdId = null;
-let activeProdCatFilter = "ALL";
+let activeProdTypeFilter = "ALL";
 let activeOrderFilter = "ALL";
 let activeHistoryFilter = "ALL";
 let adminEvents = [{ isPrimary: true, title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "", image: "", link: "https://idont-smoke.pages.dev" }];
@@ -466,6 +483,31 @@ function isPromoProd(p) {
   const sale = Number(p.sale_price ?? regular);
   return regular > 0 && sale > 0 && sale < regular;
 }
+function detectProdType(p) {
+  if (p.type && TYPE_MAP[p.type]) return p.type;
+  const sku = String(p.sku || "").toUpperCase();
+  const name = String(p.name || "").toLowerCase();
+  const img = String(p.cover_image || "").toLowerCase();
+  const cat = String(p.category || "").toLowerCase();
+
+  if (sku.startsWith("WS10K") || ((cat === "other" || name.includes("ราคาส่ง")) && (name.includes("10k") || img.includes("10k")))) return "marbo_10k_wholesale";
+  if (sku.startsWith("WS9K") || ((cat === "other" || name.includes("ราคาส่ง")) && (name.includes("9k") || img.includes("9k")))) return "marbo_9k_wholesale";
+  if (sku.startsWith("MBAR10K") || name.includes("10k") || img.includes("mbar_10k")) return "marbo_10k";
+  if (sku.startsWith("MBAR9K") || name.includes("9k") || img.includes("mbar_9k")) return "marbo_9k";
+  if (sku.startsWith("MSWPOD") || cat === "pod" || img.includes("mswitch_pod") || name.includes("switch pod")) return "mswitch_pod";
+  if (sku.startsWith("MSWKIT") || cat === "device" || img.includes("mswitch_kit") || name.includes("switch kit")) return "mswitch_kit";
+  return "other_misc";
+}
+function getTypeLabel(key) {
+  return TYPE_MAP[key]?.short || TYPE_MAP[key]?.label || "อื่นๆ";
+}
+function getTypeFullLabel(key) {
+  return TYPE_MAP[key]?.label || "อื่นๆ";
+}
+function getTypeColor(key) {
+  return TYPE_MAP[key]?.color || "#a1a1aa";
+}
+
 function showAdminToast(msg) {
   const t = $("pwaToast"); if (!t) return;
   t.textContent = msg; t.classList.add("show");
@@ -483,6 +525,20 @@ function syncStoreSwitchUI() {
   $("storeStatusSub").textContent = isOpen ? "ร้านเปิดให้บริการปกติ" : "ร้านปิดปรับปรุงชั่วคราว";
 }
 
+function switchTab(tabKey) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabKey));
+  ["products","stock","orders","coins","history","settings"].forEach(k => {
+    const el = $(`tab-${k}`);
+    if (el) el.classList.toggle("hidden", k !== tabKey);
+  });
+  if (tabKey === "stock") renderProdList();
+  if (tabKey === "history") renderHistoryList();
+  const sc = document.querySelector(".content-scroll");
+  if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.switchTab = switchTab;
+window.goAddNewProd = () => { resetProdForm(); switchTab("products"); };
+
 async function apiFetch(path, opts = {}) {
   const method = (opts.method || "GET").toUpperCase();
   const sep = path.includes("?") ? "&" : "?";
@@ -496,12 +552,7 @@ async function apiFetch(path, opts = {}) {
   return fetch(url, { credentials: "include", cache: "no-store", ...opts, headers });
 }
 
-document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  ["products","orders","coins","history","settings"].forEach(k => $(`tab-${k}`).classList.toggle("hidden", k !== btn.dataset.tab));
-  if (btn.dataset.tab === "history") renderHistoryList();
-});
+document.querySelectorAll(".tab-btn").forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
 document.querySelectorAll("#orderStatusTabs .status-tab").forEach(btn => btn.onclick = () => {
   document.querySelectorAll("#orderStatusTabs .status-tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active"); activeOrderFilter = btn.dataset.status; renderOrderList();
@@ -610,19 +661,24 @@ $("clearPromoBtn").onclick = () => {
   showAdminToast("ล้างราคาโปรแล้ว กด \"อัปเดตสินค้า\" เพื่อบันทึก");
 };
 
-function renderProdCatTabs() {
-  const box = $("prodCatTabs"); if (!box) return;
-  const counts = { ALL: allProds.length, PROMO: allProds.filter(isPromoProd).length };
-  CATEGORIES.forEach(c => { counts[c.key] = allProds.filter(p => (p.category || "disposable") === c.key).length; });
+function renderProdTypeTabs() {
+  const box = $("prodTypeTabs"); if (!box) return;
+  const counts = { ALL: allProds.length, PROMO: allProds.filter(isPromoProd).length, other_misc: 0 };
+  ALL_TYPE_LIST.forEach(t => { counts[t.key] = 0; });
+  allProds.forEach(p => {
+    const tk = detectProdType(p);
+    counts[tk] = (counts[tk] || 0) + 1;
+  });
 
   const tabs = [
     { key: "ALL", label: "ทั้งหมด", count: counts.ALL },
     { key: "PROMO", label: "สินค้าโปรโมชั่น", count: counts.PROMO, promo: true },
-    ...CATEGORIES.map(c => ({ key: c.key, label: c.label, count: counts[c.key] }))
+    ...ALL_TYPE_LIST.map(t => ({ key: t.key, label: t.short || t.label, count: counts[t.key] || 0 })),
+    ...(counts.other_misc > 0 ? [{ key: "other_misc", label: "อื่นๆ", count: counts.other_misc }] : [])
   ];
-  box.innerHTML = tabs.map(t => `<button type="button" class="status-tab ${t.promo ? 'promo-tab' : ''} ${activeProdCatFilter === t.key ? 'active' : ''}" onclick="setProdCatFilter('${t.key}')">${esc(t.label)} <span class="cnt">${t.count}</span></button>`).join("");
+  box.innerHTML = tabs.map(t => `<button type="button" class="status-tab ${t.promo ? 'promo-tab' : ''} ${activeProdTypeFilter === t.key ? 'active' : ''}" onclick="setProdTypeFilter('${t.key}')">${esc(t.label)} <span class="cnt">${t.count}</span></button>`).join("");
 }
-window.setProdCatFilter = key => { activeProdCatFilter = key; renderProdCatTabs(); renderProdList(); };
+window.setProdTypeFilter = key => { activeProdTypeFilter = key; renderProdTypeTabs(); renderProdList(); };
 
 function buildProdItemHtml(p) {
   const st = Number(p.stock ?? 0);
@@ -631,7 +687,8 @@ function buildProdItemHtml(p) {
   const sale = Number(p.sale_price ?? regular);
   const promo = isPromoProd(p);
   const cp = Number(p.coin_price || (promo ? sale : regular));
-  const catLabel = CAT_MAP[p.category || "disposable"] || (p.category || "-");
+  const tk = detectProdType(p);
+  const typeLabel = getTypeLabel(tk);
   const discountPct = promo ? Math.round(((regular - sale) / regular) * 100) : 0;
 
   return `<div class="item ${promo ? 'promo-item' : ''}" style="${out?'opacity:.76':''}">
@@ -642,7 +699,7 @@ function buildProdItemHtml(p) {
       <div style="min-width:0">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <b>${esc(p.name)}</b>
-          <span class="pill muted">${esc(catLabel)}</span>
+          <span class="pill muted">${esc(typeLabel)}</span>
           <span class="pill sky">${esc(p.sku || '-')}</span>
           ${promo ? `<span class="pill promo">โปร -${discountPct}%</span>` : ''}
           ${out ? '<span class="pill red">หมด</span>' : `<span class="pill">สต็อก ${st}</span>`}
@@ -663,42 +720,41 @@ function buildProdItemHtml(p) {
 }
 
 function renderProdList() {
-  renderProdCatTabs();
+  renderProdTypeTabs();
   const q = ($("prodSearch").value || "").trim().toLowerCase();
   const list = allProds.filter(p => {
-    const cat = p.category || "disposable";
-    const matchCat = activeProdCatFilter === "ALL"
-      || (activeProdCatFilter === "PROMO" && isPromoProd(p))
-      || cat === activeProdCatFilter;
-    if (!matchCat) return false;
+    const tk = detectProdType(p);
+    const matchType = activeProdTypeFilter === "ALL"
+      || (activeProdTypeFilter === "PROMO" && isPromoProd(p))
+      || tk === activeProdTypeFilter;
+    if (!matchType) return false;
     if (!q) return true;
-    return `${p.name} ${p.sku} ${cat} ${CAT_MAP[cat] || ""}`.toLowerCase().includes(q);
+    return `${p.name} ${p.sku} ${getTypeFullLabel(tk)} ${getTypeLabel(tk)}`.toLowerCase().includes(q);
   });
 
-  const filterTitle = activeProdCatFilter === "ALL"
+  const filterTitle = activeProdTypeFilter === "ALL"
     ? "ทั้งหมด"
-    : activeProdCatFilter === "PROMO"
+    : activeProdTypeFilter === "PROMO"
       ? "สินค้าโปรโมชั่น"
-      : (CAT_MAP[activeProdCatFilter] || activeProdCatFilter);
-  $("prodListTitle").textContent = `รายการสินค้า • ${filterTitle} (${list.length})`;
+      : getTypeFullLabel(activeProdTypeFilter);
+  $("prodListTitle").textContent = `สต็อคหน้าร้าน • ${filterTitle} (${list.length})`;
 
   if (!list.length) {
-    $("prodList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:22px;font-size:.82rem">ไม่พบสินค้าในหมวดนี้</div>`;
+    $("prodList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:22px;font-size:.82rem">ไม่พบสินค้าในประเภทนี้</div>`;
     return;
   }
 
-  if (activeProdCatFilter === "ALL" && !q) {
+  if (activeProdTypeFilter === "ALL" && !q) {
     const sections = [];
-    CATEGORIES.forEach(c => {
-      const items = list.filter(p => (p.category || "disposable") === c.key);
+    ALL_TYPE_LIST.forEach(t => {
+      const items = list.filter(p => detectProdType(p) === t.key);
       if (!items.length) return;
-      sections.push(`<div class="prod-group-head"><span>${esc(c.label)} <small style="color:var(--muted);font-weight:500">(${esc(c.sub)})</small></span><span class="pill muted">${items.length} รายการ</span></div>`);
+      sections.push(`<div class="prod-group-head"><span><span class="prod-group-dot" style="background:${t.color}"></span>${esc(t.label)} <small style="color:var(--muted);font-weight:500">(${esc(t.short)})</small></span><span class="pill muted">${items.length} รายการ</span></div>`);
       sections.push(items.map(buildProdItemHtml).join(""));
     });
-    const knownKeys = new Set(CATEGORIES.map(c => c.key));
-    const others = list.filter(p => !knownKeys.has(p.category || "disposable"));
+    const others = list.filter(p => detectProdType(p) === "other_misc");
     if (others.length) {
-      sections.push(`<div class="prod-group-head"><span>อื่นๆ</span><span class="pill muted">${others.length} รายการ</span></div>`);
+      sections.push(`<div class="prod-group-head"><span><span class="prod-group-dot" style="background:#a1a1aa"></span>อื่นๆ</span><span class="pill muted">${others.length} รายการ</span></div>`);
       sections.push(others.map(buildProdItemHtml).join(""));
     }
     $("prodList").innerHTML = sections.join("");
@@ -714,7 +770,11 @@ window.editProd = id => {
   const regular = Number(p.price ?? p.sale_price ?? 0);
   const sale = Number(p.sale_price ?? regular);
   const promo = isPromoProd(p);
-  $("pName").value = p.name || ""; $("pSku").value = p.sku || ""; $("pCat").value = p.category || "disposable";
+  const detectedType = detectProdType(p);
+  const typeObj = TYPE_MAP[detectedType];
+  $("pName").value = p.name || ""; $("pSku").value = p.sku || "";
+  $("pCat").value = p.category || typeObj?.cat || "disposable";
+  if (typeObj) $("pType").value = typeObj.key;
   $("pOrigPrice").value = regular || "";
   $("pSalePrice").value = promo ? sale : "";
   $("pCoinPrice").value = p.coin_price || (promo ? sale : regular) || "";
@@ -722,7 +782,7 @@ window.editProd = id => {
   $("pDesc").value = p.description || ""; $("pActive").value = (Number(p.stock ?? 0) <= 0 || p.active === 0) ? "0" : "1";
   $("clearPromoBtn").classList.toggle("hidden", !promo);
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
-  document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
+  switchTab("products");
 };
 
 window.delProd = async id => {
@@ -758,7 +818,11 @@ $("saveProdBtn").onclick = async () => {
   const data = await res.json().catch(() => ({}));
   $("prodMsg").textContent = res.ok && data.ok !== false ? "บันทึกสินค้าเรียบร้อย" : (`ผิดพลาด: ${data.error || res.status}`);
   $("prodMsg").className = res.ok && data.ok !== false ? "msg ok" : "msg err";
-  if (res.ok && data.ok !== false) { resetProdForm(); boot(); }
+  if (res.ok && data.ok !== false) {
+    showAdminToast(editingProdId ? "อัปเดตสินค้าแล้ว" : "เพิ่มสินค้าใหม่แล้ว");
+    resetProdForm();
+    boot();
+  }
 };
 
 function renderOrderList() {
