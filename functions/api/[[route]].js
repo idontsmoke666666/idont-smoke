@@ -104,18 +104,52 @@ async function verifyAdmin(req, env) {
   return !!s;
 }
 
+function parseProductMinQtyMap(raw) {
+  if (!raw) return {};
+  if (typeof raw === "object" && !Array.isArray(raw)) return { ...raw };
+  try {
+    const parsed = JSON.parse(String(raw));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+  } catch (e) {}
+  return {};
+}
+
+async function getProductMinQtyMap(db) {
+  const row = await db.prepare("SELECT value FROM settings WHERE key = 'productMinQty'").first();
+  return parseProductMinQtyMap(row?.value);
+}
+
+async function saveProductMinQtyMap(db, map) {
+  await db.prepare(
+    "INSERT INTO settings (key, value, updated_at) VALUES ('productMinQty', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')"
+  ).bind(JSON.stringify(map || {})).run();
+}
+
+function resolveProductMinQty(prod, minQtyMap, settings) {
+  const mapped = Number(minQtyMap?.[prod.id]);
+  if (Number.isInteger(mapped) && mapped >= 1) return mapped;
+  if (isWholesaleProduct(prod)) {
+    const defWs = Math.floor(Number(settings?.wholesaleMinQty) || 10);
+    return defWs >= 1 ? defWs : 10;
+  }
+  return 1;
+}
+
 async function getSettingsMap(db) {
   const { results } = await db.prepare("SELECT key, value FROM settings").all();
   const map = {
     storeOpen: true,
     maintenanceMessage: "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก",
     shipFee: 40,
-    freeShipMin: 800
+    freeShipMin: 800,
+    wholesaleMinQty: 10
   };
   (results || []).forEach(r => {
+    if (r.key === "productMinQty") return;
     if (r.value === "true") map[r.key] = true;
     else if (r.value === "false") map[r.key] = false;
     else if (r.key === "shipFee" || r.key === "freeShipMin") map[r.key] = Number(r.value) || 0;
+    else if (r.key === "wholesaleMinQty") map[r.key] = Math.max(1, Math.floor(Number(r.value) || 10));
     else map[r.key] = r.value;
   });
   return map;
@@ -147,9 +181,10 @@ function onlyDigits(raw) {
 }
 
 function isWholesaleProduct(prod) {
-  const sku = String(prod.sku || "").toUpperCase();
+  const sku = String(prod.sku || "").toUpperCase().replace(/-/g, "");
   const name = String(prod.name || "");
-  return sku.startsWith("WS") || name.includes("ราคาส่ง");
+  const cat = String(prod.category || "").toLowerCase();
+  return sku.startsWith("WS") || name.includes("ราคาส่ง") || cat === "wholesale";
 }
 
 function receiverMatches(slipReceiver, settings) {
@@ -236,7 +271,21 @@ async function upsertProduct(db, b) {
        updated_at=datetime('now')`
   ).bind(id, sku || null, name, modelCode, subTag, category, origPrice, salePrice, coinPrice, stock, coverImage, description, active).run();
 
-  return { id, coinPrice, salePrice, stock, active };
+  let minQty = null;
+  if (b.minQty !== undefined || b.min_qty !== undefined) {
+    const rawMin = Math.floor(Number(b.minQty ?? b.min_qty));
+    if (Number.isFinite(rawMin) && rawMin >= 1) {
+      minQty = Math.min(9999, rawMin);
+      const minQtyMap = await getProductMinQtyMap(db);
+      minQtyMap[id] = minQty;
+      await saveProductMinQtyMap(db, minQtyMap);
+    }
+  } else if (!isUpdate && isWholesaleProduct({ sku, name, category })) {
+    const settings = await getSettingsMap(db);
+    minQty = Math.max(1, Math.floor(Number(settings.wholesaleMinQty) || 10));
+  }
+
+  return { id, coinPrice, salePrice, stock, active, ...(minQty !== null ? { minQty } : {}) };
 }
 
 export async function onRequest(context) {
@@ -254,6 +303,7 @@ export async function onRequest(context) {
     // ==================== PUBLIC CONFIG ====================
     if (path === "/config" && method === "GET") {
       const settings = await getSettingsMap(db);
+      const minQtyMap = await getProductMinQtyMap(db);
       const { results: prods } = await db.prepare("SELECT * FROM products WHERE active = 1 ORDER BY sort_order ASC, id ASC").all();
       const { results: vars } = await db.prepare("SELECT * FROM product_variants WHERE active = 1 ORDER BY id ASC").all();
       const byProd = {};
@@ -271,6 +321,7 @@ export async function onRequest(context) {
         normalPrice: Number(p.price || 0),
         coinPrice: Number(p.coin_price || p.sale_price || p.price || 0),
         stock: Number(p.stock || 0),
+        minQty: resolveProductMinQty(p, minQtyMap, settings),
         shape: p.shape,
         coverImage: p.cover_image || "",
         desc: p.description || "",
@@ -448,16 +499,19 @@ export async function onRequest(context) {
       const rawItems = Array.isArray(body.items) ? body.items : [];
       if (!rawItems.length) return json({ ok: false, error: "ไม่มีสินค้าในตะกร้า" }, 400);
 
+      const minQtyMap = await getProductMinQtyMap(db);
+      const requestedStockTotals = {};
       let subtotal = 0;
       const validatedItems = [];
       const summaryParts = [];
       const stockStmts = [];
 
       for (const reqItem of rawItems) {
-        const qty = Math.floor(Number(reqItem.qty) || 0);
-        if (qty <= 0 || qty > 999) {
+        const rawQty = Number(reqItem.qty);
+        if (!Number.isInteger(rawQty) || rawQty <= 0 || rawQty > 9999) {
           return json({ ok: false, error: "จำนวนสินค้าไม่ถูกต้อง" }, 400);
         }
+        const qty = rawQty;
 
         const pid = String(reqItem.productId || reqItem.id || "").trim();
         if (!pid) return json({ ok: false, error: "ไม่พบรหัสสินค้าในรายการสั่งซื้อ" }, 400);
@@ -467,8 +521,9 @@ export async function onRequest(context) {
           return json({ ok: false, error: `ไม่พบสินค้าหรือสินค้าปิดการขาย (${reqItem.name || pid})` }, 400);
         }
 
-        if (isWholesaleProduct(prod) && qty < 10) {
-          return json({ ok: false, error: `${prod.name} เป็นสินค้าราคาส่ง ต้องสั่งขั้นต่ำ 10 ชิ้น` }, 400);
+        const minQty = resolveProductMinQty(prod, minQtyMap, settings);
+        if (qty < minQty) {
+          return json({ ok: false, error: `${prod.name} ต้องสั่งซื้อขั้นต่ำ ${minQty} ชิ้น` }, 400);
         }
 
         // ดึงราคาจริงจาก D1 เท่านั้น (ไม่เชื่อราคาที่ส่งมาจากเบราว์เซอร์)
@@ -489,7 +544,9 @@ export async function onRequest(context) {
           ).bind(pid, variantCode).first();
 
           if (variant) {
-            if (Number(variant.stock || 0) < qty) {
+            const sKey = `v_${variant.id}`;
+            requestedStockTotals[sKey] = (requestedStockTotals[sKey] || 0) + qty;
+            if (Number(variant.stock || 0) < requestedStockTotals[sKey]) {
               return json({ ok: false, error: `สต็อก ${prod.name} (${variant.name}) ไม่เพียงพอ เหลือ ${variant.stock} ชิ้น` }, 400);
             }
             variantLabel = variant.name;
@@ -498,7 +555,9 @@ export async function onRequest(context) {
                 .bind(qty, variant.id, qty)
             );
           } else {
-            if (Number(prod.stock || 0) < qty) {
+            const sKey = `p_${pid}`;
+            requestedStockTotals[sKey] = (requestedStockTotals[sKey] || 0) + qty;
+            if (Number(prod.stock || 0) < requestedStockTotals[sKey]) {
               return json({ ok: false, error: `สต็อก ${prod.name} ไม่เพียงพอ เหลือ ${prod.stock} ชิ้น` }, 400);
             }
             stockStmts.push(
@@ -507,7 +566,9 @@ export async function onRequest(context) {
             );
           }
         } else {
-          if (Number(prod.stock || 0) < qty) {
+          const sKey = `p_${pid}`;
+          requestedStockTotals[sKey] = (requestedStockTotals[sKey] || 0) + qty;
+          if (Number(prod.stock || 0) < requestedStockTotals[sKey]) {
             return json({ ok: false, error: `สต็อก ${prod.name} ไม่เพียงพอ เหลือ ${prod.stock} ชิ้น` }, 400);
           }
           stockStmts.push(
@@ -734,8 +795,14 @@ export async function onRequest(context) {
       if (!isAdmin) return json({ ok: false, error: "Unauthorized" }, 401);
 
       if (path === "/admin/products" && method === "GET") {
+        const settings = await getSettingsMap(db);
+        const minQtyMap = await getProductMinQtyMap(db);
         const { results } = await db.prepare("SELECT * FROM products ORDER BY sort_order ASC, id ASC").all();
-        return json({ ok: true, products: results || [] });
+        const products = (results || []).map(p => ({
+          ...p,
+          minQty: resolveProductMinQty(p, minQtyMap, settings)
+        }));
+        return json({ ok: true, products });
       }
 
       if (path === "/admin/products" && (method === "POST" || method === "PATCH" || method === "PUT")) {
@@ -748,6 +815,11 @@ export async function onRequest(context) {
         const id = url.searchParams.get("id");
         if (!id) return json({ ok: false, error: "Missing id" }, 400);
         await db.prepare("DELETE FROM products WHERE id = ?").bind(id).run();
+        const minQtyMap = await getProductMinQtyMap(db);
+        if (Object.prototype.hasOwnProperty.call(minQtyMap, id)) {
+          delete minQtyMap[id];
+          await saveProductMinQtyMap(db, minQtyMap);
+        }
         return json({ ok: true });
       }
 
@@ -864,10 +936,15 @@ export async function onRequest(context) {
 
       if (path === "/admin/settings" && method === "POST") {
         const b = await request.json();
-        const stmts = Object.entries(b).map(([k, v]) =>
-          db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')")
-            .bind(k, String(v))
-        );
+        const stmts = Object.entries(b)
+          .filter(([k]) => k !== "productMinQty")
+          .map(([k, v]) => {
+            const val = k === "wholesaleMinQty"
+              ? String(Math.max(1, Math.floor(Number(v) || 10)))
+              : (typeof v === "object" && v !== null ? JSON.stringify(v) : String(v));
+            return db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')")
+              .bind(k, val);
+          });
         if (stmts.length) await db.batch(stmts);
         return json({ ok: true });
       }
