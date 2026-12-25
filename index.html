@@ -1653,6 +1653,7 @@
         </div>
         <div class="card-panel">
           <div class="card-panel-title"><span>การจัดการบัญชี</span></div>
+          <button type="button" class="menu-item-btn" id="custPushMenuBtn" onclick="toggleCustomerPush()"><span id="custPushMenuText">เปิดรับแจ้งเตือนสถานะออเดอร์</span><span id="custPushMenuBadge">›</span></button>
           <button type="button" class="menu-item-btn" onclick="openEventPopup(true)"><span>ดูประกาศและกิจกรรมปักตะกร้า</span><span>›</span></button>
           <button type="button" class="menu-item-btn" onclick="switchBottomTab('orders')"><span>ประวัติออเดอร์ทั้งหมด</span><span>›</span></button>
           <button type="button" class="menu-item-btn" onclick="switchBottomTab('wallet')"><span>กระเป๋าเงินและประวัติเติม</span><span>›</span></button>
@@ -2636,6 +2637,7 @@ async function loadBootstrap(triggerPopup = true) {
     }
   } catch (e) {}
   syncUI();
+  await syncCustomerPushState();
 
   if (triggerPopup && isStoreCurrentlyOpen()) {
     setTimeout(() => openEventPopup(false), 380);
@@ -2674,9 +2676,10 @@ async function verifyPhoneOtp() {
 }
 
 async function logoutUser() {
+  await unsubscribeCustomerPushSilent();
   await fetch(`${API_BASE}/auth/logout`, { method: "POST", credentials: "include" });
   currentUser = null; orders = []; coupons = []; walletLogs = [];
-  syncUI(); showToast("ออกจากระบบเรียบร้อย");
+  syncUI(); await syncCustomerPushState(); showToast("ออกจากระบบเรียบร้อย");
 }
 
 function syncUI() {
@@ -3232,107 +3235,164 @@ function getThText(item, keys) {
   }
   return "";
 }
+function normalizeThaiAddressDataset(raw) {
+  const out = new Map();
+  const addEntry = (prov, dist, sub, zip) => {
+    const p = String(prov || "").trim();
+    const d = String(dist || "").trim();
+    const s = String(sub || "").trim();
+    const z = String(zip || "").trim();
+    if (!p || !d || !s) return;
+    if (!out.has(p)) out.set(p, new Map());
+    const dMap = out.get(p);
+    if (!dMap.has(d)) dMap.set(d, new Map());
+    const sMap = dMap.get(d);
+    if (!sMap.has(s) || (!sMap.get(s) && z)) sMap.set(s, z);
+  };
+  if (Array.isArray(raw)) {
+    for (const row of raw) {
+      if (!row || typeof row !== "object") continue;
+      if (Array.isArray(row.districts)) {
+        const p = getThText(row, ["province", "name_th", "name"]);
+        for (const d of row.districts) {
+          const dName = getThText(d, ["name", "district", "name_th"]);
+          const subs = d.subdistricts || d.tambons || [];
+          for (const s of subs) {
+            addEntry(p, dName, getThText(s, ["name", "subdistrict", "tambon", "name_th"]), s.zip || s.zipcode || s.zip_code || s.postal || "");
+          }
+        }
+      } else {
+        addEntry(
+          getThText(row, ["province", "province_th", "provinceNameTh", "changwat"]),
+          getThText(row, ["district", "amphoe", "amphoe_th", "amphoeNameTh"]),
+          getThText(row, ["subdistrict", "tambon", "tambon_th", "tambonNameTh"]),
+          row.zipcode || row.zip || row.zip_code || row.postal_code || row.postal || ""
+        );
+      }
+    }
+  }
+  if (out.size < 10) return null;
+  return Array.from(out.entries()).map(([province, dMap]) => ({
+    province,
+    districts: Array.from(dMap.entries()).map(([name, sMap]) => ({
+      name,
+      subdistricts: Array.from(sMap.entries()).map(([subName, zip]) => ({ name: subName, zip }))
+    }))
+  }));
+}
 async function loadFullThaiAddressData() {
   if (TH_ADDR_LOADED_FULL) return;
   const urls = [
-    "./thai_provinces.json",
-    "https://cdn.jsdelivr.net/gh/kongvut/thai-province-data@master/api/latest/province_with_district_and_sub_district.json",
-    "https://raw.githubusercontent.com/kongvut/thai-province-data/master/api/latest/province_with_district_and_sub_district.json"
+    "https://raw.githubusercontent.com/earthchie/jquery.Thailand.js/master/jquery.Thailand.js/database/raw_database/raw_database.json",
+    "https://cdn.jsdelivr.net/gh/earthchie/jquery.Thailand.js@master/jquery.Thailand.js/database/raw_database/raw_database.json",
+    "https://raw.githubusercontent.com/thailand-geography-data/thailand-geography-json/main/src/geography.json"
   ];
-  const note = document.getElementById("addrDataSourceNote");
-  if (note) { note.textContent = "กำลังโหลดฐานข้อมูล 77 จังหวัด..."; note.style.color = "var(--muted)"; }
-  let lastErr = "";
   for (const url of urls) {
     try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) { lastErr = `HTTP ${res.status}`; continue; }
-      const raw = await res.json();
-      const list = Array.isArray(raw) ? raw : (raw.data || raw.provinces || []);
-      if (!Array.isArray(list) || list.length < 70) { lastErr = `โครงสร้างข้อมูลไม่ตรง (${list.length} รายการ)`; continue; }
-      const mapped = list.map(p => ({
-        province: getThText(p, ["name_th", "PROVINCE_NAME", "name", "province"]),
-        districts: (Array.isArray(p?.districts) ? p.districts : (Array.isArray(p?.amphure) ? p.amphure : [])).map(d => ({
-          name: getThText(d, ["name_th", "AMPHUR_NAME", "name", "district"]),
-          subdistricts: (Array.isArray(d?.sub_districts) ? d.sub_districts : (Array.isArray(d?.tambon) ? d.tambon : [])).map(s => ({
-            name: getThText(s, ["name_th", "DISTRICT_NAME", "name", "subdistrict", "tambon"]),
-            zip: String(s?.zip_code ?? s?.zip ?? s?.POSTCODE ?? "").trim()
-          })).filter(s => s.name)
-        })).filter(d => d.name)
-      })).filter(p => p.province);
-      if (mapped.length < 70) { lastErr = `อ่านชื่อจังหวัดได้เพียง ${mapped.length} รายการ`; continue; }
-      TH_ADDR_DATA = mapped.sort((a, b) => a.province.localeCompare(b.province, "th"));
-      TH_ADDR_LOADED_FULL = true;
-      if (note) { note.textContent = `โหลดข้อมูลครบ ${TH_ADDR_DATA.length} จังหวัดแล้ว`; note.style.color = "var(--success)"; }
-      populateAddressForm("acc", getSavedAddress());
-      populateAddressForm("cart", getSavedAddress());
-      return;
-    } catch (e) { lastErr = e.message || "Fetch error"; }
-  }
-  if (note) { note.textContent = `โหลดไม่สำเร็จ: ${lastErr} (แสดงเฉพาะจังหวัดสำรอง)`; note.style.color = "var(--danger)"; }
-}
-function initAccountAddressForm() { populateAddressForm("acc", getSavedAddress()); populateAddressForm("cart", getSavedAddress()); syncCartAddressView(); loadFullThaiAddressData(); }
-function populateAddressForm(prefix, saved) {
-  const provEl = document.getElementById(prefix + "Province");
-  if (!provEl) return;
-  provEl.innerHTML = `<option value="">เลือกจังหวัด</option>` + TH_ADDR_DATA.map(p => `<option value="${p.province}">${p.province}</option>`).join("");
-  if (saved) {
-    const nameEl = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName");
-    const phoneEl = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone");
-    const lineEl = document.getElementById(prefix + "AddrLine");
-    if (nameEl) nameEl.value = saved.shippingName || "";
-    if (phoneEl) phoneEl.value = saved.shippingPhone || "";
-    if (lineEl) lineEl.value = saved.addressLine || "";
-    if (saved.province) { provEl.value = saved.province; onCascadingProvinceChange(prefix, saved.district || "", saved.subdistrict || "", saved.zipcode || ""); }
-    if (prefix === "acc") { const badge = document.getElementById("addrSavedBadge"); if (badge) badge.textContent = "บันทึกแล้ว"; }
+      const resp = await fetch(url, { cache: "force-cache" });
+      if (!resp.ok) continue;
+      const json = await resp.json();
+      const parsed = normalizeThaiAddressDataset(json);
+      if (parsed && parsed.length >= 50) {
+        TH_ADDR_DATA = parsed;
+        TH_ADDR_LOADED_FULL = true;
+        populateProvinceSelects();
+        applySavedAddressToAllForms();
+        const note = document.getElementById("addrDataSourceNote");
+        if (note) note.textContent = `ฐานข้อมูลครบ 77 จังหวัด (${parsed.length} จังหวัด)`;
+        return;
+      }
+    } catch (e) {}
   }
 }
-function onCascadingProvinceChange(prefix, presetDistrict = "", presetSubdistrict = "", presetZip = "") {
-  const provName = document.getElementById(prefix + "Province").value;
-  const distEl = document.getElementById(prefix + "District");
-  const subEl = document.getElementById(prefix + "Subdistrict");
-  const zipEl = document.getElementById(prefix + "Zipcode");
-  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; subEl.disabled = true; zipEl.value = "";
-  const provObj = TH_ADDR_DATA.find(p => p.province === provName);
-  if (!provObj) { distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>`; distEl.disabled = true; return; }
-  distEl.disabled = false;
-  distEl.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>` + provObj.districts.map(d => `<option value="${d.name}">${d.name}</option>`).join("");
-  if (presetDistrict) { distEl.value = presetDistrict; onCascadingDistrictChange(prefix, presetSubdistrict, presetZip); }
+function populateProvinceSelects() {
+  for (const prefix of ["acc", "cart"]) {
+    const pSel = document.getElementById(`${prefix}Province`);
+    if (!pSel) continue;
+    const prev = pSel.value;
+    pSel.innerHTML = `<option value="">เลือกจังหวัด</option>` + TH_ADDR_DATA.map(p => `<option value="${escHtml(p.province)}">${escHtml(p.province)}</option>`).join("");
+    if (prev && TH_ADDR_DATA.some(p => p.province === prev)) pSel.value = prev;
+  }
 }
-function onCascadingDistrictChange(prefix, presetSubdistrict = "", presetZip = "") {
-  const provName = document.getElementById(prefix + "Province").value;
-  const distName = document.getElementById(prefix + "District").value;
-  const subEl = document.getElementById(prefix + "Subdistrict");
-  const zipEl = document.getElementById(prefix + "Zipcode");
-  zipEl.value = "";
-  const provObj = TH_ADDR_DATA.find(p => p.province === provName);
-  const distObj = provObj ? provObj.districts.find(d => d.name === distName) : null;
-  if (!distObj) { subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; subEl.disabled = true; return; }
-  subEl.disabled = false;
-  subEl.innerHTML = `<option value="">เลือกตำบล/แขวง</option>` + distObj.subdistricts.map(s => `<option value="${s.name}" data-zip="${s.zip}">${s.name}</option>`).join("");
-  if (presetSubdistrict) { subEl.value = presetSubdistrict; zipEl.value = presetZip || subEl.selectedOptions[0]?.dataset?.zip || ""; }
+function onCascadingProvinceChange(prefix, presetDistrict = "", presetSubdistrict = "") {
+  const pSel = document.getElementById(`${prefix}Province`);
+  const dSel = document.getElementById(`${prefix}District`);
+  const sSel = document.getElementById(`${prefix}Subdistrict`);
+  const zInp = document.getElementById(`${prefix}Zipcode`);
+  if (!pSel || !dSel || !sSel || !zInp) return;
+  const pObj = TH_ADDR_DATA.find(p => p.province === pSel.value);
+  if (!pObj) {
+    dSel.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>`; dSel.disabled = true;
+    sSel.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; sSel.disabled = true;
+    zInp.value = ""; return;
+  }
+  dSel.innerHTML = `<option value="">เลือกอำเภอ/เขต</option>` + pObj.districts.map(d => `<option value="${escHtml(d.name)}">${escHtml(d.name)}</option>`).join("");
+  dSel.disabled = false;
+  if (presetDistrict && pObj.districts.some(d => d.name === presetDistrict)) {
+    dSel.value = presetDistrict;
+    onCascadingDistrictChange(prefix, presetSubdistrict);
+  } else {
+    sSel.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; sSel.disabled = true;
+    zInp.value = "";
+  }
+}
+function onCascadingDistrictChange(prefix, presetSubdistrict = "") {
+  const pSel = document.getElementById(`${prefix}Province`);
+  const dSel = document.getElementById(`${prefix}District`);
+  const sSel = document.getElementById(`${prefix}Subdistrict`);
+  const zInp = document.getElementById(`${prefix}Zipcode`);
+  if (!pSel || !dSel || !sSel || !zInp) return;
+  const pObj = TH_ADDR_DATA.find(p => p.province === pSel.value);
+  const dObj = pObj?.districts.find(d => d.name === dSel.value);
+  if (!dObj) {
+    sSel.innerHTML = `<option value="">เลือกตำบล/แขวง</option>`; sSel.disabled = true;
+    zInp.value = ""; return;
+  }
+  sSel.innerHTML = `<option value="">เลือกตำบล/แขวง</option>` + dObj.subdistricts.map(s => `<option value="${escHtml(s.name)}" data-zip="${escHtml(s.zip || "")}">${escHtml(s.name)}</option>`).join("");
+  sSel.disabled = false;
+  if (presetSubdistrict && dObj.subdistricts.some(s => s.name === presetSubdistrict)) {
+    sSel.value = presetSubdistrict;
+    onCascadingSubdistrictChange(prefix);
+  } else {
+    zInp.value = "";
+  }
 }
 function onCascadingSubdistrictChange(prefix) {
-  const subEl = document.getElementById(prefix + "Subdistrict");
-  document.getElementById(prefix + "Zipcode").value = subEl.selectedOptions[0]?.dataset?.zip || "";
+  const pSel = document.getElementById(`${prefix}Province`);
+  const dSel = document.getElementById(`${prefix}District`);
+  const sSel = document.getElementById(`${prefix}Subdistrict`);
+  const zInp = document.getElementById(`${prefix}Zipcode`);
+  if (!pSel || !dSel || !sSel || !zInp) return;
+  const pObj = TH_ADDR_DATA.find(p => p.province === pSel.value);
+  const dObj = pObj?.districts.find(d => d.name === dSel.value);
+  const sObj = dObj?.subdistricts.find(s => s.name === sSel.value);
+  zInp.value = sObj?.zip || "";
 }
-function saveAddressFromPrefix(prefix, silent = false) {
-  const shippingName = document.getElementById(prefix === "acc" ? "accShipName" : "cartShipName").value.trim();
-  const shippingPhone = document.getElementById(prefix === "acc" ? "accShipPhone" : "cartShipPhone").value.trim();
-  const addressLine = document.getElementById(prefix + "AddrLine").value.trim();
-  const province = document.getElementById(prefix + "Province").value;
-  const district = document.getElementById(prefix + "District").value;
-  const subdistrict = document.getElementById(prefix + "Subdistrict").value;
-  const zipcode = document.getElementById(prefix + "Zipcode").value.trim();
-  if (!shippingName || !shippingPhone || !addressLine || !province || !district || !subdistrict || !zipcode) {
-    showToast("กรุณากรอกและเลือกที่อยู่ให้ครบทุกช่อง"); return false;
+function applySavedAddressToAllForms() {
+  const saved = getSavedAddress();
+  const badge = document.getElementById("addrSavedBadge");
+  if (!saved) {
+    if (badge) badge.textContent = "ยังไม่ได้บันทึก";
+    syncCartAddressView();
+    return;
   }
-  const shippingAddress = `${addressLine} ต.${subdistrict} อ.${district} จ.${province} ${zipcode}`;
-  const obj = { shippingName, shippingPhone, addressLine, province, district, subdistrict, zipcode, shippingAddress };
-  localStorage.setItem("ids_last_addr", JSON.stringify(obj));
-  const badge = document.getElementById("addrSavedBadge"); if (badge) badge.textContent = "บันทึกแล้ว";
-  populateAddressForm("acc", obj); populateAddressForm("cart", obj); syncCartAddressView();
-  if (!silent) showToast("บันทึกที่อยู่จัดส่งเรียบร้อยแล้ว");
-  return true;
+  if (badge) badge.textContent = "บันทึกแล้ว";
+  for (const prefix of ["acc", "cart"]) {
+    const nEl = document.getElementById(`${prefix}ShipName`);
+    const phEl = document.getElementById(`${prefix}ShipPhone`);
+    const aEl = document.getElementById(`${prefix}AddrLine`);
+    const pEl = document.getElementById(`${prefix}Province`);
+    const zEl = document.getElementById(`${prefix}Zipcode`);
+    if (nEl) nEl.value = saved.shippingName || "";
+    if (phEl) phEl.value = saved.shippingPhone || "";
+    if (aEl) aEl.value = saved.addrLine || "";
+    if (pEl && saved.province) {
+      pEl.value = saved.province;
+      onCascadingProvinceChange(prefix, saved.district || "", saved.subdistrict || "");
+    }
+    if (zEl && saved.zipcode) zEl.value = saved.zipcode;
+  }
+  syncCartAddressView();
 }
 function syncCartAddressView() {
   const saved = getSavedAddress();
@@ -3340,293 +3400,390 @@ function syncCartAddressView() {
   const form = document.getElementById("cartAddrEditForm");
   const changeBtn = document.getElementById("cartChangeAddrBtn");
   const cancelBtn = document.getElementById("cartCancelAddrBtn");
-  if (!card || !form) return;
-  if (saved && saved.shippingName && saved.shippingPhone && saved.shippingAddress) {
+  if (!card || !form || !changeBtn) return;
+  const hasComplete = Boolean(saved && saved.shippingName && saved.shippingPhone && saved.shippingAddress);
+  if (hasComplete) {
     document.getElementById("cartSavedName").textContent = saved.shippingName;
     document.getElementById("cartSavedPhone").textContent = `โทร: ${saved.shippingPhone}`;
     document.getElementById("cartSavedAddr").textContent = saved.shippingAddress;
-    card.classList.remove("hidden"); form.classList.add("hidden"); changeBtn.classList.remove("hidden"); cancelBtn.classList.remove("hidden");
+    card.classList.remove("hidden");
+    form.classList.add("hidden");
+    changeBtn.classList.remove("hidden");
   } else {
-    card.classList.add("hidden"); form.classList.remove("hidden"); changeBtn.classList.add("hidden"); cancelBtn.classList.add("hidden");
+    card.classList.add("hidden");
+    form.classList.remove("hidden");
+    changeBtn.classList.add("hidden");
+    if (cancelBtn) cancelBtn.classList.add("hidden");
   }
 }
 function toggleCartAddressEdit(editing) {
   const saved = getSavedAddress();
+  const hasComplete = Boolean(saved && saved.shippingName && saved.shippingPhone && saved.shippingAddress);
   const card = document.getElementById("cartSavedAddrCard");
   const form = document.getElementById("cartAddrEditForm");
   const changeBtn = document.getElementById("cartChangeAddrBtn");
   const cancelBtn = document.getElementById("cartCancelAddrBtn");
-  if (editing) { populateAddressForm("cart", saved); card.classList.add("hidden"); form.classList.remove("hidden"); changeBtn.classList.add("hidden"); if (saved) cancelBtn.classList.remove("hidden"); }
-  else syncCartAddressView();
+  if (!card || !form || !changeBtn) return;
+  if (editing) {
+    applySavedAddressToAllForms();
+    card.classList.add("hidden");
+    form.classList.remove("hidden");
+    changeBtn.classList.add("hidden");
+    if (cancelBtn) cancelBtn.classList.toggle("hidden", !hasComplete);
+  } else if (hasComplete) {
+    card.classList.remove("hidden");
+    form.classList.add("hidden");
+    changeBtn.classList.remove("hidden");
+  }
+}
+function saveAddressFromPrefix(prefix, silentWhenValid = false) {
+  const shippingName = (document.getElementById(`${prefix}ShipName`)?.value || "").trim();
+  const shippingPhone = (document.getElementById(`${prefix}ShipPhone`)?.value || "").trim();
+  const addrLine = (document.getElementById(`${prefix}AddrLine`)?.value || "").trim();
+  const province = (document.getElementById(`${prefix}Province`)?.value || "").trim();
+  const district = (document.getElementById(`${prefix}District`)?.value || "").trim();
+  const subdistrict = (document.getElementById(`${prefix}Subdistrict`)?.value || "").trim();
+  const zipcode = (document.getElementById(`${prefix}Zipcode`)?.value || "").trim();
+  if (!shippingName || !shippingPhone || !addrLine || !province || !district || !subdistrict) {
+    showToast("กรุณากรอกข้อมูลและเลือก จังหวัด / อำเภอ / ตำบล ให้ครบ");
+    return false;
+  }
+  const shippingAddress = `${addrLine} ต.${subdistrict} อ.${district} จ.${province}${zipcode ? " " + zipcode : ""}`.trim();
+  localStorage.setItem("ids_last_addr", JSON.stringify({ shippingName, shippingPhone, addrLine, province, district, subdistrict, zipcode, shippingAddress }));
+  applySavedAddressToAllForms();
+  if (prefix === "cart") toggleCartAddressEdit(false);
+  if (!silentWhenValid) showToast("บันทึกที่อยู่จัดส่งเรียบร้อย");
+  return true;
+}
+
+function selectTopupAmount(amt, el) {
+  topupAmount = Number(amt) || 0;
+  document.getElementById("customTopupInput").value = topupAmount > 0 ? String(topupAmount) : "";
+  document.querySelectorAll(".topup-chip").forEach(c => c.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${topupAmount.toLocaleString()} Baht`;
+}
+function onCustomTopupInput() {
+  topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value) || 0);
+  document.querySelectorAll(".topup-chip").forEach(c => c.classList.remove("active"));
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${topupAmount.toLocaleString()} Baht`;
+}
+
+function openPayChannel(method, tabEl) {
+  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเติมเงิน"); }
+  if (!topupAmount || topupAmount < 1) return showToast("กรุณาเลือกหรือกรอกยอดเงินก่อน");
+  activePayMethod = method;
+  document.querySelectorAll(".pay-tab").forEach(t => t.classList.toggle("active", t === tabEl));
+  const detail = document.getElementById("payDetailContent");
+  const uploadTitle = document.getElementById("slipUploadTitle");
+  const uploadSub = document.getElementById("slipFileLabel");
+
+  if (method === "qr") {
+    const ppId = STORE_SETTINGS.promptpayId || "";
+    const qrSrc = ppId ? `https://promptpay.io/${encodeURIComponent(ppId)}/${encodeURIComponent(topupAmount)}.png` : "";
+    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">สแกน QR PromptPay ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${ppId ? `พร้อมเพย์: ${ppId}` : "กำลังโหลด QR ชำระเงิน..."}</div>${qrSrc ? `<div style="text-align:center"><img src="${qrSrc}" alt="QR PromptPay" style="width:170px;height:170px;border-radius:12px;background:#fff;padding:6px;border:1px solid var(--border)"></div>` : ""}`;
+    uploadTitle.textContent = "อัปโหลดสลิปการโอนเงิน"; uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
+  } else if (method === "bank") {
+    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">โอนเข้าบัญชีธนาคาร ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:12px;line-height:1.55">ธนาคาร: <b>${STORE_SETTINGS.bankName}</b><br>เลขบัญชี: <b>${STORE_SETTINGS.bankAccount}</b> <button type="button" class="copy-btn" style="padding:3px 8px;margin-left:6px" onclick="copyText('${STORE_SETTINGS.bankAccount}')">คัดลอก</button><br>ชื่อบัญชี: <b>${STORE_SETTINGS.bankAccountName}</b></div>`;
+    uploadTitle.textContent = "อัปโหลดสลิปโอนเงินธนาคาร"; uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
+  } else if (method === "truemoney") {
+    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">เติมผ่านซองอั่งเปา TrueMoney Wallet</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">ยอดเติมที่เลือก: <b>${topupAmount.toLocaleString()} บาท</b> • วางลิงก์ซองด้านล่างหรือแนบรูปซอง</div><input type="text" id="angpaoLinkInput" class="pay-input" placeholder="วางลิงก์ซองอั่งเปา https://gift.truemoney.com/campaign/?v=...">`;
+    uploadTitle.textContent = "แนบรูปซองอั่งเปา (ถ้ามี)"; uploadSub.textContent = "หรือกรอกลิงก์ซองอั่งเปาในช่องด้านบน";
+  } else if (method === "paypal") {
+    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">ชำระผ่าน PayPal ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:12px;line-height:1.5">บัญชีรับเงิน PayPal: <b>${STORE_SETTINGS.paypalEmail}</b> <button type="button" class="copy-btn" style="padding:3px 8px;margin-left:6px" onclick="copyText('${STORE_SETTINGS.paypalEmail}')">คัดลอก</button><br><span style="font-size:11px;color:var(--muted)">โอนเสร็จแล้วแนบสลิป/หลักฐานการชำระเงินด้านล่าง</span></div>`;
+    uploadTitle.textContent = "อัปโหลดหลักฐานการชำระ PayPal"; uploadSub.textContent = "แนบภาพหน้าจอการโอน PayPal เพื่อตรวจสอบ";
+  }
+  document.getElementById("paySlideWrap").classList.add("open");
+}
+
+function closePayChannel() {
+  activePayMethod = null;
+  document.querySelectorAll(".pay-tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("paySlideWrap").classList.remove("open");
+}
+
+function handleSlipSelected(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  uploadedSlipFile = file;
+  document.getElementById("slipFileLabel").textContent = file.name;
+  const img = document.getElementById("slipPreviewImg");
+  img.src = URL.createObjectURL(file); img.style.display = "block";
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+    reader.onerror = reject; reader.readAsDataURL(file);
+  });
+}
+
+async function confirmTopup() {
+  if (!currentUser) return openLoginModal();
+  if (!activePayMethod) return showToast("กรุณาเลือกช่องทางเติมเงิน");
+  if (!topupAmount || topupAmount < 1) return showToast("ยอดเติมเงินไม่ถูกต้อง");
+  const btn = document.getElementById("confirmTopupBtn");
+  btn.disabled = true; btn.textContent = "กำลังตรวจสอบ...";
+  try {
+    let slipBase64 = "", slipMime = "";
+    if (uploadedSlipFile) { slipBase64 = await fileToBase64(uploadedSlipFile); slipMime = uploadedSlipFile.type || "image/jpeg"; }
+    const voucherUrl = document.getElementById("angpaoLinkInput")?.value?.trim() || "";
+    if ((activePayMethod === "qr" || activePayMethod === "bank" || activePayMethod === "paypal") && !slipBase64) {
+      btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน"; return showToast("กรุณาอัปโหลดสลิปก่อนยืนยัน");
+    }
+    if (activePayMethod === "truemoney" && !voucherUrl && !slipBase64) {
+      btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน"; return showToast("กรุณาวางลิงก์ซองอั่งเปาหรือแนบรูป");
+    }
+    const res = await fetch(`${API_BASE}/wallet/topup`, {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ method: activePayMethod, amount: topupAmount, slipBase64, slipMime, voucherUrl })
+    });
+    const data = await res.json();
+    if (!data.ok) { showToast(data.error || "เติมเงินไม่สำเร็จ"); }
+    else {
+      showToast(data.message || `เติมเงินสำเร็จ +${Number(data.credited || topupAmount).toLocaleString()} คอยน์`);
+      uploadedSlipFile = null; document.getElementById("slipFileInput").value = "";
+      document.getElementById("slipPreviewImg").style.display = "none";
+      document.getElementById("slipFileLabel").textContent = "แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ)";
+      closePayChannel(); await loadBootstrap(false);
+    }
+  } catch (e) { showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ"); }
+  btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน";
 }
 
 function renderWallet() {
-  const cpEl = document.getElementById("walletCouponPreview");
-  const histEl = document.getElementById("walletHistoryList");
-  if (!currentUser) { cpEl.textContent = "กรุณาล็อกอินเพื่อดูคลังคูปอง"; histEl.textContent = "กรุณาล็อกอินเพื่อดูประวัติกระเป๋าเงิน"; return; }
-  cpEl.innerHTML = coupons.length ? coupons.map(c => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-weight:700"><span>${c.title}</span><span>${c.code}</span></div>`).join("") : "ยังไม่มีคูปองในคลัง";
-  histEl.innerHTML = walletLogs.length ? walletLogs.map(t => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><div><div style="font-weight:700;color:var(--text)">${t.note || t.type}</div><div style="font-size:10.5px;color:var(--muted)">${t.ref || ""}</div></div><b style="color:${t.amount>0?'var(--success)':'var(--danger)'}">${t.amount>0?'+':''}${t.amount}</b></div>`).join("") : "ยังไม่มีรายการ";
-}
-
-function crc16PromptPay(payload) {
-  let crc = 0xFFFF;
-  for (let i = 0; i < payload.length; i++) {
-    crc ^= payload.charCodeAt(i) << 8;
-    for (let j = 0; j < 8; j++) { crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1); crc &= 0xFFFF; }
-  }
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-function formatTlv(id, value) { return `${id}${String(value.length).padStart(2, "0")}${value}`; }
-function buildPromptPayPayload(target, amount) {
-  const digits = String(target || "").replace(/\D/g, "");
-  let merchantTarget = "";
-  if (digits.length === 15) merchantTarget = formatTlv("03", digits);
-  else if (digits.length === 13) merchantTarget = formatTlv("02", digits);
-  else if (digits.length === 10 && digits.startsWith("0")) merchantTarget = formatTlv("01", "0066" + digits.slice(1));
-  else return "";
-  const merchantInfo = formatTlv("00", "A000000677010111") + merchantTarget;
-  let data = formatTlv("00", "01") + formatTlv("01", amount > 0 ? "12" : "11") + formatTlv("29", merchantInfo) + formatTlv("53", "764");
-  if (amount > 0) data += formatTlv("54", Number(amount).toFixed(2));
-  data += formatTlv("58", "TH") + "6304";
-  return data + crc16PromptPay(data);
-}
-function renderQrContent() {
-  const box = document.getElementById("payDetailContent");
-  const rawPp = STORE_SETTINGS.promptpayId || STORE_SETTINGS.promptpay_id || "";
-  const pp = String(rawPp).replace(/\D/g, "");
-  if (pp && topupAmount > 0) {
-    const payload = buildPromptPayPayload(pp, topupAmount);
-    if (!payload) {
-      box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">รูปแบบเลขพร้อมเพย์ไม่ถูกต้อง (ต้องเป็น 10, 13 หรือ 15 หลัก)</div></div>`;
-      return;
-    }
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=6&data=${encodeURIComponent(payload)}`;
-    box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="margin:10px auto;width:200px;background:#fff;padding:8px;border-radius:12px"><img src="${qrUrl}" alt="PromptPay QR" style="width:100%;display:block"></div><div style="font-size:12px;color:var(--muted)">ยอดที่ต้องชำระ: ฿${topupAmount.toLocaleString()}</div></div>`;
-  } else {
-    box.innerHTML = `<div style="text-align:center"><b>PromptPay QR Code</b><div style="font-size:12px;color:var(--muted);margin-top:4px">${!pp ? "ยังไม่ได้ตั้งเลขพร้อมเพย์ในหน้าแอดมิน" : "กรุณาเลือกยอดเงินเติมก่อนเพื่อสร้าง QR"}</div></div>`;
-  }
-}
-function selectTopupAmount(amt, btn) {
-  topupAmount = amt; document.getElementById("customTopupInput").value = amt;
-  document.querySelectorAll(".topup-chip").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
-  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${amt.toLocaleString()}`;
-  if (activePayMethod === "qr") renderQrContent();
-}
-function onCustomTopupInput() {
-  topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value)||0);
-  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ฿${topupAmount.toLocaleString()}`;
-  if (activePayMethod === "qr") renderQrContent();
-}
-function openPayChannel(m, btn) {
-  activePayMethod = m;
-  document.querySelectorAll(".pay-tab").forEach(t=>t.classList.remove("active")); btn.classList.add("active");
-  const box = document.getElementById("payDetailContent");
-  if (m === "qr") renderQrContent();
-  else if (m === "bank") box.innerHTML = `<div><b>${STORE_SETTINGS.bankName}</b><div style="font-size:17px;font-weight:900;margin:4px 0">${STORE_SETTINGS.bankAccount}</div><div style="font-size:12px;color:var(--muted)">${STORE_SETTINGS.bankAccountName}</div></div>`;
-  else if (m === "truemoney") box.innerHTML = `<input type="url" id="tmnGiftInput" class="pay-input" placeholder="https://gift.truemoney.com/campaign/?v=...">`;
-  else box.innerHTML = `<div><b>PayPal</b><div style="font-size:13px;margin-top:4px">${STORE_SETTINGS.paypalEmail}</div></div>`;
-  document.getElementById("paySlideWrap").classList.add("open");
-  document.getElementById("slipDropZone").style.display = m === "truemoney" ? "none" : "block";
-}
-function closePayChannel() { document.getElementById("paySlideWrap").classList.remove("open"); document.querySelectorAll(".pay-tab").forEach(t=>t.classList.remove("active")); activePayMethod = null; }
-function handleSlipSelected(e) {
-  uploadedSlipFile = e.target.files[0]; if (!uploadedSlipFile) return;
-  document.getElementById("slipFileLabel").textContent = uploadedSlipFile.name;
-  const r = new FileReader(); r.onload = ev => { const img = document.getElementById("slipPreviewImg"); img.src = ev.target.result; img.style.display = "inline-block"; }; r.readAsDataURL(uploadedSlipFile);
-}
-async function confirmTopup() {
-  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเติมเงิน"); }
-  if (!activePayMethod) return showToast("กรุณาเลือกช่องทางการชำระเงิน");
-  if (activePayMethod !== "truemoney" && topupAmount <= 0) return showToast("กรุณาระบุยอดเติมเงิน");
-
-  const btn = document.getElementById("confirmTopupBtn");
-  btn.disabled = true;
-  btn.textContent = activePayMethod === "truemoney" ? "กำลังตรวจสอบซอง..." : "กำลังตรวจสลิป...";
-
-  try {
-    let res;
-    if (activePayMethod === "truemoney") {
-      const giftUrl = (document.getElementById("tmnGiftInput")?.value || "").trim();
-      if (!giftUrl) {
-        btn.disabled = false;
-        btn.textContent = "ยืนยันการเติมเงิน";
-        return showToast("กรุณาวางลิงก์ซองอั่งเปาทรูมันนี่");
-      }
-      res = await fetch(`${API_BASE}/topup/truemoney`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ giftUrl, amount: topupAmount })
-      });
-    } else {
-      if (!uploadedSlipFile) {
-        btn.disabled = false;
-        btn.textContent = "ยืนยันการเติมเงิน";
-        return showToast("กรุณาแนบไฟล์รูปสลิป");
-      }
-      const fd = new FormData();
-      fd.append("file", uploadedSlipFile);
-      fd.append("amount", String(topupAmount));
-      fd.append("method", activePayMethod);
-      res = await fetch(`${API_BASE}/topup/verify-slip`, {
-        method: "POST",
-        credentials: "include",
-        body: fd
-      });
-    }
-
-    const text = await res.text();
-    let data = {};
-    try { data = JSON.parse(text); } catch { data = { ok: false, error: `เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (HTTP ${res.status})` }; }
-
-    if (!res.ok || !data.ok) {
-      showToast(data.error || `ตรวจสลิปไม่ผ่าน (HTTP ${res.status})`);
-    } else {
-      showToast(`เติมเงินสำเร็จ +${data.addedCoins || topupAmount} คอยน์`);
-      uploadedSlipFile = null;
-      const fileInput = document.getElementById("slipFileInput");
-      if (fileInput) fileInput.value = "";
-      const preview = document.getElementById("slipPreviewImg");
-      if (preview) { preview.src = ""; preview.style.display = "none"; }
-      closePayChannel();
-      await loadBootstrap(false);
-    }
-  } catch (e) {
-    showToast("เชื่อมต่อระบบตรวจสลิปไม่สำเร็จ");
-  }
-  btn.disabled = false;
-  btn.textContent = "ยืนยันการเติมเงิน";
+  const cEl = document.getElementById("walletCouponPreview");
+  const hEl = document.getElementById("walletHistoryList");
+  if (!currentUser) { cEl.textContent = "ล็อกอินเพื่อดูคูปองของคุณ"; hEl.textContent = "ล็อกอินเพื่อดูประวัติการเติมเงินและค่าคอมมิชชั่น"; return; }
+  cEl.innerHTML = coupons.length ? coupons.map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><b>${c.code}</b> — ${c.title} (${c.status})</div>`).join("") : "ยังไม่มีคูปองในคลัง";
+  hEl.innerHTML = walletLogs.length ? walletLogs.map(w => `<div style="padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span>${w.note || w.type}</span><b>${Number(w.amount) >= 0 ? "+" : ""}${Number(w.amount).toLocaleString()}</b></div>`).join("") : "ยังไม่มีประวัติธุรกรรม";
 }
 
 function switchBottomTab(tab) {
-  document.querySelectorAll(".bnav-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
-  document.querySelectorAll(".page-view").forEach(v=>v.classList.toggle("active", v.id===`view-${tab}`));
-  const sc = document.getElementById("mainScroll"); if (sc) sc.scrollTo({ top: 0, behavior: "smooth" });
+  document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById(`view-${tab}`);
+  if (target) target.classList.add("active");
+  document.getElementById("mainScroll").scrollTop = 0;
+  if (tab === "account") applySavedAddressToAllForms();
+  if (tab === "wallet" && currentUser) loadBootstrap(false);
 }
 function openCartFromNav() { renderCart(); openModal("cartModal"); }
 function openLoginModal() { openModal("loginModal"); }
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-document.getElementById("openCartBtn").onclick = openCartFromNav;
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2200); }
+function copyText(txt) { navigator.clipboard?.writeText(txt).catch(() => {}); showToast("คัดลอกแล้ว"); }
+
+document.getElementById("catTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".cat-tab"); if (!btn) return;
+  document.querySelectorAll(".cat-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); activeCategory = btn.dataset.cat; renderGrid();
+});
+document.getElementById("openCartBtn").onclick = () => { renderCart(); openModal("cartModal"); };
 document.getElementById("clearCartBtn").onclick = () => { cart = []; localStorage.setItem("ids_cart_v1", "[]"); updateCartBadge(); renderCart(); };
-document.querySelectorAll(".backdrop").forEach(el => el.addEventListener("click", e => { if (e.target === el) closeModal(el.id); }));
-document.querySelectorAll(".sheet-drag-zone").forEach(el => el.addEventListener("click", () => { const id = el.dataset.close; if (id) closeModal(id); }));
-document.querySelectorAll(".cat-tab").forEach(t => t.onclick = () => { document.querySelectorAll(".cat-tab").forEach(x=>x.classList.remove("active")); t.classList.add("active"); activeCategory = t.dataset.cat; renderGrid(); });
+document.querySelectorAll(".backdrop").forEach(b => b.addEventListener("click", e => { if (e.target === b && b.id !== "productModal" && b.id !== "cartModal") b.classList.remove("open"); }));
 
-let toastT;
-function showToast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2400); }
+(function initSheetSwipeToClose() {
+  document.querySelectorAll("#productModal .sheet, #cartModal .sheet").forEach(sheet => {
+    const backdrop = sheet.parentElement;
+    const dragZone = sheet.querySelector(".sheet-drag-zone");
+    const scrollEl = sheet.querySelector(".sheet-scroll");
+    let startY = 0;
+    let currentY = 0;
+    let dragging = false;
 
+    const onStart = (e, fromDragZone) => {
+      const atTop = !scrollEl || scrollEl.scrollTop <= 1;
+      if (!fromDragZone && !atTop) return;
+      startY = e.touches[0].clientY;
+      currentY = 0;
+      dragging = true;
+      sheet.style.transition = "none";
+    };
+
+    const onMove = (e) => {
+      if (!dragging) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        currentY = 0;
+        sheet.style.transform = "";
+        return;
+      }
+      currentY = dy;
+      sheet.style.transform = `translateY(${Math.min(dy * 0.78, 260)}px)`;
+    };
+
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.style.transition = "";
+      sheet.style.transform = "";
+      if (currentY > 110 && backdrop) {
+        backdrop.classList.remove("open");
+      }
+      currentY = 0;
+    };
+
+    if (dragZone) {
+      dragZone.addEventListener("touchstart", e => onStart(e, true), { passive: true });
+      dragZone.addEventListener("touchmove", onMove, { passive: true });
+      dragZone.addEventListener("touchend", onEnd, { passive: true });
+    }
+    if (scrollEl) {
+      scrollEl.addEventListener("touchstart", e => onStart(e, false), { passive: true });
+      scrollEl.addEventListener("touchmove", onMove, { passive: true });
+      scrollEl.addEventListener("touchend", onEnd, { passive: true });
+    }
+  });
+})();
+
+/* ==================== CUSTOMER WEB PUSH ==================== */
 function urlBase64ToUint8Array(base64String) {
-  const clean = String(base64String || "").trim().replace(/-/g, "+").replace(/_/g, "/");
-  const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
-  const rawData = atob(clean + pad);
-  const out = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
   return out;
 }
 
-async function getReadySwRegCust() {
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
-  await navigator.serviceWorker.register("sw.js").catch(() => {});
-  return navigator.serviceWorker.ready;
+function isCustomerPushSupported() {
+  return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+}
+
+async function getCustomerPushSubscription() {
+  if (!isCustomerPushSupported()) return null;
+  const reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription();
 }
 
 async function syncCustomerPushState() {
-  const lbl = document.getElementById("custPushMenuText");
-  const badge = document.getElementById("custPushMenuBadge");
-  if (!lbl || !badge) return;
-  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-    lbl.textContent = "แจ้งเตือน (เพิ่มลงหน้าจอโฮมก่อนเปิด)";
-    badge.textContent = "—";
+  const textEl = document.getElementById("custPushMenuText");
+  const badgeEl = document.getElementById("custPushMenuBadge");
+  if (!textEl || !badgeEl) return;
+
+  if (!isCustomerPushSupported()) {
+    textEl.textContent = "แจ้งเตือนสถานะออเดอร์ (ไม่รองรับบนเบราว์เซอร์นี้)";
+    badgeEl.textContent = "-";
     return;
   }
-  const reg = await getReadySwRegCust();
-  const sub = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
-  const active = Boolean(sub && Notification.permission === "granted" && currentUser);
-  lbl.textContent = active ? "แจ้งเตือนสถานะออเดอร์: เปิดอยู่" : "เปิดรับแจ้งเตือนสถานะออเดอร์";
-  badge.textContent = active ? "เปิด" : "›";
-  if (active && sub) {
-    fetch(`${API_BASE}/push/subscribe`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "customer", subscription: sub.toJSON() })
-    }).catch(() => {});
+
+  if (Notification.permission === "denied") {
+    textEl.textContent = "แจ้งเตือนสถานะออเดอร์ถูกบล็อกในเบราว์เซอร์";
+    badgeEl.textContent = "ปิด";
+    return;
+  }
+
+  try {
+    const sub = await getCustomerPushSubscription();
+    if (sub && Notification.permission === "granted") {
+      textEl.textContent = "แจ้งเตือนสถานะออเดอร์ (เปิดใช้งานอยู่)";
+      badgeEl.textContent = "เปิด";
+    } else {
+      textEl.textContent = "เปิดรับแจ้งเตือนสถานะออเดอร์";
+      badgeEl.textContent = "ปิด";
+    }
+  } catch (_) {
+    textEl.textContent = "เปิดรับแจ้งเตือนสถานะออเดอร์";
+    badgeEl.textContent = "›";
   }
 }
 
 async function toggleCustomerPush() {
-  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเปิดแจ้งเตือน"); }
-  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return showToast("บน iPhone/iPad ต้องติดตั้งแอปลงหน้าจอโฮมก่อนจึงจะเปิดแจ้งเตือนได้");
+  if (!currentUser) {
+    openLoginModal();
+    return showToast("กรุณาล็อกอินก่อนเปิดรับแจ้งเตือนออเดอร์");
   }
-  const reg = await getReadySwRegCust();
-  if (!reg) return showToast("เปิดใช้ Service Worker ไม่สำเร็จ");
+  if (!isCustomerPushSupported()) {
+    if (isIosDevice() && !isStandaloneMode()) {
+      openModal("iosInstallModal");
+      return showToast("บน iPhone/iPad ให้กดเพิ่มไปยังหน้าจอโฮมก่อนเปิดแจ้งเตือน");
+    }
+    return showToast("เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน Push");
+  }
+  if (Notification.permission === "denied") {
+    return showToast("คุณปิดสิทธิ์แจ้งเตือนไว้ กรุณาเปิดในตั้งค่าเบราว์เซอร์");
+  }
 
-  const existing = await reg.pushManager.getSubscription().catch(() => null);
-  if (existing) {
-    await fetch(`${API_BASE}/push/unsubscribe`, {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const existing = await reg.pushManager.getSubscription();
+
+    if (existing) {
+      await fetch(`${API_BASE}/push/unsubscribe`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: existing.endpoint })
+      }).catch(() => {});
+      await existing.unsubscribe();
+      await syncCustomerPushState();
+      return showToast("ปิดการแจ้งเตือนสถานะออเดอร์แล้ว");
+    }
+
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      await syncCustomerPushState();
+      return showToast("ยังไม่ได้อนุญาตการแจ้งเตือน");
+    }
+
+    const keyRes = await fetch(`${API_BASE}/push/public-key`, {
+      credentials: "include",
+      cache: "no-store"
+    });
+    const keyData = await keyRes.json();
+    if (!keyData.ok || !keyData.publicKey) {
+      return showToast("ยังไม่ได้ตั้งค่า VAPID Public Key บนเซิร์ฟเวอร์");
+    }
+
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+    });
+
+    const saveRes = await fetch(`${API_BASE}/push/subscribe`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpoint: existing.endpoint })
-    }).catch(() => {});
-    await existing.unsubscribe().catch(() => {});
+      body: JSON.stringify({ subscription: sub.toJSON() })
+    });
+    const saveData = await saveRes.json();
+    if (!saveData.ok) {
+      return showToast(saveData.error || "บันทึกการแจ้งเตือนไม่สำเร็จ");
+    }
+
     await syncCustomerPushState();
-    return showToast("ปิดรับการแจ้งเตือนแล้ว");
-  }
-
-  const perm = await Notification.requestPermission();
-  if (perm !== "granted") return showToast("กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเครื่อง");
-
-  const keyRes = await fetch(`${API_BASE}/push/public-key`, { cache: "no-store" });
-  const keyData = await keyRes.json().catch(() => ({}));
-  if (!keyData.ok || !keyData.publicKey) return showToast("ระบบแจ้งเตือนยังไม่พร้อมใช้งานชั่วคราว");
-
-  const appServerKey = urlBase64ToUint8Array(keyData.publicKey);
-  let sub;
-  try {
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+    showToast("เปิดรับแจ้งเตือนสถานะออเดอร์เรียบร้อยแล้ว");
   } catch (err) {
-    const oldSub = await reg.pushManager.getSubscription().catch(() => null);
-    if (oldSub) await oldSub.unsubscribe().catch(() => {});
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+    showToast("เปิดการแจ้งเตือนไม่สำเร็จ: " + (err?.message || "ตรวจสอบ HTTPS/สิทธิ์"));
   }
-
-  const saveRes = await fetch(`${API_BASE}/push/subscribe`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ role: "customer", subscription: sub.toJSON() })
-  });
-  const saveData = await saveRes.json().catch(() => ({}));
-  if (!saveRes.ok || !saveData.ok) return showToast(saveData.error || "บันทึกสิทธิ์แจ้งเตือนไม่สำเร็จ");
-  await syncCustomerPushState();
-  showToast("เปิดรับแจ้งเตือนสถานะออเดอร์แล้ว");
 }
 
 async function unsubscribeCustomerPushSilent() {
   try {
-    const reg = await getReadySwRegCust();
-    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    const sub = await getCustomerPushSubscription();
     if (!sub) return;
     await fetch(`${API_BASE}/push/unsubscribe`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ endpoint: sub.endpoint })
-    });
-  } catch (e) {}
+    }).catch(() => {});
+    await sub.unsubscribe().catch(() => {});
+  } catch (_) {}
 }
 
 applyTheme(localStorage.getItem("ids_theme") || "light");
 applySiteConfig();
 initIcons();
-renderHero();
-loadBootstrap(true);
-syncCustomerPushState();
 initPwa();
-initAccountAddressForm();
+renderHero();
+populateProvinceSelects();
+applySavedAddressToAllForms();
+loadFullThaiAddressData();
+loadBootstrap(true);
 </script>
 </body>
 </html>
