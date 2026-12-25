@@ -3516,11 +3516,115 @@ document.querySelectorAll(".cat-tab").forEach(t => t.onclick = () => { document.
 let toastT;
 function showToast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("show"), 2400); }
 
+function urlBase64ToUint8Array(base64String) {
+  const clean = String(base64String || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+  const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+  const rawData = atob(clean + pad);
+  const out = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+  return out;
+}
+
+async function getReadySwRegCust() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+  await navigator.serviceWorker.register("sw.js").catch(() => {});
+  return navigator.serviceWorker.ready;
+}
+
+async function syncCustomerPushState() {
+  const lbl = document.getElementById("custPushMenuText");
+  const badge = document.getElementById("custPushMenuBadge");
+  if (!lbl || !badge) return;
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    lbl.textContent = "แจ้งเตือน (เพิ่มลงหน้าจอโฮมก่อนเปิด)";
+    badge.textContent = "—";
+    return;
+  }
+  const reg = await getReadySwRegCust();
+  const sub = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
+  const active = Boolean(sub && Notification.permission === "granted" && currentUser);
+  lbl.textContent = active ? "แจ้งเตือนสถานะออเดอร์: เปิดอยู่" : "เปิดรับแจ้งเตือนสถานะออเดอร์";
+  badge.textContent = active ? "เปิด" : "›";
+  if (active && sub) {
+    fetch(`${API_BASE}/push/subscribe`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: "customer", subscription: sub.toJSON() })
+    }).catch(() => {});
+  }
+}
+
+async function toggleCustomerPush() {
+  if (!currentUser) { openLoginModal(); return showToast("กรุณาล็อกอินก่อนเปิดแจ้งเตือน"); }
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return showToast("บน iPhone/iPad ต้องติดตั้งแอปลงหน้าจอโฮมก่อนจึงจะเปิดแจ้งเตือนได้");
+  }
+  const reg = await getReadySwRegCust();
+  if (!reg) return showToast("เปิดใช้ Service Worker ไม่สำเร็จ");
+
+  const existing = await reg.pushManager.getSubscription().catch(() => null);
+  if (existing) {
+    await fetch(`${API_BASE}/push/unsubscribe`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: existing.endpoint })
+    }).catch(() => {});
+    await existing.unsubscribe().catch(() => {});
+    await syncCustomerPushState();
+    return showToast("ปิดรับการแจ้งเตือนแล้ว");
+  }
+
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return showToast("กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเครื่อง");
+
+  const keyRes = await fetch(`${API_BASE}/push/public-key`, { cache: "no-store" });
+  const keyData = await keyRes.json().catch(() => ({}));
+  if (!keyData.ok || !keyData.publicKey) return showToast("ระบบแจ้งเตือนยังไม่พร้อมใช้งานชั่วคราว");
+
+  const appServerKey = urlBase64ToUint8Array(keyData.publicKey);
+  let sub;
+  try {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+  } catch (err) {
+    const oldSub = await reg.pushManager.getSubscription().catch(() => null);
+    if (oldSub) await oldSub.unsubscribe().catch(() => {});
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+  }
+
+  const saveRes = await fetch(`${API_BASE}/push/subscribe`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ role: "customer", subscription: sub.toJSON() })
+  });
+  const saveData = await saveRes.json().catch(() => ({}));
+  if (!saveRes.ok || !saveData.ok) return showToast(saveData.error || "บันทึกสิทธิ์แจ้งเตือนไม่สำเร็จ");
+  await syncCustomerPushState();
+  showToast("เปิดรับแจ้งเตือนสถานะออเดอร์แล้ว");
+}
+
+async function unsubscribeCustomerPushSilent() {
+  try {
+    const reg = await getReadySwRegCust();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return;
+    await fetch(`${API_BASE}/push/unsubscribe`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub.endpoint })
+    });
+  } catch (e) {}
+}
+
 applyTheme(localStorage.getItem("ids_theme") || "light");
 applySiteConfig();
 initIcons();
 renderHero();
 loadBootstrap(true);
+syncCustomerPushState();
 initPwa();
 initAccountAddressForm();
 </script>
