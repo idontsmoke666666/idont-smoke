@@ -369,14 +369,17 @@
   .hero-wrap { padding: 10px 16px 6px; }
   .hero-slider { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 12px 28px rgba(125, 93, 184, 0.22); border: 1px solid rgba(255, 255, 255, 0.28); }
   .hero-track { display: flex; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-  .hero-slide { min-width: 100%; min-height: 142px; padding: 16px 104px 16px 18px; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
+  .hero-slide { min-width: 100%; min-height: 132px; padding: 14px 104px 14px 18px; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 5px; cursor: pointer; }
+  .hero-slide.hero-image-slide { padding: 0; display: grid; grid-template-columns: 1fr; background: linear-gradient(125deg,#6f52a3 0%,#8d6dc9 55%,#a88ce0 100%); }
+  .hero-banner-img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
   .hero-badge { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-size: 9.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.3px; backdrop-filter: blur(8px); }
   .hero-badge.commission { background: rgba(251, 191, 36, 0.24); border: 1px solid rgba(253, 224, 71, 0.55); color: #fef08a; }
   .hero-badge.santa { background: rgba(244, 63, 94, 0.26); border: 1px solid rgba(253, 164, 175, 0.55); color: #ffe4e6; }
   .hero-title { position: relative; z-index: 2; font-size: 16px; font-weight: 800; line-height: 1.2; margin: 0; }
   .hero-desc { position: relative; z-index: 2; font-size: 11px; line-height: 1.38; color: rgba(255, 255, 255, 0.92); margin: 0; }
   .hero-cta-link { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; background: rgba(255, 255, 255, 0.20); border: 1px solid rgba(255, 255, 255, 0.42); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 99px; backdrop-filter: blur(6px); }
-  .hero-overlay-right { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .hero-overlay-right { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+  .hero-slide .hero-emblem { position: absolute; top: calc(50% + 10px); right: 16px; transform: translateY(-50%); z-index: 2; width: 58px; height: 58px; pointer-events: none; }
   .hero-emblem { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; }
   .hero-emblem img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28)); }
   .hero-status-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(20, 16, 32, 0.48); border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(8px); border-radius: 99px; padding: 3px 9px; font-size: 9.5px; font-weight: 700; color: #fff; white-space: nowrap; }
@@ -1432,7 +1435,6 @@
         <div class="hero-slider" id="heroSlider">
           <div class="hero-track" id="heroTrack"></div>
           <div class="hero-overlay-right">
-            <div class="hero-emblem"><img src="img/logo.png" alt="Logo" onerror="this.remove();this.parentElement.textContent='IS';"></div>
             <span class="hero-status-pill"><span class="status-dot"></span><span id="heroStatusText">เปิดทำการปกติ</span></span>
           </div>
         </div>
@@ -2268,19 +2270,30 @@ function initIcons() {
 }
 
 const HERO_SLIDES = [
-  { badge: "กิจกรรมพาร์ทเนอร์", badgeClass: "commission", title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "รับค่าคอมมิชชั่นทันทีเมื่อมีการสั่งซื้อผ่านลิงก์ประจำตัวของคุณ", cta: "ดูรายละเอียด", bg: "linear-gradient(125deg,#6f52a3 0%,#8d6dc9 55%,#a88ce0 100%)" },
+  { image: "https://i.postimg.cc/j5Wjv1Vc/Idonthero.jpg", alt: "Idont Smoke", action: "openEventPopup(true)" },
   { badge: "กิจกรรมพิเศษ", badgeClass: "santa", title: "วงล้อซานต้า 3D", desc: "หมุนวงล้อรับคอยน์และส่วนลด นำไปใช้แทนเงินสดได้ทุกรายการ", cta: "หมุนวงล้อ", bg: "linear-gradient(125deg,#8b4c70 0%,#9b7dd4 60%,#748fd6 100%)" }
 ];
 
 function renderHero() {
-  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map((s, idx) => `
-    <div class="hero-slide" style="background:${s.bg}" onclick="${idx === 0 ? 'openEventPopup(true)' : ''}">
-      <span class="hero-badge ${s.badgeClass}">${s.badge}</span>
-      <h2 class="hero-title">${s.title}</h2>
-      <p class="hero-desc">${s.desc}</p>
-      <span class="hero-cta-link">${s.cta}</span>
-    </div>`).join("");
-  document.getElementById("heroDots").innerHTML = HERO_SLIDES.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" onclick="goHero(${i})"></button>`).join("");
+  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map((s) => {
+    if (s.image) {
+      return `
+        <div class="hero-slide hero-image-slide" onclick="${s.action || ""}">
+          <img src="${escHtml(s.image)}" alt="${escHtml(s.alt || "Banner")}" class="hero-banner-img" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.opacity='0'">
+        </div>`;
+    }
+    return `
+      <div class="hero-slide" style="background:${s.bg}" onclick="${s.action || ""}">
+        <span class="hero-badge ${s.badgeClass}">${s.badge}</span>
+        <h2 class="hero-title">${s.title}</h2>
+        <p class="hero-desc">${s.desc}</p>
+        <span class="hero-cta-link">${s.cta}</span>
+        <div class="hero-emblem"><img src="img/logo.png" alt="Logo" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+      </div>`;
+  }).join("");
+  document.getElementById("heroDots").innerHTML = HERO_SLIDES.length > 1
+    ? HERO_SLIDES.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" onclick="goHero(${i})"></button>`).join("")
+    : "";
   updateHero();
 }
 function updateHero() {
