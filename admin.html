@@ -236,6 +236,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             </div>
             <div class="topbar-actions">
               <div class="topbar-action-btns">
+                <button type="button" class="btn ghost xs" id="adminPushBtn" onclick="toggleAdminPush()">เปิดแจ้งเตือน</button>
                 <button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()">รีเฟรช</button>
                 <button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button>
               </div>
@@ -428,7 +429,17 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               </div>
               <div id="eventsManagerList"></div>
             </div>
-
+<!-- เพิ่มอัพเดททดสอบแจ้งเตือน ######
+            <div class="glass panel">
+              <div class="panel-head"><h2>ระบบแจ้งเตือน by devdek developer team</h2></div>
+              <div id="adminPushStatusText" style="font-size:.78rem;color:var(--muted);margin-bottom:10px">กำลังตรวจสอบสถานะระบบแจ้งเตือน...</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn accent xs" id="adminPushPanelBtn" onclick="toggleAdminPush()">เปิดรับแจ้งเตือน</button>
+                <button type="button" class="btn ghost xs" onclick="sendAdminTestPush()">ส่งแจ้งเตือนทดสอบ</button>
+              </div>
+              <div class="msg" id="adminPushMsg"></div>
+            </div>
+<!-- ########################
             <div class="glass panel">
               <div class="panel-head"><h2>ตั้งค่าร้านและการรับเงิน (ใช้ตรวจบัญชี Slip2Go ด้วย)</h2></div>
               <div class="form-grid">
@@ -1303,7 +1314,131 @@ async function boot() {
     $("stPaypal").value = s.paypalEmail || "";
   } catch (e) {}
 }
+function urlBase64ToUint8Array(base64String) {
+  const clean = String(base64String || "").trim().replace(/-/g, "+").replace(/_/g, "/");
+  const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+  const rawData = atob(clean + pad);
+  const out = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+  return out;
+}
 
+async function getReadySwReg() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
+  await navigator.serviceWorker.register("sw.js").catch(() => {});
+  return navigator.serviceWorker.ready;
+}
+
+async function refreshAdminPushStatus() {
+  const topBtn = $("adminPushBtn");
+  const panelBtn = $("adminPushPanelBtn");
+  const statusEl = $("adminPushStatusText");
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (statusEl) statusEl.textContent = "เบราว์เซอร์นี้ไม่รองรับ Web Push (iOS/iPadOS ต้องเพิ่มลงหน้าจอโฮมก่อนเปิด)";
+    if (topBtn) topBtn.textContent = "ไม่รองรับ";
+    return;
+  }
+  const reg = await getReadySwReg();
+  const sub = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
+  const active = Boolean(sub && Notification.permission === "granted");
+  if (topBtn) topBtn.textContent = active ? "แจ้งเตือน: เปิด" : "เปิดแจ้งเตือน";
+  if (panelBtn) panelBtn.textContent = active ? "ปิดแจ้งเตือนบนเครื่องนี้" : "เปิดรับแจ้งเตือนบนเครื่องนี้";
+
+  try {
+    const res = await apiFetch("/push/status");
+    const st = await res.json().catch(() => ({}));
+    if (statusEl && st.ok) {
+      const keyNote = st.configured ? "VAPID พร้อมใช้งาน" : "ยังไม่ได้ใส่ VAPID Key ใน Cloudflare";
+      statusEl.textContent = `${keyNote} • เครื่องแอดมิน: ${st.adminDevices || 0} เครื่อง • เครื่องลูกค้า: ${st.customerDevices || 0} เครื่อง`;
+      if (active && sub) {
+        await fetch("/api/push/subscribe", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}) },
+          body: JSON.stringify({ role: "admin", subscription: sub.toJSON() })
+        }).catch(() => {});
+      }
+    }
+  } catch (e) {}
+}
+
+window.toggleAdminPush = async () => {
+  const msgEl = $("adminPushMsg");
+  const setMsg = (txt, ok = true) => {
+    if (msgEl) { msgEl.textContent = txt; msgEl.className = ok ? "msg ok" : "msg err"; }
+    showAdminToast(txt);
+  };
+  if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return setMsg("ต้องใช้งานบน Chrome/Edge/Safari 16.4+ และบน iPhone/iPad ต้องติดตั้งลงหน้าจอโฮมก่อน", false);
+  }
+  const reg = await getReadySwReg();
+  if (!reg) return setMsg("ลงทะเบียน Service Worker ไม่สำเร็จ", false);
+
+  const existing = await reg.pushManager.getSubscription().catch(() => null);
+  if (existing) {
+    await fetch("/api/push/unsubscribe", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}) },
+      body: JSON.stringify({ endpoint: existing.endpoint })
+    }).catch(() => {});
+    await existing.unsubscribe().catch(() => {});
+    setMsg("ปิดแจ้งเตือนบนเครื่องนี้แล้ว", true);
+    return refreshAdminPushStatus();
+  }
+
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return setMsg("กรุณาอนุญาตการแจ้งเตือนในตั้งค่าเบราว์เซอร์", false);
+
+  const keyRes = await fetch("/api/push/public-key", { cache: "no-store" });
+  const keyData = await keyRes.json().catch(() => ({}));
+  if (!keyData.ok || !keyData.publicKey) return setMsg("ยังไม่ได้ตั้งค่า VAPID_PUBLIC_KEY ใน Cloudflare", false);
+
+  const appServerKey = urlBase64ToUint8Array(keyData.publicKey);
+  let sub;
+  try {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+  } catch (err) {
+    const oldSub = await reg.pushManager.getSubscription().catch(() => null);
+    if (oldSub) await oldSub.unsubscribe().catch(() => {});
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appServerKey });
+  }
+
+  const saveRes = await fetch("/api/push/subscribe", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}) },
+    body: JSON.stringify({ role: "admin", subscription: sub.toJSON() })
+  });
+  const saveData = await saveRes.json().catch(() => ({}));
+  if (!saveRes.ok || !saveData.ok) return setMsg(saveData.error || "บันทึกสิทธิ์แจ้งเตือนไม่สำเร็จ", false);
+  setMsg("เปิดรับแจ้งเตือนแอดมินสำเร็จ", true);
+  refreshAdminPushStatus();
+};
+
+window.sendAdminTestPush = async () => {
+  const msgEl = $("adminPushMsg");
+  const res = await apiFetch("/push/test", { method: "POST", body: JSON.stringify({ role: "admin" }) });
+  const d = await res.json().catch(() => ({}));
+  const txt = d.skipped ? d.reason : (d.total === 0 ? "ยังไม่มีเครื่องแอดมินที่เปิดแจ้งเตือน" : `ส่งแล้ว ${d.sent}/${d.total} เครื่อง (ล้มเหลว ${d.failed})`);
+  if (msgEl) { msgEl.textContent = txt; msgEl.className = d.sent > 0 ? "msg ok" : "msg err"; }
+  showAdminToast(txt);
+  refreshAdminPushStatus();
+};
+
+async function unsubscribeAdminPushSilent() {
+  try {
+    const reg = await getReadySwReg();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) return;
+    await fetch("/api/push/unsubscribe", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", ...(adminToken ? { "X-Admin-Token": adminToken } : {}) },
+      body: JSON.stringify({ endpoint: sub.endpoint })
+    });
+  } catch (e) {}
+}
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 renderEventsManager();
 if (adminToken) boot();
