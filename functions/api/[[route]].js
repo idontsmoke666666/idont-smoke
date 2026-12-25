@@ -258,7 +258,7 @@ export async function onRequest(context) {
         return json({ ok: true, mode: "standby", message: "ระบบ OTP พร้อมใช้งานแล้ว (รอใส่ SMSKUB_API_KEY ใน Cloudflare)" });
       }
 
-      const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/otp/request";
+      const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/v2/otp/request";
       const projectId = env.SMSKUB_PROJECT_ID || "668cc35202f3a7634f532266";
       const payload = {
         to: phone,
