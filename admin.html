@@ -281,7 +281,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   <span class="field-hint">ถ้าต่ำกว่าราคาขายจริง จะแสดงราคาโปรทั้งในประเภทย่อยของตัวเองและแท็บ <b>สินค้าโปรโมชั่น</b> อัตโนมัติ</span>
                 </div>
                 <div class="field"><label>ราคาคอยน์ (เว้นว่าง = เท่าราคาที่ขายจริง)</label><input type="number" id="pCoinPrice" placeholder="320"></div>
-                <div class="field"><label>สต็อก</label><input type="number" id="pStock" min="0" value="20"></div>
+                <div class="field"><label>สต็อก</label><input type="number" id="pStock" min="0" step="1" value="20"></div>
+                <div class="field">
+                  <label>สั่งขั้นต่ำ (ชิ้น)</label>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="pMinQty" value="1" placeholder="1">
+                  <span class="field-hint">หมวดราคาตัวแทนตั้งต้นตามค่าในหน้าตั้งค่าร้าน แก้แยกเฉพาะรุ่น/ชิ้นได้ เช่น 20</span>
+                </div>
                 <div class="field">
                   <label>Path รูปสินค้า</label>
                   <div class="img-preview-row"><div class="img-preview-box" id="pImgPreviewBox">ไม่มีรูป</div><input id="pImg" placeholder="img/cover_10k.PNG" style="flex:1"></div>
@@ -409,6 +414,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               <div class="form-grid">
                 <div class="field"><label>ค่าส่งเริ่มต้น (บาท)</label><input type="number" id="stShipFee"></div>
                 <div class="field"><label>ยอดส่งฟรี (บาท)</label><input type="number" id="stFreeShipMin"></div>
+                <div class="field"><label>ขั้นต่ำเริ่มต้นหมวดตัวแทน (ชิ้น)</label><input type="text" inputmode="numeric" pattern="[0-9]*" id="stWholesaleMinQty" value="10" placeholder="10"></div>
                 <div class="field"><label>เลขพร้อมเพย์ (เบอร์โทร/เลขบัตร ปปช.)</label><input id="stPromptpay" placeholder="0891234567"></div>
                 <div class="field"><label>ชื่อธนาคาร</label><input id="stBankName" placeholder="ธนาคารไทยพาณิชย์ (SCB)"></div>
                 <div class="field"><label>เลขบัญชี</label><input id="stBankAccount" placeholder="444-0-67899-6"></div>
@@ -442,20 +448,41 @@ const $ = id => document.getElementById(id);
 
 const CATEGORIES = [
   { key: "disposable", label: "ใช้แล้วทิ้ง", sub: "Disposable Pod", color: "#10b981" },
+  { key: "eliquid", label: "น้ำยา", sub: "Salt Nic / E-Liquid", color: "#c084fc" },
   { key: "pod", label: "หัว-แทงค์", sub: "Pod / Cartridge", color: "#7dd3fc" },
   { key: "device", label: "เครื่อง", sub: "Device / Kit", color: "#a78bfa" },
   { key: "other", label: "ราคาตัวแทน", sub: "Wholesale / Others", color: "#fbbf24" }
 ];
 const PRODUCT_TYPES = {
   disposable: [
-    { key: "marbo_10k", label: "Marbo Bar 10K", short: "10K", sub: "mbar_10k/", cover: "img/cover_10k.PNG", prefix: "MBAR10K", color: "#10b981", defaultPrice: 320, defaultOrig: 350 },
-    { key: "marbo_9k", label: "Marbo Bar 9K", short: "9K", sub: "mbar_9k/", cover: "img/cover_9k.PNG", prefix: "MBAR9K", color: "#38bdf8", defaultPrice: 290, defaultOrig: 320 }
+    { key: "marbo_10k", label: "Marbo Bar 10K", short: "10K", sub: "mbar_10k/", cover: "img/cover_10k.PNG", prefix: "MBAR10K", modelCode: "MARBO 10K", subTag: "10K", color: "#10b981", defaultDesc: "ใช้แล้วทิ้ง 10,000 คำ รุ่นใหม่ หน้าจอ LED + ปุ่มปรับรูลม" },
+    { key: "marbo_9k", label: "Marbo Bar 9K", short: "9K", sub: "mbar_9k/", cover: "img/cover_9k.PNG", prefix: "MBAR9K", modelCode: "MARBO 9K", subTag: "9K", color: "#38bdf8", defaultDesc: "ใช้แล้วทิ้ง 9,000 คำ แบต 600mAh ปรับรูลมได้" },
+    { key: "joiway_f3", label: "JOIWAY F3", short: "F3 12K", sub: "joiway_f3/", cover: "img/cover_joiway_f3.png", prefix: "JWF3", modelCode: "JOIWAY F3", subTag: "12K", color: "#6366f1", defaultDesc: "ใช้แล้วทิ้ง 12,000 คำ • นิโคติน 3% • แบต 650mAh (Type-C) • น้ำยา 14ml • 1.0Ω Mesh Coil • ปรับรูลมได้ • ไฟ Colorful Lighting" },
+    { key: "infy_20k", label: "INFY 20K", short: "INFY 20K", sub: "infy_20k/", cover: "img/cover_infy_20k.png", prefix: "INFY20K", modelCode: "INFY 20K", subTag: "20K", color: "#ec4899", defaultDesc: "ใช้แล้วทิ้ง 20,000 คำ • หน้าจอบอกแบต • ชาร์จ Type-C • ไฟ Breathing Light" },
+    { key: "vplus_16k", label: "V PLUS 16K", short: "V PLUS 16K", sub: "vplus_16k/", cover: "img/cover_vplus_16k.png", prefix: "VPLUS16K", modelCode: "V PLUS 16K", subTag: "16K", color: "#14b8a6", defaultDesc: "ใช้แล้วทิ้ง 16,000 คำ • Smooth Vaping Experience" },
+    { key: "relx_50k", label: "RELX Double 50K", short: "RELX 50K", sub: "relx_50k/", cover: "img/cover_relx_50k.png", prefix: "RELX50K", modelCode: "RELX DOUBLE 50K", subTag: "50K", color: "#0ea5e9", defaultDesc: "ใช้แล้วทิ้ง 50,000 คำ • น้ำยา 30ml • กำลังไฟ 30W • แบต 850mAh • ฟีลสูบ MTL / RDL" },
+    { key: "mplus_15k", label: "MPLUS 15K", short: "MPLUS 15K", sub: "mplus_15k/", cover: "img/cover_mplus_15k.png", prefix: "MPLUS15K", modelCode: "MPLUS 15K", subTag: "15K", color: "#8b5cf6", defaultDesc: "ใช้แล้วทิ้ง 15,000 คำ • น้ำยา 15ml • Mesh Coil • ชาร์จ Type-C • ผิวเคลือบ Rubber Painting" },
+    { key: "esko_20k", label: "ESKO BAR 20K", short: "ESKO 20K", sub: "esko_20k/", cover: "img/cover_esko_20k.png", prefix: "ESKO20K", modelCode: "ESKO BAR 20K", subTag: "20K", color: "#f97316", defaultDesc: "ใช้แล้วทิ้ง 20,000 คำ • นิโคติน 5% • Dual Mesh Coil • แถมสายคล้องในกล่อง" }
   ],
-  pod: [{ key: "mswitch_pod", label: "M Switch Pod", short: "Switch Pod", sub: "mswitch_pod/", cover: "img/cover_pod.PNG", prefix: "MSWPOD", color: "#7dd3fc", defaultPrice: 120, defaultOrig: 150 }],
-  device: [{ key: "mswitch_kit", label: "M Switch Kit", short: "Switch Kit", sub: "mswitch_kit/", cover: "img/cover_kit.PNG", prefix: "MSWKIT", color: "#a78bfa", defaultPrice: 490, defaultOrig: 590 }],
+  eliquid: [
+    { key: "marbo_salt", label: "Marbo Salt Nic", short: "Marbo Salt", sub: "marbo_salt/", cover: "img/cover_marbo_salt.png", prefix: "MBSALT", modelCode: "MARBO SALT", subTag: "SALT", color: "#c084fc", defaultDesc: "น้ำยา Salt Nic (ขวด Salt Fruit นำเข้า)" }
+  ],
+  pod: [
+    { key: "mswitch_pod", label: "M Switch Pod", short: "Switch Pod", sub: "mswitch_pod/", cover: "img/cover_pod.PNG", prefix: "MSWPOD", modelCode: "MSWITCH POD", subTag: "POD", color: "#7dd3fc", defaultDesc: "หัวพอต M Switch เปลี่ยนกลิ่นง่าย กลิ่นชัด" }
+  ],
+  device: [
+    { key: "mswitch_kit", label: "M Switch Kit", short: "Switch Kit", sub: "mswitch_kit/", cover: "img/cover_kit.PNG", prefix: "MSWKIT", modelCode: "MSWITCH KIT", subTag: "KIT", color: "#a78bfa", defaultDesc: "ตัวเครื่อง M Switch ชาร์จไว ดีไซน์พรีเมียม" }
+  ],
   other: [
-    { key: "marbo_10k_wholesale", label: "10K ราคาส่ง", short: "10K ส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_10k.PNG", prefix: "WS10K", color: "#fbbf24", defaultPrice: 250, defaultOrig: 320 },
-    { key: "marbo_9k_wholesale", label: "9K ราคาส่ง", short: "9K ส่ง", sub: "ขั้นต่ำ 10 ชิ้น", cover: "img/cover_9k.PNG", prefix: "WS9K", color: "#f59e0b", defaultPrice: 220, defaultOrig: 290 }
+    { key: "marbo_10k_wholesale", label: "Marbo Bar 10K ราคาส่ง", short: "10K ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_10k.PNG", prefix: "WS10K", modelCode: "MARBO 10K • WHOLESALE", subTag: "10K ส่ง", color: "#fbbf24", defaultDesc: "ราคาตัวแทน ใช้แล้วทิ้ง 10,000 คำ" },
+    { key: "marbo_9k_wholesale", label: "Marbo Bar 9K ราคาส่ง", short: "9K ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_9k.PNG", prefix: "WS9K", modelCode: "MARBO 9K • WHOLESALE", subTag: "9K ส่ง", color: "#f59e0b", defaultDesc: "ราคาตัวแทน ใช้แล้วทิ้ง 9,000 คำ" },
+    { key: "ws_joiway_f3", label: "JOIWAY F3 ราคาส่ง", short: "F3 ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_joiway_f3.png", prefix: "WSJWF3", modelCode: "JOIWAY F3 • WHOLESALE", subTag: "F3 ส่ง", color: "#fbbf24", defaultDesc: "ราคาตัวแทน • 12,000 คำ • นิโคติน 3% • 14ml • 650mAh" },
+    { key: "ws_infy_20k", label: "INFY 20K ราคาส่ง", short: "INFY ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_infy_20k.png", prefix: "WSINFY20K", modelCode: "INFY 20K • WHOLESALE", subTag: "INFY ส่ง", color: "#f59e0b", defaultDesc: "ราคาตัวแทน • 20,000 คำ • หน้าจอบอกแบต • Type-C" },
+    { key: "ws_vplus_16k", label: "V PLUS 16K ราคาส่ง", short: "VPLUS ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_vplus_16k.png", prefix: "WSVPLUS16K", modelCode: "V PLUS 16K • WHOLESALE", subTag: "VPLUS ส่ง", color: "#fbbf24", defaultDesc: "ราคาตัวแทน • 16,000 คำ" },
+    { key: "ws_relx_50k", label: "RELX Double 50K ราคาส่ง", short: "RELX ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_relx_50k.png", prefix: "WSRELX50K", modelCode: "RELX 50K • WHOLESALE", subTag: "RELX ส่ง", color: "#f59e0b", defaultDesc: "ราคาตัวแทน • 50,000 คำ • 30ml • 30W • 850mAh" },
+    { key: "ws_mplus_15k", label: "MPLUS 15K ราคาส่ง", short: "MPLUS ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_mplus_15k.png", prefix: "WSMPLUS15K", modelCode: "MPLUS 15K • WHOLESALE", subTag: "MPLUS ส่ง", color: "#fbbf24", defaultDesc: "ราคาตัวแทน • 15,000 คำ • 15ml • Mesh Coil" },
+    { key: "ws_esko_20k", label: "ESKO BAR 20K ราคาส่ง", short: "ESKO ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_esko_20k.png", prefix: "WSESKO20K", modelCode: "ESKO 20K • WHOLESALE", subTag: "ESKO ส่ง", color: "#f59e0b", defaultDesc: "ราคาตัวแทน • 20,000 คำ • นิโคติน 5% • Dual Mesh Coil" },
+    { key: "ws_marbo_salt", label: "Marbo Salt Nic ราคาส่ง", short: "Salt ส่ง", sub: "ราคาตัวแทน", cover: "img/cover_marbo_salt.png", prefix: "WSMBSALT", modelCode: "MARBO SALT • WHOLESALE", subTag: "SALT ส่ง", color: "#eab308", defaultDesc: "ราคาตัวแทน • น้ำยา Salt Nic" }
   ]
 };
 const ALL_TYPE_LIST = Object.entries(PRODUCT_TYPES).flatMap(([cat, arr]) => arr.map(t => ({ ...t, cat })));
@@ -487,8 +514,113 @@ const FLAVOR_PRESETS = {
   ],
   marbo_9k_wholesale: [
     { name: "Blue Ice (บลูไอซ์)", sku: "WS9K-BLUE-ICE", img: "mbar_9k/mbar9k_blue_ice.png", color: "#38bdf8" }
+  ],
+  joiway_f3: [
+    { name: "Cola Lemon (โคล่า เลมอน)", sku: "JWF3-COLA-LEMON", img: "joiway_f3/jwf3_cola_lemon.png", color: "#b45309" },
+    { name: "Cola Ice (โคล่าเย็น)", sku: "JWF3-COLA-ICE", img: "joiway_f3/jwf3_cola_ice.png", color: "#92400e" },
+    { name: "Lychee Ice (ลิ้นจี่เย็น)", sku: "JWF3-LYCHEE-ICE", img: "joiway_f3/jwf3_lychee_ice.png", color: "#f472b6" },
+    { name: "Watermelon Ice (แตงโมเย็น)", sku: "JWF3-WATERMELON-ICE", img: "joiway_f3/jwf3_watermelon_ice.png", color: "#f43f5e" },
+    { name: "Green Apple Ice (แอปเปิลเขียวเย็น)", sku: "JWF3-GREEN-APPLE-ICE", img: "joiway_f3/jwf3_green_apple_ice.png", color: "#84cc16" },
+    { name: "Funta Green (แฟนต้าน้ำเขียว)", sku: "JWF3-FUNTA-GREEN", img: "joiway_f3/jwf3_funta_green.png", color: "#22c55e" },
+    { name: "Hokkaido Melon Ice (ฮอกไกโดเมลอนเย็น)", sku: "JWF3-HOKKAIDO-MELON-ICE", img: "joiway_f3/jwf3_hokkaido_melon_ice.png", color: "#10b981" },
+    { name: "Cool Mint Ice (คูลมิ้นต์เย็น)", sku: "JWF3-COOL-MINT-ICE", img: "joiway_f3/jwf3_cool_mint_ice.png", color: "#06b6d4" },
+    { name: "Orange Soda (ส้มโซดา)", sku: "JWF3-ORANGE-SODA", img: "joiway_f3/jwf3_orange_soda.png", color: "#f97316" },
+    { name: "Blueberry Ice (บลูเบอร์รีเย็น)", sku: "JWF3-BLUEBERRY-ICE", img: "joiway_f3/jwf3_blueberry_ice.png", color: "#3b82f6" },
+    { name: "Grape Ice (องุ่นเย็น)", sku: "JWF3-GRAPE-ICE", img: "joiway_f3/jwf3_grape_ice.png", color: "#8b5cf6" },
+    { name: "Passion Fruit (เสาวรส)", sku: "JWF3-PASSION-FRUIT", img: "joiway_f3/jwf3_passion_fruit.png", color: "#d946ef" },
+    { name: "Rainbow Candy (ลูกอมเรนโบว์)", sku: "JWF3-RAINBOW-CANDY", img: "joiway_f3/jwf3_rainbow_candy.png", color: "#ec4899" },
+    { name: "Strawberry Ice (สตรอว์เบอร์รีเย็น)", sku: "JWF3-STRAWBERRY-ICE", img: "joiway_f3/jwf3_strawberry_ice.png", color: "#fb7185" },
+    { name: "Lemon Tea (ชามะนาว)", sku: "JWF3-LEMON-TEA", img: "joiway_f3/jwf3_lemon_tea.png", color: "#eab308" },
+    { name: "American Cookies (อเมริกันคุกกี้)", sku: "JWF3-AMERICAN-COOKIES", img: "joiway_f3/jwf3_american_cookies.png", color: "#78350f" }
+  ],
+  infy_20k: [
+    { name: "Strawberry Kiwi (สตรอว์เบอร์รี กีวี่)", sku: "INFY20K-STRAWBERRY-KIWI", img: "infy_20k/infy20k_strawberry_kiwi.png", color: "#84cc16" },
+    { name: "Grape Apple (องุ่น แอปเปิล)", sku: "INFY20K-GRAPE-APPLE", img: "infy_20k/infy20k_grape_apple.png", color: "#8b5cf6" },
+    { name: "Watermelon Lychee (แตงโม ลิ้นจี่)", sku: "INFY20K-WATERMELON-LYCHEE", img: "infy_20k/infy20k_watermelon_lychee.png", color: "#f43f5e" },
+    { name: "Lychee (ลิ้นจี่)", sku: "INFY20K-LYCHEE", img: "infy_20k/infy20k_lychee.png", color: "#f472b6" },
+    { name: "Strawberry Watermelon (สตรอว์เบอร์รี แตงโม)", sku: "INFY20K-STRAWBERRY-WATERMELON", img: "infy_20k/infy20k_strawberry_watermelon.png", color: "#fb7185" },
+    { name: "Mint (มิ้นต์)", sku: "INFY20K-MINT", img: "infy_20k/infy20k_mint.png", color: "#10b981" },
+    { name: "Blueberry (บลูเบอร์รี)", sku: "INFY20K-BLUEBERRY", img: "infy_20k/infy20k_blueberry.png", color: "#3b82f6" },
+    { name: "Mix Berry (มิกซ์เบอร์รี)", sku: "INFY20K-MIX-BERRY", img: "infy_20k/infy20k_mix_berry.png", color: "#c084fc" },
+    { name: "Kyoho Grape (องุ่นเคียวโฮ)", sku: "INFY20K-KYOHO-GRAPE", img: "infy_20k/infy20k_kyoho_grape.png", color: "#7c3aed" },
+    { name: "Yoyo Grape (โยโย่ องุ่น)", sku: "INFY20K-YOYO-GRAPE", img: "infy_20k/infy20k_yoyo_grape.png", color: "#a855f7" }
+  ],
+  vplus_16k: [
+    { name: "Grape (องุ่น)", sku: "VPLUS16K-GRAPE", img: "vplus_16k/vplus16k_grape.png", color: "#8b5cf6" },
+    { name: "Lychee (ลิ้นจี่)", sku: "VPLUS16K-LYCHEE", img: "vplus_16k/vplus16k_lychee.png", color: "#f472b6" },
+    { name: "Kyoho Grape (องุ่นเคียวโฮ)", sku: "VPLUS16K-KYOHO-GRAPE", img: "vplus_16k/vplus16k_kyoho_grape.png", color: "#7c3aed" },
+    { name: "Apple (แอปเปิล)", sku: "VPLUS16K-APPLE", img: "vplus_16k/vplus16k_apple.png", color: "#84cc16" },
+    { name: "Mint (มิ้นต์)", sku: "VPLUS16K-MINT", img: "vplus_16k/vplus16k_mint.png", color: "#10b981" },
+    { name: "Blueberry (บลูเบอร์รี)", sku: "VPLUS16K-BLUEBERRY", img: "vplus_16k/vplus16k_blueberry.png", color: "#3b82f6" },
+    { name: "Watermelon (แตงโม)", sku: "VPLUS16K-WATERMELON", img: "vplus_16k/vplus16k_watermelon.png", color: "#f43f5e" },
+    { name: "Mixberry (มิกซ์เบอร์รี)", sku: "VPLUS16K-MIX-BERRY", img: "vplus_16k/vplus16k_mix_berry.png", color: "#c084fc" },
+    { name: "Strawberry Raspberry (สตรอว์เบอร์รี ราสป์เบอร์รี)", sku: "VPLUS16K-STRAWBERRY-RASPBERRY", img: "vplus_16k/vplus16k_strawberry_raspberry.png", color: "#ec4899" },
+    { name: "Rainbow Candy (ลูกอมเรนโบว์)", sku: "VPLUS16K-RAINBOW-CANDY", img: "vplus_16k/vplus16k_rainbow_candy.png", color: "#f472b6" },
+    { name: "Double Apple Shisha (ดับเบิลแอปเปิล ชิชา)", sku: "VPLUS16K-DOUBLE-APPLE-SHISHA", img: "vplus_16k/vplus16k_double_apple_shisha.png", color: "#65a30d" },
+    { name: "Watermelon Bubblegum (แตงโม บับเบิลกัม)", sku: "VPLUS16K-WATERMELON-BUBBLEGUM", img: "vplus_16k/vplus16k_watermelon_bubblegum.png", color: "#fb7185" },
+    { name: "Cola (โคล่า)", sku: "VPLUS16K-COLA", img: "vplus_16k/vplus16k_cola.png", color: "#b45309" },
+    { name: "Strawberry (สตรอว์เบอร์รี)", sku: "VPLUS16K-STRAWBERRY", img: "vplus_16k/vplus16k_strawberry.png", color: "#e11d48" },
+    { name: "Gummy Bear (กัมมี่แบร์)", sku: "VPLUS16K-GUMMY-BEAR", img: "vplus_16k/vplus16k_gummy_bear.png", color: "#f59e0b" },
+    { name: "Peach Strawberry (พีช สตรอว์เบอร์รี)", sku: "VPLUS16K-PEACH-STRAWBERRY", img: "vplus_16k/vplus16k_peach_strawberry.png", color: "#fb923c" }
+  ],
+  relx_50k: [
+    { name: "Mineral Water (น้ำแร่)", sku: "RELX50K-MINERAL-WATER", img: "relx_50k/relx50k_mineral_water.png", color: "#38bdf8" },
+    { name: "Strawberry Ice Cream (ไอศกรีมสตรอว์เบอร์รี)", sku: "RELX50K-STRAWBERRY-ICE-CREAM", img: "relx_50k/relx50k_strawberry_ice_cream.png", color: "#fb7185" },
+    { name: "Green Apple (แอปเปิลเขียว)", sku: "RELX50K-GREEN-APPLE", img: "relx_50k/relx50k_green_apple.png", color: "#84cc16" },
+    { name: "Trick Mint (ทริคมิ้นต์)", sku: "RELX50K-TRICK-MINT", img: "relx_50k/relx50k_trick_mint.png", color: "#10b981" }
+  ],
+  mplus_15k: [
+    { name: "Grape Ice (องุ่นเย็น)", sku: "MPLUS15K-GRAPE-ICE", img: "mplus_15k/mplus15k_grape_ice.png", color: "#8b5cf6" },
+    { name: "Watermelon Ice (แตงโมเย็น)", sku: "MPLUS15K-WATERMELON-ICE", img: "mplus_15k/mplus15k_watermelon_ice.png", color: "#f43f5e" },
+    { name: "Strawberry Ice (สตรอว์เบอร์รีเย็น)", sku: "MPLUS15K-STRAWBERRY-ICE", img: "mplus_15k/mplus15k_strawberry_ice.png", color: "#fb7185" },
+    { name: "Blueberry Ice (บลูเบอร์รีเย็น)", sku: "MPLUS15K-BLUEBERRY-ICE", img: "mplus_15k/mplus15k_blueberry_ice.png", color: "#3b82f6" },
+    { name: "Cola Ice (โคล่าเย็น)", sku: "MPLUS15K-COLA-ICE", img: "mplus_15k/mplus15k_cola_ice.png", color: "#b45309" },
+    { name: "Mint Freeze (มิ้นต์ฟรีซ)", sku: "MPLUS15K-MINT-FREEZE", img: "mplus_15k/mplus15k_mint_freeze.png", color: "#06b6d4" },
+    { name: "Mixed Berry Ice (มิกซ์เบอร์รีเย็น)", sku: "MPLUS15K-MIXED-BERRY-ICE", img: "mplus_15k/mplus15k_mixed_berry_ice.png", color: "#c084fc" },
+    { name: "Kyoho Ice (องุ่นเคียวโฮเย็น)", sku: "MPLUS15K-KYOHO-ICE", img: "mplus_15k/mplus15k_kyoho_ice.png", color: "#7c3aed" },
+    { name: "Rainbow Candy (ลูกอมเรนโบว์)", sku: "MPLUS15K-RAINBOW-CANDY", img: "mplus_15k/mplus15k_rainbow_candy.png", color: "#ec4899" },
+    { name: "Lychee Ice (ลิ้นจี่เย็น)", sku: "MPLUS15K-LYCHEE-ICE", img: "mplus_15k/mplus15k_lychee_ice.png", color: "#f472b6" }
+  ],
+  esko_20k: [
+    { name: "Mango (มะม่วง)", sku: "ESKO20K-MANGO", img: "esko_20k/esko20k_mango.png", color: "#f59e0b" },
+    { name: "Mineral (น้ำแร่)", sku: "ESKO20K-MINERAL", img: "esko_20k/esko20k_mineral.png", color: "#38bdf8" },
+    { name: "Red Lemon Soda (เรดเลมอนโซดา)", sku: "ESKO20K-RED-LEMON-SODA", img: "esko_20k/esko20k_red_lemon_soda.png", color: "#ef4444" },
+    { name: "Extra Menthol (เอ็กซ์ตร้า เมนทอล)", sku: "ESKO20K-EXTRA-MENTHOL", img: "esko_20k/esko20k_extra_menthol.png", color: "#06b6d4" },
+    { name: "Purple Grape (องุ่นม่วง)", sku: "ESKO20K-PURPLE-GRAPE", img: "esko_20k/esko20k_purple_grape.png", color: "#8b5cf6" },
+    { name: "Apple Aloe (แอปเปิล ว่านหางจระเข้)", sku: "ESKO20K-APPLE-ALOE", img: "esko_20k/esko20k_apple_aloe.png", color: "#84cc16" },
+    { name: "Watermelon Strawberry (แตงโม สตรอว์เบอร์รี)", sku: "ESKO20K-WATERMELON-STRAWBERRY", img: "esko_20k/esko20k_watermelon_strawberry.png", color: "#f43f5e" },
+    { name: "Blueberry Ice (บลูเบอร์รีเย็น)", sku: "ESKO20K-BLUEBERRY-ICE", img: "esko_20k/esko20k_blueberry_ice.png", color: "#3b82f6" },
+    { name: "Strawberry Banana (สตรอว์เบอร์รี กล้วย)", sku: "ESKO20K-STRAWBERRY-BANANA", img: "esko_20k/esko20k_strawberry_banana.png", color: "#fbbf24" },
+    { name: "Strawberry Kiwi (สตรอว์เบอร์รี กีวี่)", sku: "ESKO20K-STRAWBERRY-KIWI", img: "esko_20k/esko20k_strawberry_kiwi.png", color: "#65a30d" },
+    { name: "E-Melon (อี-เมลอน)", sku: "ESKO20K-E-MELON", img: "esko_20k/esko20k_e_melon.png", color: "#10b981" },
+    { name: "Pink Guava (ฝรั่งชมพู)", sku: "ESKO20K-PINK-GUAVA", img: "esko_20k/esko20k_pink_guava.png", color: "#f472b6" },
+    { name: "Bubblegum (บับเบิลกัม)", sku: "ESKO20K-BUBBLEGUM", img: "esko_20k/esko20k_bubblegum.png", color: "#ec4899" },
+    { name: "Watermelon Ice (แตงโมเย็น)", sku: "ESKO20K-WATERMELON-ICE", img: "esko_20k/esko20k_watermelon_ice.png", color: "#fb7185" },
+    { name: "Berry Grape (เบอร์รี องุ่น)", sku: "ESKO20K-BERRY-GRAPE", img: "esko_20k/esko20k_berry_grape.png", color: "#a855f7" },
+    { name: "Mixberry (มิกซ์เบอร์รี)", sku: "ESKO20K-MIX-BERRY", img: "esko_20k/esko20k_mix_berry.png", color: "#c084fc" },
+    { name: "Cola (โคล่า)", sku: "ESKO20K-COLA", img: "esko_20k/esko20k_cola.png", color: "#b45309" },
+    { name: "Sour Strawberry (สตรอว์เบอร์รีเปรี้ยว)", sku: "ESKO20K-SOUR-STRAWBERRY", img: "esko_20k/esko20k_sour_strawberry.png", color: "#e11d48" },
+    { name: "Grape (องุ่น)", sku: "ESKO20K-GRAPE", img: "esko_20k/esko20k_grape.png", color: "#7c3aed" }
+  ],
+  marbo_salt: [
+    { name: "Ice Grape (องุ่นเย็น)", sku: "MBSALT-ICE-GRAPE", img: "marbo_salt/mbsalt_ice_grape.png", color: "#8b5cf6" }
   ]
 };
+[
+  ["ws_joiway_f3", "joiway_f3", "JWF3", "WSJWF3"],
+  ["ws_infy_20k", "infy_20k", "INFY20K", "WSINFY20K"],
+  ["ws_vplus_16k", "vplus_16k", "VPLUS16K", "WSVPLUS16K"],
+  ["ws_relx_50k", "relx_50k", "RELX50K", "WSRELX50K"],
+  ["ws_mplus_15k", "mplus_15k", "MPLUS15K", "WSMPLUS15K"],
+  ["ws_esko_20k", "esko_20k", "ESKO20K", "WSESKO20K"],
+  ["ws_marbo_salt", "marbo_salt", "MBSALT", "WSMBSALT"]
+].forEach(([wsKey, baseKey, basePre, wsPre]) => {
+  FLAVOR_PRESETS[wsKey] = (FLAVOR_PRESETS[baseKey] || []).map(it => ({
+    ...it,
+    sku: it.sku.replace(new RegExp("^" + basePre), wsPre)
+  }));
+});
+let defaultWholesaleMinQty = 10;
 const COURIER_LIST = ["Flash Express", "Kerry Express", "J&T Express", "SPX Express", "ไปรษณีย์ไทย EMS", "LINE MAN / Grab"];
 const ORDER_STATUS_LABEL = {
   PENDING: "รอตรวจสอบ", PENDING_VERIFY: "รอตรวจสอบ", TO_SHIP: "รอจัดส่ง",
@@ -516,17 +648,34 @@ function isPromoProd(p) {
 }
 function detectProdType(p) {
   if (p.type && TYPE_MAP[p.type]) return p.type;
-  const sku = String(p.sku || "").toUpperCase();
+  const skuNorm = String(p.sku || "").toUpperCase().replace(/-/g, "");
   const name = String(p.name || "").toLowerCase();
   const img = String(p.cover_image || "").toLowerCase();
   const cat = String(p.category || "").toLowerCase();
-
-  if (sku.startsWith("WS10K") || ((cat === "other" || name.includes("ราคาส่ง")) && (name.includes("10k") || img.includes("10k")))) return "marbo_10k_wholesale";
-  if (sku.startsWith("WS9K") || ((cat === "other" || name.includes("ราคาส่ง")) && (name.includes("9k") || img.includes("9k")))) return "marbo_9k_wholesale";
-  if (sku.startsWith("MBAR10K") || name.includes("10k") || img.includes("mbar_10k")) return "marbo_10k";
-  if (sku.startsWith("MBAR9K") || name.includes("9k") || img.includes("mbar_9k")) return "marbo_9k";
-  if (sku.startsWith("MSWPOD") || cat === "pod" || img.includes("mswitch_pod") || name.includes("switch pod")) return "mswitch_pod";
-  if (sku.startsWith("MSWKIT") || cat === "device" || img.includes("mswitch_kit") || name.includes("switch kit")) return "mswitch_kit";
+  const isWs = skuNorm.startsWith("WS") || cat === "other" || name.includes("ราคาส่ง");
+  const prefixRules = [
+    ["WSJWF3", "ws_joiway_f3"], ["WSINFY20K", "ws_infy_20k"], ["WSVPLUS16K", "ws_vplus_16k"],
+    ["WSRELX50K", "ws_relx_50k"], ["WSMPLUS15K", "ws_mplus_15k"], ["WSESKO20K", "ws_esko_20k"],
+    ["WSMBSALT", "ws_marbo_salt"], ["WS10K", "marbo_10k_wholesale"], ["WS9K", "marbo_9k_wholesale"],
+    ["JWF3", "joiway_f3"], ["INFY20K", "infy_20k"], ["VPLUS16K", "vplus_16k"],
+    ["RELX50K", "relx_50k"], ["MPLUS15K", "mplus_15k"], ["ESKO20K", "esko_20k"],
+    ["MBSALT", "marbo_salt"], ["MBAR10K", "marbo_10k"], ["MBAR9K", "marbo_9k"],
+    ["MSWPOD", "mswitch_pod"], ["MSWKIT", "mswitch_kit"]
+  ];
+  for (const [pre, key] of prefixRules) {
+    if (skuNorm.startsWith(pre)) return key;
+  }
+  if (img.includes("joiway_f3/") || name.includes("joiway") || name.includes(" f3")) return isWs ? "ws_joiway_f3" : "joiway_f3";
+  if (img.includes("infy_20k/") || name.includes("infy")) return isWs ? "ws_infy_20k" : "infy_20k";
+  if (img.includes("vplus_16k/") || name.includes("vplus") || name.includes("v plus") || name.includes("16k")) return isWs ? "ws_vplus_16k" : "vplus_16k";
+  if (img.includes("relx_50k/") || name.includes("relx") || name.includes("50k")) return isWs ? "ws_relx_50k" : "relx_50k";
+  if (img.includes("mplus_15k/") || name.includes("mplus") || name.includes("m plus") || name.includes("15k")) return isWs ? "ws_mplus_15k" : "mplus_15k";
+  if (img.includes("esko_20k/") || name.includes("esko")) return isWs ? "ws_esko_20k" : "esko_20k";
+  if (img.includes("marbo_salt/") || name.includes("marbo salt") || name.includes("salt nic") || name.includes("น้ำยา")) return isWs ? "ws_marbo_salt" : "marbo_salt";
+  if (img.includes("mbar_10k/") || name.includes("10k")) return isWs ? "marbo_10k_wholesale" : "marbo_10k";
+  if (img.includes("mbar_9k/") || name.includes("9k")) return isWs ? "marbo_9k_wholesale" : "marbo_9k";
+  if (img.includes("mswitch_pod/") || name.includes("switch pod")) return "mswitch_pod";
+  if (img.includes("mswitch_kit/") || name.includes("switch kit")) return "mswitch_kit";
   return "other_misc";
 }
 function getTypeLabel(key) {
@@ -663,12 +812,41 @@ function renderSkuPicker() {
   const presets = FLAVOR_PRESETS[typeObj?.key || ""] || [];
   $("skuPickerGrid").innerHTML = presets.map((it, i) => `<button type="button" class="picker-opt" onclick="selectSkuPreset('${typeObj.key}',${i})"><img class="picker-thumb" src="${it.img}" onerror="this.style.display='none'"><span class="picker-opt-text"><b>${it.name}</b><span>${it.sku}</span></span></button>`).join("");
 }
-window.selectCategory = key => { $("pCat").value = key; $("pType").value = (PRODUCT_TYPES[key]?.[0]?.key) || ""; renderCatPicker(); renderTypePicker(); renderSkuPicker(); $("catPickerDrawer").classList.remove("open"); };
-window.selectType = key => { $("pType").value = key; renderTypePicker(); renderSkuPicker(); $("typePickerDrawer").classList.remove("open"); };
+function blockNonDigitKey(e) {
+  if (["-", "+", "e", "E", "."].includes(e.key)) { e.preventDefault(); return false; }
+  return true;
+}
+$("pMinQty").onkeydown = blockNonDigitKey;
+$("pMinQty").oninput = e => { e.target.value = e.target.value.replace(/\D+/g, ""); };
+$("stWholesaleMinQty").onkeydown = blockNonDigitKey;
+$("stWholesaleMinQty").oninput = e => { e.target.value = e.target.value.replace(/\D+/g, ""); };
+window.selectCategory = key => {
+  $("pCat").value = key;
+  $("pType").value = (PRODUCT_TYPES[key]?.[0]?.key) || "";
+  if (!editingProdId) {
+    $("pMinQty").value = String(key === "other" ? defaultWholesaleMinQty : 1);
+  }
+  renderCatPicker(); renderTypePicker(); renderSkuPicker();
+  $("catPickerDrawer").classList.remove("open");
+};
+window.selectType = key => {
+  $("pType").value = key;
+  const typeObj = TYPE_MAP[key];
+  if (!editingProdId && typeObj?.defaultDesc && !$("pDesc").value.trim()) {
+    $("pDesc").value = typeObj.defaultDesc;
+  }
+  renderTypePicker(); renderSkuPicker();
+  $("typePickerDrawer").classList.remove("open");
+};
 window.selectSkuPreset = (tk, i) => {
   const it = FLAVOR_PRESETS[tk]?.[i]; if (!it) return;
+  const typeObj = getSelectedTypeObj();
   $("pSku").value = it.sku; $("pImg").value = it.img;
-  if (!editingProdId) $("pName").value = `${getSelectedTypeObj()?.label || ""} - ${it.name}`;
+  if (!editingProdId) {
+    $("pName").value = `${typeObj?.label || ""} - ${it.name}`;
+    if (typeObj?.defaultDesc && !$("pDesc").value.trim()) $("pDesc").value = typeObj.defaultDesc;
+    if (typeObj?.cat === "other" && (Number($("pMinQty").value) || 0) < 1) $("pMinQty").value = String(defaultWholesaleMinQty);
+  }
   updateImgPreview(); $("skuPickerDrawer").classList.remove("open");
 };
 $("catPickerBtn").onclick = () => $("catPickerDrawer").classList.toggle("open");
@@ -680,7 +858,7 @@ function resetProdForm() {
   $("cancelEditBtn").classList.add("hidden"); $("clearPromoBtn").classList.add("hidden");
   $("saveProdBtn").textContent = "บันทึกสินค้า";
   ["pName","pSku","pSalePrice","pOrigPrice","pCoinPrice","pImg","pDesc"].forEach(id => $(id).value = "");
-  $("pStock").value = "20"; $("pCat").value = "disposable"; $("pType").value = "marbo_10k"; $("pActive").value = "1";
+  $("pStock").value = "20"; $("pMinQty").value = "1"; $("pCat").value = "disposable"; $("pType").value = "marbo_10k"; $("pActive").value = "1";
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
 }
 $("cancelEditBtn").onclick = resetProdForm;
@@ -704,7 +882,7 @@ function renderProdTypeTabs() {
   const tabs = [
     { key: "ALL", label: "ทั้งหมด", count: counts.ALL },
     { key: "PROMO", label: "สินค้าโปรโมชั่น", count: counts.PROMO, promo: true },
-    ...ALL_TYPE_LIST.map(t => ({ key: t.key, label: t.short || t.label, count: counts[t.key] || 0 })),
+    ...ALL_TYPE_LIST.filter(t => (counts[t.key] || 0) > 0 || activeProdTypeFilter === t.key).map(t => ({ key: t.key, label: t.short || t.label, count: counts[t.key] || 0 })),
     ...(counts.other_misc > 0 ? [{ key: "other_misc", label: "อื่นๆ", count: counts.other_misc }] : [])
   ];
   box.innerHTML = tabs.map(t => `<button type="button" class="status-tab ${t.promo ? 'promo-tab' : ''} ${activeProdTypeFilter === t.key ? 'active' : ''}" onclick="setProdTypeFilter('${t.key}')">${esc(t.label)} <span class="cnt">${t.count}</span></button>`).join("");
@@ -733,6 +911,7 @@ function buildProdItemHtml(p) {
           <span class="pill muted">${esc(typeLabel)}</span>
           <span class="pill sky">${esc(p.sku || '-')}</span>
           ${promo ? `<span class="pill promo">โปร -${discountPct}%</span>` : ''}
+          ${Number(p.minQty || 1) > 1 ? `<span class="pill gold">ขั้นต่ำ ${Number(p.minQty)} ชิ้น</span>` : ''}
           ${out ? '<span class="pill red">หมด</span>' : `<span class="pill">สต็อก ${st}</span>`}
         </div>
         <div class="price-line">
@@ -809,7 +988,10 @@ window.editProd = id => {
   $("pOrigPrice").value = regular || "";
   $("pSalePrice").value = promo ? sale : "";
   $("pCoinPrice").value = p.coin_price || (promo ? sale : regular) || "";
-  $("pStock").value = Number(p.stock ?? 0); $("pImg").value = p.cover_image || "";
+  const fallbackMin = ((p.category || typeObj?.cat) === "other" || String(p.sku || "").toUpperCase().startsWith("WS")) ? defaultWholesaleMinQty : 1;
+  $("pStock").value = Number(p.stock ?? 0);
+  $("pMinQty").value = String(Math.max(1, Math.floor(Number(p.minQty ?? fallbackMin) || fallbackMin)));
+  $("pImg").value = p.cover_image || "";
   $("pDesc").value = p.description || ""; $("pActive").value = (Number(p.stock ?? 0) <= 0 || p.active === 0) ? "0" : "1";
   $("clearPromoBtn").classList.toggle("hidden", !promo);
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
@@ -830,17 +1012,23 @@ $("saveProdBtn").onclick = async () => {
   const finalRegularPrice = regularPrice > 0 ? regularPrice : effectiveSalePrice;
   const coinPrice = Number($("pCoinPrice").value) || effectiveSalePrice;
   const stock = $("pActive").value === "0" ? 0 : Math.max(0, Math.floor(Number($("pStock").value) || 0));
+  const typeObj = getSelectedTypeObj();
+  const minQty = Math.max(1, Math.floor(Number($("pMinQty").value.replace(/\D+/g, "")) || ($("pCat").value === "other" ? defaultWholesaleMinQty : 1)));
+  $("pMinQty").value = String(minQty);
 
   const body = {
     ...(editingProdId ? { id: editingProdId } : {}),
     name: $("pName").value.trim(),
     sku: $("pSku").value.trim().toUpperCase(),
+    modelCode: typeObj?.modelCode || "",
+    subTag: typeObj?.subTag || "",
     cat: $("pCat").value,
     category: $("pCat").value,
     salePrice: effectiveSalePrice,
     price: finalRegularPrice,
     coinPrice,
     stock,
+    minQty,
     img: $("pImg").value.trim(),
     desc: $("pDesc").value.trim(),
     active: true
@@ -1006,6 +1194,7 @@ $("saveSettingsBtn").onclick = async () => {
       announcement: eventsPayload,
       shipFee: Number($("stShipFee").value) || 0,
       freeShipMin: Number($("stFreeShipMin").value) || 0,
+      wholesaleMinQty: Math.max(1, Math.floor(Number($("stWholesaleMinQty").value.replace(/\D+/g, "")) || 10)),
       promptpayId: $("stPromptpay").value.trim(),
       bankName: $("stBankName").value.trim(),
       bankAccount: $("stBankAccount").value.trim(),
@@ -1067,6 +1256,8 @@ async function boot() {
     loadEventsFromAnnouncement(s.announcement || "");
     $("stShipFee").value = s.shipFee ?? 40;
     $("stFreeShipMin").value = s.freeShipMin ?? 800;
+    defaultWholesaleMinQty = Math.max(1, Math.floor(Number(s.wholesaleMinQty) || 10));
+    $("stWholesaleMinQty").value = String(defaultWholesaleMinQty);
     $("stPromptpay").value = s.promptpayId || "";
     $("stBankName").value = s.bankName || "";
     $("stBankAccount").value = s.bankAccount || "";
