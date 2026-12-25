@@ -29,152 +29,167 @@
 <style>
   :root,
   html[data-theme="light"] {
-    --bg: #f3effa;
-    --bg-grad: radial-gradient(circle at 12% 8%, rgba(155, 125, 212, 0.18), transparent 42%), radial-gradient(circle at 88% 18%, rgba(196, 181, 253, 0.22), transparent 45%), #f3effa;
+    --bg: #f4effa;
+    --bg-grad:
+      radial-gradient(circle at 12% 8%, rgba(198, 169, 252, 0.28), transparent 44%),
+      radial-gradient(circle at 88% 14%, rgba(212, 175, 55, 0.16), transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(149, 126, 191, 0.16), transparent 48%),
+      #f4effa;
     --surface: rgba(255, 255, 255, 0.72);
     --surface-solid: #ffffff;
-    --surface-soft: rgba(244, 240, 252, 0.75);
-    --topbar-bg: rgba(243, 239, 250, 0.74);
-    --nav-bg: rgba(255, 255, 255, 0.78);
-    --text: #1e192c;
-    --muted: #6c6382;
-    --border: rgba(155, 125, 212, 0.22);
-    --glass-border: rgba(255, 255, 255, 0.72);
-    --input-bg: rgba(255, 255, 255, 0.85);
-    --input-border: rgba(155, 125, 212, 0.30);
-    --primary: #9b7dd4;
-    --primary-dark: #7d5db8;
-    --primary-soft: rgba(155, 125, 212, 0.15);
+    --surface-soft: rgba(246, 241, 252, 0.78);
+    --topbar-bg: rgba(244, 239, 250, 0.76);
+    --nav-bg: rgba(255, 255, 255, 0.80);
+    --text: #1c1824;
+    --muted: #5d5669;
+    --border: rgba(58, 52, 68, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.82);
+    --input-bg: rgba(255, 255, 255, 0.88);
+    --input-border: rgba(74, 66, 86, 0.26);
+    --primary: #c6a9fc;
+    --primary-dark: #6d4c9c;
+    --primary-soft: rgba(198, 169, 252, 0.22);
+    --gold: #d4af37;
+    --gold-light: #f3d778;
     --danger: #e11d48;
     --danger-bg: rgba(225, 29, 72, 0.12);
     --success: #059669;
     --success-bg: rgba(5, 150, 105, 0.12);
-    --gold: #f59e0b;
-    --shadow: 0 10px 30px rgba(84, 61, 133, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    --google-bg: rgba(255, 255, 255, 0.9);
-    --google-border: rgba(155, 125, 212, 0.26);
-    --google-text: #1e192c;
-    --pwa-bg: rgba(255, 255, 255, 0.74);
-    --pwa-border: rgba(155, 125, 212, 0.32);
-    --pwa-text: #1e192c;
-    --pwa-sub: #5f5675;
-    --pwa-shadow: 0 14px 36px rgba(45, 32, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --pwa-wave-1: rgba(155, 125, 212, 0.14);
-    --pwa-wave-2: rgba(196, 181, 253, 0.22);
-    --pwa-close-bg: rgba(30, 25, 44, 0.07);
-    --pwa-close-text: #4d4563;
-    --pwa-btn-bg: linear-gradient(135deg, #9b7dd4, #8465c2);
-    --pwa-btn-text: #ffffff;
-    --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.16), rgba(255, 255, 255, 0.8));
-    --strip-logged-border: rgba(155, 125, 212, 0.34);
+    --shadow:
+      0 10px 26px rgba(18, 15, 24, 0.14),
+      0 2px 6px rgba(18, 15, 24, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.90),
+      inset 0 -1px 0 rgba(74, 66, 86, 0.10);
+    --google-bg: rgba(255, 255, 255, 0.92);
+    --google-border: rgba(74, 66, 86, 0.24);
+    --google-text: #1c1824;
+    --pwa-bg: rgba(255, 255, 255, 0.78);
+    --pwa-border: rgba(58, 52, 68, 0.26);
+    --pwa-text: #1c1824;
+    --pwa-sub: #5d5669;
+    --pwa-shadow: 0 16px 38px rgba(16, 13, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --pwa-wave-1: rgba(198, 169, 252, 0.18);
+    --pwa-wave-2: rgba(212, 175, 55, 0.16);
+    --pwa-close-bg: rgba(28, 24, 36, 0.08);
+    --pwa-close-text: #453f52;
+    --pwa-btn-bg: linear-gradient(135deg, #b894f6 0%, #c6a9fc 48%, #d4af37 100%);
+    --pwa-btn-text: #1c1824;
+    --strip-logged-bg: linear-gradient(90deg, rgba(198, 169, 252, 0.24), rgba(212, 175, 55, 0.12), rgba(255, 255, 255, 0.84));
+    --strip-logged-border: rgba(58, 52, 68, 0.28);
 
-    /* ตัวแปรสำหรับ Partner Modal v5 (ธีมสว่าง) */
-    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(167, 139, 250, 0.25), transparent 45%),
-                  radial-gradient(circle at 80% 85%, rgba(196, 181, 253, 0.28), transparent 45%),
-                  rgba(18, 16, 28, 0.52);
-    --pm-card-bg: linear-gradient(145deg, rgba(246, 247, 251, 0.90) 0%, rgba(226, 229, 238, 0.84) 48%, rgba(241, 243, 249, 0.88) 100%);
+    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(198, 169, 252, 0.26), transparent 45%),
+                  radial-gradient(circle at 80% 85%, rgba(212, 175, 55, 0.20), transparent 45%),
+                  rgba(16, 14, 22, 0.56);
+    --pm-card-bg: linear-gradient(145deg, rgba(248, 246, 252, 0.92) 0%, rgba(232, 228, 240, 0.86) 48%, rgba(245, 242, 250, 0.90) 100%);
     --pm-border-top: rgba(255, 255, 255, 0.92);
-    --pm-border-side: rgba(255, 255, 255, 0.55);
-    --pm-border-bottom: rgba(148, 163, 184, 0.45);
+    --pm-border-side: rgba(74, 66, 86, 0.28);
+    --pm-border-bottom: rgba(58, 52, 68, 0.36);
     --pm-shadow:
-      0 30px 70px rgba(24, 18, 48, 0.34),
-      0 10px 24px rgba(15, 23, 42, 0.16),
+      0 30px 70px rgba(16, 13, 22, 0.36),
+      0 10px 24px rgba(16, 13, 22, 0.20),
       inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(148, 163, 184, 0.32),
+      inset 0 -1px 0 rgba(74, 66, 86, 0.26),
       inset 0 0 28px rgba(255, 255, 255, 0.45);
     --pm-sheen: rgba(255, 255, 255, 0.55);
     --pm-grain: 0.045;
-    --pm-text-main: #231d32;
-    --pm-text-sub: #565066;
-    --pm-pill-bg: rgba(255, 255, 255, 0.72);
-    --pm-pill-border: rgba(255, 255, 255, 0.9);
-    --pm-badge-bg: rgba(255, 255, 255, 0.62);
-    --pm-badge-text: #6d28d9;
-    --pm-badge-dot: #f59e0b;
-    --pm-wave-1: rgba(167, 139, 250, 0.34);
-    --pm-wave-2: rgba(139, 92, 246, 0.22);
-    --pm-link-bg: rgba(255, 255, 255, 0.68);
-    --pm-link-border: rgba(139, 92, 246, 0.24);
-    --pm-link-text: #4c3d6e;
-    --pm-btn-grad: linear-gradient(180deg, #9d75f5 0%, #6d3fd1 100%);
-    --pm-btn-shadow: 0 12px 24px rgba(109, 63, 209, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.48);
-    --pm-close-text: #4e475e;
-    --pm-snow-stroke: rgba(124, 93, 250, 0.55);
-    --pm-snow-glow: rgba(139, 92, 246, 0.35);
+    --pm-text-main: #1c1824;
+    --pm-text-sub: #544d60;
+    --pm-pill-bg: rgba(255, 255, 255, 0.74);
+    --pm-pill-border: rgba(58, 52, 68, 0.22);
+    --pm-badge-bg: rgba(255, 255, 255, 0.66);
+    --pm-badge-text: #6d4c9c;
+    --pm-badge-dot: #d4af37;
+    --pm-wave-1: rgba(198, 169, 252, 0.32);
+    --pm-wave-2: rgba(212, 175, 55, 0.20);
+    --pm-link-bg: rgba(255, 255, 255, 0.72);
+    --pm-link-border: rgba(58, 52, 68, 0.22);
+    --pm-link-text: #3d344d;
+    --pm-btn-grad: linear-gradient(135deg, #a78bfa 0%, #c6a9fc 50%, #d4af37 100%);
+    --pm-btn-shadow: 0 12px 24px rgba(18, 15, 24, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    --pm-close-text: #453f52;
+    --pm-snow-stroke: rgba(149, 126, 191, 0.58);
+    --pm-snow-glow: rgba(198, 169, 252, 0.36);
   }
 
   html[data-theme="dark"] {
-    --bg: #0f0c18;
-    --bg-grad: radial-gradient(circle at 15% 10%, rgba(155, 125, 212, 0.20), transparent 44%), radial-gradient(circle at 85% 22%, rgba(125, 93, 184, 0.18), transparent 46%), #0f0c18;
-    --surface: rgba(26, 21, 39, 0.68);
-    --surface-solid: #1a1527;
-    --surface-soft: rgba(36, 29, 54, 0.72);
-    --topbar-bg: rgba(15, 12, 24, 0.72);
-    --nav-bg: rgba(20, 16, 32, 0.78);
-    --text: #f4f1fb;
-    --muted: #a69cbe;
-    --border: rgba(155, 125, 212, 0.22);
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --input-bg: rgba(18, 14, 28, 0.78);
-    --input-border: rgba(155, 125, 212, 0.28);
-    --primary: #9b7dd4;
-    --primary-dark: #bca5e8;
-    --primary-soft: rgba(155, 125, 212, 0.18);
+    --bg: #100e16;
+    --bg-grad:
+      radial-gradient(circle at 15% 10%, rgba(198, 169, 252, 0.16), transparent 44%),
+      radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.12), transparent 46%),
+      #100e16;
+    --surface: rgba(30, 26, 38, 0.72);
+    --surface-solid: #1b1723;
+    --surface-soft: rgba(40, 35, 50, 0.76);
+    --topbar-bg: rgba(16, 14, 22, 0.78);
+    --nav-bg: rgba(22, 19, 29, 0.84);
+    --text: #f5f2fa;
+    --muted: #b0a7bd;
+    --border: rgba(155, 145, 168, 0.24);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --input-bg: rgba(20, 17, 26, 0.82);
+    --input-border: rgba(155, 145, 168, 0.30);
+    --primary: #c6a9fc;
+    --primary-dark: #dfd0ff;
+    --primary-soft: rgba(198, 169, 252, 0.16);
+    --gold: #e0bd4c;
+    --gold-light: #f6df8e;
     --danger: #fb7185;
     --danger-bg: rgba(225, 29, 72, 0.2);
     --success: #34d399;
     --success-bg: rgba(16, 185, 129, 0.18);
-    --gold: #fbbf24;
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --google-bg: rgba(30, 24, 46, 0.88);
-    --google-border: rgba(155, 125, 212, 0.28);
-    --google-text: #f4f1fb;
-    --pwa-bg: rgba(24, 19, 38, 0.76);
-    --pwa-border: rgba(155, 125, 212, 0.36);
-    --pwa-text: #f4f1fb;
-    --pwa-sub: #b5abc9;
-    --pwa-shadow: 0 16px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-    --pwa-wave-1: rgba(155, 125, 212, 0.18);
-    --pwa-wave-2: rgba(188, 165, 232, 0.14);
-    --pwa-close-bg: rgba(255, 255, 255, 0.1);
-    --pwa-close-text: #d7d0e8;
-    --pwa-btn-bg: linear-gradient(135deg, #9b7dd4, #8465c2);
-    --pwa-btn-text: #ffffff;
-    --strip-logged-bg: linear-gradient(90deg, rgba(155, 125, 212, 0.20), rgba(26, 21, 39, 0.78));
-    --strip-logged-border: rgba(155, 125, 212, 0.36);
+    --shadow:
+      0 14px 34px rgba(0, 0, 0, 0.56),
+      0 4px 10px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    --google-bg: rgba(34, 29, 44, 0.9);
+    --google-border: rgba(155, 145, 168, 0.28);
+    --google-text: #f5f2fa;
+    --pwa-bg: rgba(26, 22, 34, 0.82);
+    --pwa-border: rgba(155, 145, 168, 0.32);
+    --pwa-text: #f5f2fa;
+    --pwa-sub: #bfb6cc;
+    --pwa-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --pwa-wave-1: rgba(198, 169, 252, 0.16);
+    --pwa-wave-2: rgba(212, 175, 55, 0.14);
+    --pwa-close-bg: rgba(255, 255, 255, 0.12);
+    --pwa-close-text: #e2dcee;
+    --pwa-btn-bg: linear-gradient(135deg, #a78bfa 0%, #c6a9fc 50%, #e0bd4c 100%);
+    --pwa-btn-text: #14111a;
+    --strip-logged-bg: linear-gradient(90deg, rgba(198, 169, 252, 0.18), rgba(212, 175, 55, 0.10), rgba(28, 24, 36, 0.82));
+    --strip-logged-border: rgba(155, 145, 168, 0.32);
 
-    /* ตัวแปรสำหรับ Partner Modal v5 (ธีมมืด) */
-    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(124, 93, 250, 0.18), transparent 45%),
-                  rgba(8, 7, 12, 0.80);
-    --pm-card-bg: linear-gradient(145deg, rgba(46, 44, 62, 0.88) 0%, rgba(28, 26, 39, 0.86) 50%, rgba(38, 35, 52, 0.90) 100%);
-    --pm-border-top: rgba(255, 255, 255, 0.32);
-    --pm-border-side: rgba(255, 255, 255, 0.14);
-    --pm-border-bottom: rgba(0, 0, 0, 0.55);
+    --pm-overlay: radial-gradient(circle at 20% 15%, rgba(198, 169, 252, 0.16), transparent 45%),
+                  rgba(8, 7, 12, 0.82);
+    --pm-card-bg: linear-gradient(145deg, rgba(44, 40, 56, 0.90) 0%, rgba(26, 23, 34, 0.88) 50%, rgba(36, 32, 48, 0.92) 100%);
+    --pm-border-top: rgba(255, 255, 255, 0.28);
+    --pm-border-side: rgba(155, 145, 168, 0.22);
+    --pm-border-bottom: rgba(0, 0, 0, 0.62);
     --pm-shadow:
-      0 32px 75px rgba(0, 0, 0, 0.72),
-      0 10px 26px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-      inset 0 0 32px rgba(167, 139, 250, 0.08);
+      0 32px 75px rgba(0, 0, 0, 0.74),
+      0 10px 26px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.48),
+      inset 0 0 32px rgba(198, 169, 252, 0.08);
     --pm-sheen: rgba(255, 255, 255, 0.12);
     --pm-grain: 0.05;
-    --pm-text-main: #f4f1fa;
-    --pm-text-sub: #b7adc9;
+    --pm-text-main: #f5f2fa;
+    --pm-text-sub: #bfb6cc;
     --pm-pill-bg: rgba(255, 255, 255, 0.08);
     --pm-pill-border: rgba(255, 255, 255, 0.18);
-    --pm-badge-bg: rgba(139, 92, 246, 0.2);
-    --pm-badge-text: #d8c8ff;
-    --pm-badge-dot: #fbbf24;
-    --pm-wave-1: rgba(124, 93, 250, 0.32);
-    --pm-wave-2: rgba(91, 66, 150, 0.26);
-    --pm-link-bg: rgba(15, 13, 22, 0.62);
-    --pm-link-border: rgba(167, 139, 250, 0.26);
+    --pm-badge-bg: rgba(198, 169, 252, 0.18);
+    --pm-badge-text: #e6daff;
+    --pm-badge-dot: #e0bd4c;
+    --pm-wave-1: rgba(198, 169, 252, 0.28);
+    --pm-wave-2: rgba(212, 175, 55, 0.16);
+    --pm-link-bg: rgba(15, 13, 22, 0.66);
+    --pm-link-border: rgba(155, 145, 168, 0.26);
     --pm-link-text: #e2d9f5;
-    --pm-btn-grad: linear-gradient(180deg, #9b7dd4 0%, #734dc0 100%);
-    --pm-btn-shadow: 0 12px 26px rgba(115, 77, 192, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    --pm-btn-grad: linear-gradient(135deg, #a78bfa 0%, #c6a9fc 50%, #e0bd4c 100%);
+    --pm-btn-shadow: 0 12px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.36);
     --pm-close-text: #c2b8d4;
-    --pm-snow-stroke: rgba(255, 255, 255, 0.92);
-    --pm-snow-glow: rgba(255, 255, 255, 0.55);
+    --pm-snow-stroke: rgba(255, 255, 255, 0.90);
+    --pm-snow-glow: rgba(255, 255, 255, 0.50);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1394,6 +1409,85 @@
   #toast {
     z-index: 10000 !important;
   }
+
+  .sheet-scroll {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+  .flavor-grid {
+    touch-action: pan-y;
+  }
+  .f-btn {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(242, 236, 250, 0.62));
+    border: 1px solid rgba(58, 52, 68, 0.24);
+    box-shadow: 0 4px 12px rgba(18, 15, 24, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+  }
+  html[data-theme="dark"] .f-btn {
+    background: linear-gradient(160deg, rgba(44, 38, 56, 0.78), rgba(26, 22, 34, 0.74));
+    border-color: rgba(155, 145, 168, 0.28);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+  .f-btn.active {
+    background: linear-gradient(135deg, rgba(198, 169, 252, 0.34), rgba(212, 175, 55, 0.18));
+    border-color: rgba(212, 175, 55, 0.82);
+    box-shadow: 0 6px 16px rgba(18, 15, 24, 0.18), 0 0 0 1px rgba(198, 169, 252, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  }
+  .hero-slider {
+    touch-action: pan-y;
+    border: 1.2px solid rgba(58, 52, 68, 0.32);
+    box-shadow:
+      0 14px 32px rgba(16, 13, 22, 0.24),
+      0 4px 10px rgba(16, 13, 22, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .hero-dot.active {
+    background: linear-gradient(90deg, #b894f6, #d4af37);
+    box-shadow: 0 2px 6px rgba(18, 15, 24, 0.24);
+  }
+  .cat-tab,
+  .p-card,
+  .card-panel,
+  .user-status-strip {
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border-color: rgba(58, 52, 68, 0.24);
+  }
+  .cat-tab.active,
+  .cta-btn,
+  .user-strip-btn,
+  .btn-topup-confirm,
+  .copy-btn {
+    background: linear-gradient(135deg, #a78bfa 0%, #c6a9fc 52%, #d4af37 100%);
+    color: #1c1824;
+    border: 1px solid rgba(58, 52, 68, 0.26);
+    box-shadow:
+      0 8px 20px rgba(18, 15, 24, 0.22),
+      0 2px 6px rgba(212, 175, 55, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .cat-tab.active {
+    color: #1c1824;
+  }
+  .cta-btn:disabled {
+    background: rgba(93, 86, 105, 0.22);
+    color: var(--muted);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .p-select-btn {
+    background: linear-gradient(135deg, rgba(198, 169, 252, 0.28), rgba(212, 175, 55, 0.16));
+    border-color: rgba(58, 52, 68, 0.28);
+    color: var(--text);
+  }
+  .bnav-btn.active::after {
+    background: linear-gradient(90deg, #b894f6, #d4af37);
+  }
 </style>
 </head>
 <body>
@@ -1478,7 +1572,7 @@
             <button type="button" class="topup-chip" onclick="selectTopupAmount(500, this)">+500 คอยน์</button>
           </div>
           <div class="custom-amt-box">
-            <span style="font-weight:800;margin-right:6px">Baht</span>
+            <span style="font-weight:800;margin-right:6px">THB</span>
             <input type="number" id="customTopupInput" class="custom-amt-input" min="1" placeholder="หรือกรอกจำนวนที่ต้องการเติมเอง..." oninput="onCustomTopupInput()">
           </div>
         </div>
@@ -2187,7 +2281,7 @@ function isStoreCurrentlyOpen() {
 function syncMaintenanceUI() {
   const open = isStoreCurrentlyOpen();
   const statusEl = document.getElementById("heroStatusText");
-  if (statusEl) statusEl.textContent = open ? "เปิดทำการปกติ" : "ปิดปรับปรุงชั่วคราว";
+  if (statusEl) statusEl.textContent = open ? "เปิดทำการปกติ" : "อัพเดทระบบชั่วคราว";
   const ov = document.getElementById("maintenanceOverlay");
   const desc = document.getElementById("maintDesc");
   if (desc) {
@@ -2269,13 +2363,11 @@ function initIcons() {
   document.getElementById("googleLoginBtn").innerHTML = SVG_ICONS.google + " <span>เข้าสู่ระบบด้วย Google</span>";
 }
 
-<!-- ภาพแบนด์เนอร์ Hero 
 const HERO_SLIDES = [
   { image: "https://i.postimg.cc/j5Wjv1Vc/Idonthero.jpg", alt: "Idont Smoke", action: "openEventPopup(true)" },
   { image: "https://i.postimg.cc/6qpX6jw5/Spin-rewards.jpg", alt: "Idont Smoke", action: "openEventPopup(true)" },
-  { image: "https://i.postimg.cc/BQfTzrSS/app-rewards.jpg", alt: "ติดตั้งแอปพลิเคชั่น เพื่อรับคอยน์ฟรี", action: "openInstall()" }
+  { image: "https://i.postimg.cc/BQfTzrSS/app-rewards.jpg", alt: "ติดตั้งแอปพลิเคชั่น เพื่อรับคอยน์ฟรี", action: "triggerPwaInstall()" }
 ];
-<!-- แบนด์เนอร์
 
 function renderHero() {
   document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map((s) => {
@@ -2304,6 +2396,47 @@ function updateHero() {
   document.querySelectorAll(".hero-dot").forEach((d,i)=>d.classList.toggle("active", i===heroIndex));
 }
 function goHero(i) { heroIndex = i; updateHero(); }
+
+(function bindHeroSwipe() {
+  const slider = document.getElementById("heroSlider");
+  const track = document.getElementById("heroTrack");
+  if (!slider || !track) return;
+  let startX = 0;
+  let startY = 0;
+  let dragging = false;
+  let moved = false;
+
+  slider.addEventListener("touchstart", (e) => {
+    if (HERO_SLIDES.length <= 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dragging = true;
+    moved = false;
+    track.style.transition = "none";
+  }, { passive: true });
+
+  slider.addEventListener("touchmove", (e) => {
+    if (!dragging) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dy) > Math.abs(dx) && !moved) return;
+    if (Math.abs(dx) > 6) moved = true;
+    const pct = (dx / slider.offsetWidth) * 100;
+    track.style.transform = `translateX(${-(heroIndex * 100) + pct}%)`;
+  }, { passive: true });
+
+  slider.addEventListener("touchend", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    track.style.transition = "";
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) heroIndex = (heroIndex + 1) % HERO_SLIDES.length;
+      else heroIndex = (heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
+    }
+    updateHero();
+  }, { passive: true });
+})();
 
 /* ==================== PARTNER MODAL V5 + EVENT CAROUSEL LOGIC ==================== */
 const POPUP_COUNT_KEY = "ids_evt_popup_count";
