@@ -258,21 +258,21 @@ export async function onRequest(context) {
         return json({ ok: true, mode: "standby", message: "ระบบ OTP พร้อมใช้งานแล้ว (รอใส่ SMSKUB_API_KEY ใน Cloudflare)" });
       }
 
-      const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/messages";
-      const sender = env.SMSKUB_SENDER || "Smskub";
+      const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/otp/request";
+      const projectId = env.SMSKUB_PROJECT_ID || "668cc35202f3a7634f532266";
       const payload = {
-        to: [phone],
-        from: sender,
-        message: `รหัสยืนยัน Idont Smoke ของคุณคือ ${otp} (หมดอายุใน 5 นาที)`
+        to: phone,
+        project_id: projectId,
+        otp: otp
       };
 
       const smsRes = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "key": apiKey,
           "Authorization": apiKey,
-          "X-API-Key": apiKey,
-          "key": apiKey
+          "X-API-Key": apiKey
         },
         body: JSON.stringify(payload)
       });
@@ -292,9 +292,10 @@ export async function onRequest(context) {
         !!smsData?.error;
 
       if (isFailed) {
+        const msg = smsData?.message || smsData?.error || rawText.slice(0, 120) || "ไม่ทราบสาเหตุ";
         return json({
           ok: false,
-          error: smsData?.message || smsData?.error || "ส่ง SMS OTP ผ่าน SMSKUB ไม่สำเร็จ",
+          error: `HTTP ${smsRes.status}: ${msg}`,
           detail: smsData
         }, 502);
       }
@@ -303,7 +304,7 @@ export async function onRequest(context) {
         ok: true,
         mode: "sms_sent",
         message: "ส่งรหัส OTP ไปยังเบอร์ของคุณแล้ว",
-        balance: smsData?.data?.balance ?? smsData?.balance ?? null
+        ref: smsData?.data?.ref_no || smsData?.data?.ref || smsData?.ref_no || null
       });
     }
 
