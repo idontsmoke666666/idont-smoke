@@ -56,7 +56,7 @@ html,body{
 .app-layout{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .main-col{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;gap:10px}
 .locked-header{flex-shrink:0;display:flex;flex-direction:column;gap:8px}
-.content-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:28px}
+.content-scroll{flex:1;min-height:0;width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:28px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap;position:relative;z-index:10}
 .topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
 .topbar-left h1{font-size:.94rem;font-weight:800;white-space:nowrap}
@@ -69,8 +69,8 @@ html,body{
 .nav-tabs::-webkit-scrollbar{display:none}
 .tab-btn{min-height:38px;padding:8px 13px;border-radius:12px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.68);color:var(--muted);font-family:inherit;font-size:.77rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border-color:rgba(255,255,255,0.34)}
-.grid{display:grid;grid-template-columns:1fr;gap:12px}
-.panel{padding:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+.panel{padding:14px;width:100%;min-width:0;max-width:100%;overflow:hidden}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .panel-head h2{font-size:.9rem;font-weight:700}
 .form-grid{display:grid;grid-template-columns:1fr;gap:10px}
@@ -88,10 +88,15 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .btn.warn{background:rgba(251,191,36,0.16);color:#fde68a;border-color:rgba(251,191,36,0.42)}
 .btn.danger{background:rgba(239,68,68,0.16);color:#fecaca;border-color:rgba(239,68,68,0.42)}
 .btn.xs{min-height:30px;padding:4px 10px;font-size:.69rem;border-radius:9px}
-.list{display:flex;flex-direction:column;gap:10px}
-.item{background:rgba(9,9,11,0.52);border:1px solid rgba(244,244,245,0.13);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0}
+.item{background:rgba(9,9,11,0.52);border:1px solid rgba(244,244,245,0.13);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;width:100%;min-width:0;max-width:100%;overflow:hidden}
+.item-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.item-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.item-title{font-size:.84rem;line-height:1.3;word-break:break-word;overflow-wrap:anywhere}
+.item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.item-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
 .item.promo-item{border-color:rgba(244,63,94,0.38);background:linear-gradient(135deg,rgba(244,63,94,0.08),rgba(9,9,11,0.58))}
-.pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600;display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill.gold{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a}
 .pill.sky{background:rgba(125,211,252,0.16);border-color:rgba(125,211,252,0.42);color:#e0f2fe}
 .pill.red{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fecaca}
@@ -101,6 +106,24 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .msg.ok{color:#6ee7b7}.msg.err{color:#fca5a5}
 .hidden{display:none!important}
 .member-sidebar{display:none;flex-direction:column;min-height:0;height:100%;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.member-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.member-close-btn{display:inline-flex}
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0;border-radius:9px}
+.menu-btn svg{width:17px;height:17px;display:block}
+.member-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:88;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.member-backdrop.open{opacity:1;pointer-events:auto}
+@media(max-width:899px){
+  .member-sidebar{
+    display:flex;position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+    width:min(300px,84vw);height:auto;z-index:90;transform:translateX(112%);transition:transform .24s cubic-bezier(.22,1,.36,1);
+    box-shadow:-18px 0 42px rgba(0,0,0,0.65);
+  }
+  .member-sidebar.open{transform:translateX(0)}
+}
+@media(max-width:560px){
+  .item{flex-direction:column;align-items:stretch;gap:9px}
+  .item-actions{justify-content:flex-end}
+}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(9,9,11,0.55);border:1px solid rgba(244,244,245,0.16)}
 .switch-row.closed{border-color:rgba(239,68,68,0.55);background:rgba(239,68,68,0.09)}
 .toggle-switch{position:relative;display:inline-block;width:48px;height:28px;flex-shrink:0}
@@ -112,7 +135,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .event-admin-card{background:rgba(9,9,11,0.56);border:1px solid rgba(244,244,245,0.16);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .event-admin-card.primary{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.07)}
 .event-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.status-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:8px}
+.status-tabs{display:flex;gap:6px;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:8px}
 .status-tabs::-webkit-scrollbar{display:none}
 .status-tab{min-height:32px;padding:5px 12px;border-radius:99px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.6);color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .status-tab.active{background:#fff;color:var(--black);border-color:#fff}
@@ -159,6 +182,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
   .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .member-sidebar{display:flex}
+  .menu-btn,.member-close-btn,.member-backdrop{display:none!important}
 }
 @media(min-width:1180px){
   .app-layout{grid-template-columns:minmax(0,1fr) var(--sidebar-w)}
@@ -195,6 +219,9 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()">รีเฟรช</button>
               <button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button>
+              <button type="button" class="btn ghost menu-btn" id="memberMenuBtn" aria-label="เปิดรายชื่อสมาชิก" onclick="toggleMemberDrawer()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
             </div>
           </header>
           <div class="kpi-strip">
@@ -395,8 +422,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
         </div>
       </div>
 
-      <aside class="member-sidebar">
-        <div style="font-size:.86rem;font-weight:800;margin-bottom:10px">รายชื่อสมาชิก</div>
+      <div class="member-backdrop" id="memberBackdrop" onclick="toggleMemberDrawer(false)"></div>
+      <aside class="member-sidebar" id="memberSidebar">
+        <div class="member-sidebar-head">
+          <div style="font-size:.86rem;font-weight:800">รายชื่อสมาชิก</div>
+          <button type="button" class="btn ghost xs member-close-btn" onclick="toggleMemberDrawer(false)">ปิด</button>
+        </div>
         <div class="list" id="sidebarMemberList"></div>
       </aside>
     </div>
@@ -692,13 +723,13 @@ function buildProdItemHtml(p) {
   const discountPct = promo ? Math.round(((regular - sale) / regular) * 100) : 0;
 
   return `<div class="item ${promo ? 'promo-item' : ''}" style="${out?'opacity:.76':''}">
-    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+    <div class="item-main">
       <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0">
         ${p.cover_image ? `<img src="${esc(p.cover_image)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : ''}
       </div>
-      <div style="min-width:0">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <b>${esc(p.name)}</b>
+      <div class="item-body">
+        <b class="item-title">${esc(p.name)}</b>
+        <div class="item-meta">
           <span class="pill muted">${esc(typeLabel)}</span>
           <span class="pill sky">${esc(p.sku || '-')}</span>
           ${promo ? `<span class="pill promo">โปร -${discountPct}%</span>` : ''}
@@ -712,7 +743,7 @@ function buildProdItemHtml(p) {
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:6px">
+    <div class="item-actions">
       <button type="button" class="btn xs ghost" onclick="editProd('${esc(p.id)}')">แก้ไข</button>
       <button type="button" class="btn xs danger" onclick="delProd('${esc(p.id)}')">ลบ</button>
     </div>
@@ -925,8 +956,16 @@ function renderHistoryList() {
   </div>`).join("");
 }
 
+window.toggleMemberDrawer = force => {
+  const sb = $("memberSidebar"), bd = $("memberBackdrop");
+  if (!sb || !bd) return;
+  const open = typeof force === "boolean" ? force : !sb.classList.contains("open");
+  sb.classList.toggle("open", open);
+  bd.classList.toggle("open", open);
+};
 function showMemberDetail(query) {
   const q = (query || "").trim().toLowerCase(); if (!q) return;
+  window.toggleMemberDrawer(false);
   const m = allMembers.find(x => `${x.member_code||""} ${x.name||""} ${x.phone||""} ${x.email||""}`.toLowerCase().includes(q));
   if (!m) { alert("ไม่พบข้อมูลสมาชิก"); return; }
   const mOrders = allOrders.filter(o => o.user_id === m.id);
