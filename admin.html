@@ -57,10 +57,12 @@ html,body{
 .main-col{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;gap:10px}
 .locked-header{flex-shrink:0;display:flex;flex-direction:column;gap:8px}
 .content-scroll{flex:1;min-height:0;width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:28px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap;position:relative;z-index:10}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;position:relative;z-index:10}
 .topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
-.topbar-left h1{font-size:.94rem;font-weight:800;white-space:nowrap}
-.topbar-left span{font-size:.67rem;color:var(--muted);display:block}
+.topbar-left h1{font-size:.94rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-left span{font-size:.67rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.topbar-action-btns{display:flex;gap:6px;align-items:center}
 .kpi-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .kpi-card{padding:9px 11px;border-radius:14px}
 .kpi-card span{font-size:.67rem;color:var(--muted);display:block}
@@ -96,6 +98,13 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
 .item-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
 .item.promo-item{border-color:rgba(244,63,94,0.38);background:linear-gradient(135deg,rgba(244,63,94,0.08),rgba(9,9,11,0.58))}
+.member-item{flex-direction:column;align-items:stretch;gap:5px;padding:10px 11px;cursor:pointer}
+.member-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.member-item-name{font-size:.8rem;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-item-code{font-size:.66rem;color:var(--muted)}
+.member-contact{display:flex;flex-direction:column;gap:2px;font-size:.67rem;line-height:1.35;margin-top:2px;padding-top:5px;border-top:1px solid rgba(244,244,245,0.08)}
+.member-contact-line{color:rgba(228,228,231,0.86);overflow-wrap:anywhere}
+.member-contact-line.unlinked{color:rgba(228,228,231,0.45)}
 .pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600;display:inline-flex;align-items:center;gap:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill.gold{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a}
 .pill.sky{background:rgba(125,211,252,0.16);border-color:rgba(125,211,252,0.42);color:#e0f2fe}
@@ -108,20 +117,29 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .member-sidebar{display:none;flex-direction:column;min-height:0;height:100%;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .member-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .member-close-btn{display:inline-flex}
-.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0;border-radius:9px}
-.menu-btn svg{width:17px;height:17px;display:block}
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0;border-radius:10px;flex-shrink:0}
+.menu-btn svg{width:18px;height:18px;display:block}
 .member-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:88;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .member-backdrop.open{opacity:1;pointer-events:auto}
 @media(max-width:899px){
   .member-sidebar{
     display:flex;position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
-    width:min(300px,84vw);height:auto;z-index:90;transform:translateX(112%);transition:transform .24s cubic-bezier(.22,1,.36,1);
+    width:min(310px,86vw);height:auto;z-index:90;transform:translateX(112%);transition:transform .24s cubic-bezier(.22,1,.36,1);
     box-shadow:-18px 0 42px rgba(0,0,0,0.65);
   }
   .member-sidebar.open{transform:translateX(0)}
 }
+@media(max-width:640px){
+  .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px}
+  .topbar-left{min-width:0}
+  .topbar-left h1{font-size:.88rem}
+  .topbar-actions{display:contents}
+  .menu-btn{grid-column:2;grid-row:1;justify-self:end}
+  .topbar-action-btns{grid-column:1 / -1;grid-row:2;display:flex;gap:6px;width:100%}
+  .topbar-action-btns .btn{flex:1;justify-content:center}
+}
 @media(max-width:560px){
-  .item{flex-direction:column;align-items:stretch;gap:9px}
+  .item:not(.member-item){flex-direction:column;align-items:stretch;gap:9px}
   .item-actions{justify-content:flex-end}
 }
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(9,9,11,0.55);border:1px solid rgba(244,244,245,0.16)}
@@ -214,11 +232,13 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
           <header class="glass topbar">
             <div class="topbar-left">
               <div class="brand-logo" style="width:34px;height:34px;border-radius:10px"><img src="img/logo.png" alt="IS" onerror="this.remove();this.parentElement.textContent='IS';"></div>
-              <div><h1>IDONT SMOKE ADMIN</h1><span id="storeStatusSub">By Mammoh &amp; DevDEK</span></div>
+              <div style="min-width:0"><h1>IDONT SMOKE ADMIN</h1><span id="storeStatusSub">By Mammoh &amp; DevDEK</span></div>
             </div>
-            <div style="display:flex;gap:6px;align-items:center">
-              <button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()">รีเฟรช</button>
-              <button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button>
+            <div class="topbar-actions">
+              <div class="topbar-action-btns">
+                <button type="button" class="btn ghost xs" id="refreshBtn" onclick="manualRefreshAdmin()">รีเฟรช</button>
+                <button type="button" class="btn ghost xs" id="logoutBtn">ออกจากระบบ</button>
+              </div>
               <button type="button" class="btn ghost menu-btn" id="memberMenuBtn" aria-label="เปิดรายชื่อสมาชิก" onclick="toggleMemberDrawer()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
               </button>
@@ -234,7 +254,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             <button type="button" class="tab-btn active" data-tab="products">เพิ่ม/แก้ไขสินค้า</button>
             <button type="button" class="tab-btn" data-tab="stock">สต็อคหน้าร้าน</button>
             <button type="button" class="tab-btn" data-tab="orders">ออเดอร์ &amp; จัดส่ง</button>
-            <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; Give คอยน์</button>
+            <button type="button" class="tab-btn" data-tab="coins">สมาชิก &amp; เพิ่ม/ลดคอยน์</button>
             <button type="button" class="tab-btn" data-tab="history">ประวัติ ซื้อ/เติมเงิน</button>
             <button type="button" class="tab-btn" data-tab="settings">ตั้งค่าร้าน</button>
           </nav>
@@ -280,7 +300,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   <input type="number" id="pSalePrice" placeholder="เว้นว่างถ้าไม่มีโปร">
                   <span class="field-hint">ถ้าต่ำกว่าราคาขายจริง จะแสดงราคาโปรทั้งในประเภทย่อยของตัวเองและแท็บ <b>สินค้าโปรโมชั่น</b> อัตโนมัติ</span>
                 </div>
-                <div class="field"><label>ราคาคอยน์ (เว้นว่าง = เท่าราคาที่ขายจริง)</label><input type="number" id="pCoinPrice" placeholder="320"></div>
+                <div class="field"><label>ราคาคอยน์ (เว้นว่าง = จะแสดงราคา 999)</label><input type="number" id="pCoinPrice" placeholder="999"></div>
                 <div class="field"><label>สต็อก</label><input type="number" id="pStock" min="0" step="1" value="20"></div>
                 <div class="field">
                   <label>สั่งขั้นต่ำ (ชิ้น)</label>
@@ -355,8 +375,8 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               <div class="panel-head"><h2>แจก / หักคอยน์ให้สมาชิก</h2></div>
               <div class="form-grid">
                 <div class="field"><label>รหัสสมาชิก (เช่น M001)</label><input id="cMemberId" placeholder="M001"></div>
-                <div class="field"><label>จำนวนคอยน์ (+ เพิ่ม / - หัก)</label><input type="number" id="cDelta" value="50"></div>
-                <div class="field full"><label>หมายเหตุ</label><input id="cNote" placeholder="โอนตรง / ชดเชย / กิจกรรม"></div>
+                <div class="field"><label>จำนวนคอยน์ (ใส่เครื่องหมาย - หน้าจำนวนเพื่อหักคอยน์ เช่น -20)</label><input type="number" id="cDelta" value="50"></div>
+                <div class="field full"><label>โน๊ต</label><input id="cNote" placeholder="โอนตรง / ชดเชย / กิจกรรม"></div>
               </div>
               <button type="button" class="btn accent" id="applyCoinBtn" style="margin-top:10px">ยืนยันปรับคอยน์</button>
               <div class="msg" id="coinMsg"></div>
@@ -1245,7 +1265,25 @@ async function boot() {
   $("kpiCoins").textContent = `${allMembers.reduce((s,m)=>s+Number(m.coins||0),0).toLocaleString()} คอยน์`;
 
   renderProdList(); renderOrderList(); renderHistoryList();
-  $("sidebarMemberList").innerHTML = allMembers.map(m => `<div class="item" style="padding:9px 11px;cursor:pointer" onclick="showMemberDetail('${esc(m.member_code)}')"><div><b style="font-size:.8rem">${esc(m.name)}</b><div style="font-size:.66rem;color:var(--muted)">${esc(m.member_code)}</div></div><span class="pill gold">${Number(m.coins||0).toLocaleString()}</span></div>`).join("");
+  $("sidebarMemberList").innerHTML = allMembers.map(m => {
+    const hasPhone = Boolean(m.phone && String(m.phone).trim());
+    const hasEmail = Boolean(m.email && String(m.email).trim());
+    const phoneText = hasPhone ? esc(m.phone) : "ยังไม่ได้เชื่อมเบอร์โทร";
+    const emailText = hasEmail ? esc(m.email) : "ยังไม่ได้เชื่อม Gmail";
+    return `<div class="item member-item" onclick="showMemberDetail('${esc(m.member_code)}')">
+      <div class="member-item-top">
+        <div style="min-width:0;flex:1">
+          <b class="member-item-name">${esc(m.name)}</b>
+          <div class="member-item-code">${esc(m.member_code)}</div>
+        </div>
+        <span class="pill gold" style="flex-shrink:0">${Number(m.coins||0).toLocaleString()}</span>
+      </div>
+      <div class="member-contact">
+        <div class="member-contact-line ${hasPhone ? '' : 'unlinked'}">เบอร์: ${phoneText}</div>
+        <div class="member-contact-line ${hasEmail ? '' : 'unlinked'}">เมล: ${emailText}</div>
+      </div>
+    </div>`;
+  }).join("");
 
   try {
     const cfg = await (await fetch(`/api/config?_t=${Date.now()}`, { cache: "no-store" })).json();
