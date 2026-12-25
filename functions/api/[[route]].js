@@ -1,3 +1,6 @@
+// functions/api/[[route]].js
+// Idont Smoke Shop — Production Hardened Cloudflare Pages API
+
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
@@ -20,7 +23,12 @@ const WHEEL_PRIZES = [
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS, ...extraHeaders }
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...CORS_HEADERS,
+      ...extraHeaders
+    }
   });
 }
 
@@ -76,6 +84,16 @@ async function getAuthUser(req, db, requiredRole = null) {
   return row;
 }
 
+async function dbAdminSession(db, token) {
+  const row = await db.prepare("SELECT token, expires_at FROM sessions WHERE token = ? AND role = 'admin'").bind(token).first();
+  if (!row) return null;
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    await db.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    return null;
+  }
+  return row;
+}
+
 async function verifyAdmin(req, env) {
   const token = getBearerToken(req, "ids_admin_token");
   if (!token) return false;
@@ -86,16 +104,14 @@ async function verifyAdmin(req, env) {
   return !!s;
 }
 
-async function dbAdminSession(db, token) {
-  const row = await db.prepare("SELECT token, expires_at FROM sessions WHERE token = ? AND role = 'admin'").bind(token).first();
-  if (!row) return null;
-  if (new Date(row.expires_at).getTime() < Date.now()) return null;
-  return row;
-}
-
 async function getSettingsMap(db) {
   const { results } = await db.prepare("SELECT key, value FROM settings").all();
-  const map = {};
+  const map = {
+    storeOpen: true,
+    maintenanceMessage: "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก",
+    shipFee: 40,
+    freeShipMin: 800
+  };
   (results || []).forEach(r => {
     if (r.value === "true") map[r.key] = true;
     else if (r.value === "false") map[r.key] = false;
@@ -126,6 +142,47 @@ function normalizePhone(raw) {
   return digits;
 }
 
+function onlyDigits(raw) {
+  return String(raw || "").replace(/\D/g, "");
+}
+
+function isWholesaleProduct(prod) {
+  const sku = String(prod.sku || "").toUpperCase();
+  const name = String(prod.name || "");
+  return sku.startsWith("WS") || name.includes("ราคาส่ง");
+}
+
+function receiverMatches(slipReceiver, settings) {
+  const recvAccRaw = slipReceiver?.account?.proxy?.account
+    || slipReceiver?.account?.bank?.account
+    || slipReceiver?.account?.account
+    || "";
+  const recvAcc = onlyDigits(recvAccRaw);
+  const recvName = String(slipReceiver?.account?.name?.th || slipReceiver?.account?.name?.en || "").toLowerCase().trim();
+
+  const cfgPromptpay = onlyDigits(settings.promptpayId || "");
+  const cfgBank = onlyDigits(settings.bankAccount || "");
+  const cfgName = String(settings.bankAccountName || settings.receiver || "").toLowerCase().trim();
+
+  // หากแอดมินยังไม่ได้ตั้งค่าบัญชีเลย ให้ผ่านไปก่อนแต่บันทึกแจ้งเตือนไว้
+  if (!cfgPromptpay && !cfgBank && !cfgName) return true;
+
+  // เช็กเลขบัญชี/พร้อมเพย์ (เทียบ 4 ตัวท้ายที่เปิดเผยในสลิป)
+  if (recvAcc && recvAcc.length >= 4) {
+    const tail = recvAcc.slice(-4);
+    if (cfgPromptpay && cfgPromptpay.slice(-4) === tail) return true;
+    if (cfgBank && cfgBank.slice(-4) === tail) return true;
+  }
+
+  // เช็กชื่อบัญชีบางส่วน
+  if (recvName && cfgName) {
+    const tokens = cfgName.split(/\s+/).filter(t => t.length >= 3);
+    if (tokens.some(tok => recvName.includes(tok))) return true;
+  }
+
+  return false;
+}
+
 async function sendDiscordWebhook(webhookUrl, embed) {
   if (!webhookUrl) return;
   try {
@@ -135,6 +192,51 @@ async function sendDiscordWebhook(webhookUrl, embed) {
       body: JSON.stringify({ embeds: [embed] })
     });
   } catch (e) {}
+}
+
+async function upsertProduct(db, b) {
+  const isUpdate = !!b.id;
+  let existing = null;
+  if (isUpdate) {
+    existing = await db.prepare("SELECT * FROM products WHERE id = ?").bind(b.id).first();
+  }
+  const id = b.id || ("p_" + randomHex(5));
+  const sku = (b.sku !== undefined ? String(b.sku).trim().toUpperCase() : (existing?.sku || ""));
+  const name = (b.name !== undefined ? String(b.name).trim() : (existing?.name || "สินค้าไม่มีชื่อ"));
+  const category = (b.cat !== undefined ? b.cat : (b.category !== undefined ? b.category : (existing?.category || "other")));
+  const salePrice = Math.max(0, Number(b.salePrice ?? b.sale_price ?? existing?.sale_price ?? b.price ?? existing?.price ?? 0));
+  const origPrice = Math.max(0, Number(b.price ?? existing?.price ?? salePrice));
+  // ป้องกัน coin_price โดนรีเซ็ตเป็น 0 เมื่อหน้าแอดมินไม่ได้ส่งมา
+  const hasCoinField = b.coinPrice !== undefined || b.coin_price !== undefined;
+  const coinPriceRaw = hasCoinField ? Number(b.coinPrice ?? b.coin_price) : Number(existing?.coin_price || 0);
+  const coinPrice = coinPriceRaw > 0 ? coinPriceRaw : salePrice;
+  const stock = Math.max(0, Math.floor(Number(b.stock ?? existing?.stock ?? 0)));
+  const coverImage = (b.img ?? b.coverImage ?? b.cover_image ?? existing?.cover_image ?? "").trim();
+  const description = (b.desc ?? b.description ?? existing?.description ?? "").trim();
+  const active = b.active !== undefined ? (b.active ? 1 : 0) : (existing ? existing.active : 1);
+  const modelCode = b.modelCode || existing?.model_code || name.toUpperCase();
+  const subTag = b.subTag || existing?.sub_tag || category;
+
+  await db.prepare(
+    `INSERT INTO products (id, sku, name, model_code, sub_tag, category, price, sale_price, coin_price, stock, cover_image, description, active, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(id) DO UPDATE SET
+       sku=excluded.sku,
+       name=excluded.name,
+       model_code=excluded.model_code,
+       sub_tag=excluded.sub_tag,
+       category=excluded.category,
+       price=excluded.price,
+       sale_price=excluded.sale_price,
+       coin_price=excluded.coin_price,
+       stock=excluded.stock,
+       cover_image=excluded.cover_image,
+       description=excluded.description,
+       active=excluded.active,
+       updated_at=datetime('now')`
+  ).bind(id, sku || null, name, modelCode, subTag, category, origPrice, salePrice, coinPrice, stock, coverImage, description, active).run();
+
+  return { id, coinPrice, salePrice, stock, active };
 }
 
 export async function onRequest(context) {
@@ -149,6 +251,7 @@ export async function onRequest(context) {
   const baseUrl = (env.APP_BASE_URL || url.origin).replace(/\/$/, "");
 
   try {
+    // ==================== PUBLIC CONFIG ====================
     if (path === "/config" && method === "GET") {
       const settings = await getSettingsMap(db);
       const { results: prods } = await db.prepare("SELECT * FROM products WHERE active = 1 ORDER BY sort_order ASC, id ASC").all();
@@ -156,17 +259,27 @@ export async function onRequest(context) {
       const byProd = {};
       (vars || []).forEach(v => {
         if (!byProd[v.product_id]) byProd[v.product_id] = [];
-        byProd[v.product_id].push({ code: v.code, name: v.name, color: v.color, stock: v.stock, isNew: !!v.is_new, image: v.image || "" });
+        byProd[v.product_id].push({
+          code: v.code, name: v.name, color: v.color, stock: v.stock,
+          isNew: !!v.is_new, image: v.image || ""
+        });
       });
       const products = (prods || []).map(p => ({
         id: p.id, sku: p.sku, name: p.name, modelCode: p.model_code, subTag: p.sub_tag,
-        category: p.category, price: p.sale_price || p.price, normalPrice: p.price, coinPrice: p.coin_price,
-        stock: p.stock, shape: p.shape, coverImage: p.cover_image || "", desc: p.description || "",
+        category: p.category,
+        price: Number(p.sale_price || p.price || 0),
+        normalPrice: Number(p.price || 0),
+        coinPrice: Number(p.coin_price || p.sale_price || p.price || 0),
+        stock: Number(p.stock || 0),
+        shape: p.shape,
+        coverImage: p.cover_image || "",
+        desc: p.description || "",
         variants: byProd[p.id] || []
       }));
       return json({ ok: true, settings, products });
     }
 
+    // ==================== GOOGLE OAUTH ====================
     if (path === "/auth/google" && method === "GET") {
       if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: "GOOGLE_CLIENT_ID not configured" }, 500);
       const state = randomHex(12);
@@ -230,6 +343,7 @@ export async function onRequest(context) {
       });
     }
 
+    // ==================== PHONE OTP ====================
     if (path === "/auth/phone/request-otp" && method === "POST") {
       const body = await request.json();
       const phone = normalizePhone(body.phone);
@@ -266,9 +380,7 @@ export async function onRequest(context) {
       if (!/^0\d{9}$/.test(phone) || otp.length < 4) return json({ ok: false, error: "ข้อมูลเบอร์โทรหรือ OTP ไม่ครบถ้วน" }, 400);
 
       const codeHash = await sha256(phone + ":" + otp + ":" + (env.SESSION_SECRET || "ids"));
-      const row = await db.prepare(
-        "SELECT * FROM otp_codes WHERE phone = ? AND used = 0 ORDER BY id DESC LIMIT 1"
-      ).bind(phone).first();
+      const row = await db.prepare("SELECT * FROM otp_codes WHERE phone = ? AND used = 0 ORDER BY id DESC LIMIT 1").bind(phone).first();
       if (!row || new Date(row.expires_at).getTime() < Date.now() || row.code_hash !== codeHash) {
         return json({ ok: false, error: "รหัส OTP ไม่ถูกต้องหรือหมดอายุ" }, 400);
       }
@@ -289,7 +401,10 @@ export async function onRequest(context) {
 
       const sessionToken = await createSession(db, user.id, "customer");
       const cookie = `ids_session=${encodeURIComponent(sessionToken)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`;
-      return json({ ok: true, user: { id: user.id, memberCode: user.member_code, name: user.name, phone: user.phone, coins: user.coins, refCode: user.ref_code } }, 200, { "Set-Cookie": cookie });
+      return json({
+        ok: true,
+        user: { id: user.id, memberCode: user.member_code, name: user.name, phone: user.phone, coins: user.coins, refCode: user.ref_code }
+      }, 200, { "Set-Cookie": cookie });
     }
 
     if (path === "/auth/logout" && method === "POST") {
@@ -319,38 +434,158 @@ export async function onRequest(context) {
       });
     }
 
-    // สร้างออเดอร์ใหม่ (แก้ให้รองรับทั้ง customerName/shippingName, phone/shippingPhone, address/shippingAddress)
+    // ==================== CREATE ORDER (SERVER-SIDE PRICING + STOCK + SHIPPING) ====================
     if (path === "/orders" && method === "POST") {
+      const settings = await getSettingsMap(db);
+      if (settings.storeOpen === false) {
+        return json({ ok: false, error: settings.maintenanceMessage || "ร้านปิดปรับปรุงชั่วคราว ไม่สามารถสั่งซื้อได้ในขณะนี้" }, 503);
+      }
+
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนสั่งซื้อสินค้า" }, 401);
-      const body = await request.json();
-      const items = Array.isArray(body.items) ? body.items : [];
-      if (!items.length) return json({ ok: false, error: "ไม่มีสินค้าในตะกร้า" }, 400);
 
-      let total = 0;
+      const body = await request.json();
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+      if (!rawItems.length) return json({ ok: false, error: "ไม่มีสินค้าในตะกร้า" }, 400);
+
+      let subtotal = 0;
+      const validatedItems = [];
       const summaryParts = [];
-      for (const item of items) {
-        const qty = Math.max(1, Math.floor(Number(item.qty) || 1));
-        const price = Math.max(0, Number(item.price) || 0);
-        total += qty * price;
-        summaryParts.push(`${item.name} (${item.variant || "-"}) x${qty}`);
+      const stockStmts = [];
+
+      for (const reqItem of rawItems) {
+        const qty = Math.floor(Number(reqItem.qty) || 0);
+        if (qty <= 0 || qty > 999) {
+          return json({ ok: false, error: "จำนวนสินค้าไม่ถูกต้อง" }, 400);
+        }
+
+        const pid = String(reqItem.productId || reqItem.id || "").trim();
+        if (!pid) return json({ ok: false, error: "ไม่พบรหัสสินค้าในรายการสั่งซื้อ" }, 400);
+
+        const prod = await db.prepare("SELECT * FROM products WHERE id = ? AND active = 1").bind(pid).first();
+        if (!prod) {
+          return json({ ok: false, error: `ไม่พบสินค้าหรือสินค้าปิดการขาย (${reqItem.name || pid})` }, 400);
+        }
+
+        if (isWholesaleProduct(prod) && qty < 10) {
+          return json({ ok: false, error: `${prod.name} เป็นสินค้าราคาส่ง ต้องสั่งขั้นต่ำ 10 ชิ้น` }, 400);
+        }
+
+        // ดึงราคาจริงจาก D1 เท่านั้น (ไม่เชื่อราคาที่ส่งมาจากเบราว์เซอร์)
+        const unitPrice = Number(prod.coin_price || 0) > 0
+          ? Number(prod.coin_price)
+          : Number(prod.sale_price || prod.price || 0);
+
+        if (unitPrice <= 0) {
+          return json({ ok: false, error: `สินค้า ${prod.name} ยังไม่ได้ตั้งราคาที่ถูกต้อง` }, 400);
+        }
+
+        const variantCode = String(reqItem.variantCode || reqItem.code || "").trim();
+        let variantLabel = String(reqItem.variant || "-").trim();
+
+        if (variantCode) {
+          const variant = await db.prepare(
+            "SELECT * FROM product_variants WHERE product_id = ? AND code = ? AND active = 1"
+          ).bind(pid, variantCode).first();
+
+          if (variant) {
+            if (Number(variant.stock || 0) < qty) {
+              return json({ ok: false, error: `สต็อก ${prod.name} (${variant.name}) ไม่เพียงพอ เหลือ ${variant.stock} ชิ้น` }, 400);
+            }
+            variantLabel = variant.name;
+            stockStmts.push(
+              db.prepare("UPDATE product_variants SET stock = stock - ? WHERE id = ? AND stock >= ?")
+                .bind(qty, variant.id, qty)
+            );
+          } else {
+            if (Number(prod.stock || 0) < qty) {
+              return json({ ok: false, error: `สต็อก ${prod.name} ไม่เพียงพอ เหลือ ${prod.stock} ชิ้น` }, 400);
+            }
+            stockStmts.push(
+              db.prepare("UPDATE products SET stock = stock - ?, updated_at = datetime('now') WHERE id = ? AND stock >= ?")
+                .bind(qty, pid, qty)
+            );
+          }
+        } else {
+          if (Number(prod.stock || 0) < qty) {
+            return json({ ok: false, error: `สต็อก ${prod.name} ไม่เพียงพอ เหลือ ${prod.stock} ชิ้น` }, 400);
+          }
+          stockStmts.push(
+            db.prepare("UPDATE products SET stock = stock - ?, updated_at = datetime('now') WHERE id = ? AND stock >= ?")
+              .bind(qty, pid, qty)
+          );
+        }
+
+        subtotal += unitPrice * qty;
+        validatedItems.push({
+          productId: pid,
+          sku: prod.sku || "",
+          name: prod.name,
+          variantCode: variantCode || null,
+          variant: variantLabel,
+          price: unitPrice,
+          qty
+        });
+        summaryParts.push(`${prod.name} (${variantLabel}) x${qty}`);
       }
-      if (user.coins < total) return json({ ok: false, error: "ยอดคอยน์ไม่เพียงพอ กรุณาเติมคอยน์ก่อนสั่งซื้อ" }, 400);
+
+      // ตรวจสอบคูปองส่วนลด (ถ้ามีส่งมา)
+      let discount = 0;
+      let usedCouponId = null;
+      let usedCouponCode = null;
+      const couponCode = String(body.couponCode || "").trim().toUpperCase();
+      if (couponCode) {
+        const cp = await db.prepare(
+          "SELECT * FROM coupons WHERE code = ? AND user_id = ? AND used = 0"
+        ).bind(couponCode, user.id).first();
+        if (cp && cp.reward_type === "coupon" && Number(cp.reward_value) > 0) {
+          discount = Math.floor(subtotal * (Math.min(100, Number(cp.reward_value)) / 100));
+          usedCouponId = cp.id;
+          usedCouponCode = cp.code;
+        }
+      }
+
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const baseShipFee = Math.max(0, Number(settings.shipFee || 0));
+      const freeShipMin = Math.max(0, Number(settings.freeShipMin || 0));
+      const shipFee = (freeShipMin > 0 && afterDiscount >= freeShipMin) ? 0 : baseShipFee;
+      const total = afterDiscount + shipFee;
+
+      if (Number(user.coins || 0) < total) {
+        return json({ ok: false, error: `ยอดคอยน์ไม่เพียงพอ (ต้องใช้ ${total.toLocaleString()} คอยน์ รวมค่าส่ง ${shipFee} บาท)` }, 400);
+      }
 
       const custName = String(body.customerName || body.shippingName || user.name || "").trim();
       const custPhone = String(body.phone || body.shippingPhone || user.phone || "").trim();
       const custAddr = String(body.address || body.shippingAddress || "").trim();
-      const orderId = "IDS-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + randomHex(2).toUpperCase();
-      const newCoins = user.coins - total;
+      if (!custAddr) return json({ ok: false, error: "กรุณาระบุที่อยู่จัดส่งให้ครบถ้วน" }, 400);
 
-      // ออเดอร์ใหม่เข้าสถานะ PENDING เพื่อให้แอดมินตรวจสอบก่อนส่งไป TO_SHIP
-      await db.batch([
-        db.prepare("UPDATE users SET coins = ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ?").bind(newCoins, total, user.id),
-        db.prepare("INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')")
-          .bind(orderId, user.id, user.member_code, custName, custPhone, custAddr, JSON.stringify(items), summaryParts.join(", "), total, `ใช้คอยน์ชำระ (${total} คอยน์)`),
+      const orderId = "IDS-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + randomHex(2).toUpperCase();
+      const newCoins = Number(user.coins) - total;
+
+      const batchStmts = [
+        db.prepare("UPDATE users SET coins = coins - ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ? AND coins >= ?")
+          .bind(total, total, user.id, total),
+        ...stockStmts,
+        db.prepare(
+          `INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, total, paid_by, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')`
+        ).bind(
+          orderId, user.id, user.member_code, custName, custPhone, custAddr,
+          JSON.stringify(validatedItems),
+          summaryParts.join(", "),
+          total,
+          `ใช้คอยน์ชำระ (${total} คอยน์${shipFee > 0 ? ` รวมค่าส่ง ${shipFee}` : " ส่งฟรี"}${discount > 0 ? ` ส่วนลด -${discount}` : ""})`
+        ),
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'SPEND', ?, ?, ?, ?)")
           .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
-      ]);
+      ];
+
+      if (usedCouponId) {
+        batchStmts.push(db.prepare("UPDATE coupons SET used = 1 WHERE id = ? AND used = 0").bind(usedCouponId));
+      }
+
+      await db.batch(batchStmts);
 
       await sendDiscordWebhook(env.DISCORD_WEBHOOK_ORDER || env.DISCORD_WEBHOOK_URL, {
         title: `ออเดอร์ใหม่ (รอตรวจสอบ): ${orderId}`,
@@ -358,16 +593,26 @@ export async function onRequest(context) {
         fields: [
           { name: "ลูกค้า", value: `${custName} (${user.member_code || "-"})`, inline: true },
           { name: "เบอร์โทร", value: custPhone || "-", inline: true },
-          { name: "ยอดรวม", value: `${total.toLocaleString()} คอยน์`, inline: true },
+          { name: "ยอดรวม", value: `${total.toLocaleString()} คอยน์ (ค่าส่ง ${shipFee})`, inline: true },
           { name: "รายการสินค้า", value: summaryParts.join("\n"), inline: false },
           { name: "ที่อยู่จัดส่ง", value: custAddr || "-", inline: false }
         ],
         timestamp: new Date().toISOString()
       });
 
-      return json({ ok: true, orderId, coins: newCoins, total });
+      return json({
+        ok: true,
+        orderId,
+        coins: newCoins,
+        subtotal,
+        discount,
+        shipFee,
+        total,
+        couponCode: usedCouponCode
+      });
     }
 
+    // ==================== SLIP2GO VERIFY (WITH RECEIVER CHECK) ====================
     if (path === "/topup/verify-slip" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนแจ้งเติมเงิน" }, 401);
@@ -393,9 +638,14 @@ export async function onRequest(context) {
       }
 
       const info = s2gData.data;
-      const transRef = String(info.transRef || info.referenceId || "");
+      const transRef = String(info.transRef || info.referenceId || "").trim();
       const paidAmount = Number(info.amount || 0);
       if (!transRef || paidAmount <= 0) return json({ ok: false, error: "ข้อมูลสลิปไม่สมบูรณ์" }, 400);
+
+      const settings = await getSettingsMap(db);
+      if (!receiverMatches(info.receiver, settings)) {
+        return json({ ok: false, error: "บัญชีผู้รับในสลิปไม่ตรงกับบัญชีของร้าน กรุณาตรวจสอบสลิปอีกครั้ง" }, 400);
+      }
 
       if (expectedAmount > 0 && Math.abs(paidAmount - expectedAmount) > 0.01) {
         return json({ ok: false, error: `ยอดโอนในสลิป (${paidAmount} ฿) ไม่ตรงกับที่ระบุ (${expectedAmount} ฿)` }, 400);
@@ -405,12 +655,12 @@ export async function onRequest(context) {
       if (dup) return json({ ok: false, error: "สลิปนี้ถูกใช้งานไปแล้ว" }, 409);
 
       const credits = Math.floor(paidAmount);
-      const newCoins = user.coins + credits;
+      const newCoins = Number(user.coins || 0) + credits;
       await db.batch([
         db.prepare("INSERT INTO slip_logs (user_id, trans_ref, amount, method, sender_name, receiver_name) VALUES (?, ?, ?, 'slip2go', ?, ?)")
           .bind(user.id, transRef, paidAmount, info.sender?.account?.name?.th || "", info.receiver?.account?.name?.th || ""),
-        db.prepare("UPDATE users SET coins = ?, total_topup = total_topup + ?, last_active_at = datetime('now') WHERE id = ?")
-          .bind(newCoins, credits, user.id),
+        db.prepare("UPDATE users SET coins = coins + ?, total_topup = total_topup + ?, last_active_at = datetime('now') WHERE id = ?")
+          .bind(credits, credits, user.id),
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'TOPUP', ?, ?, ?, ?)")
           .bind(user.id, credits, newCoins, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
       ]);
@@ -432,11 +682,12 @@ export async function onRequest(context) {
       return json({ ok: true, addedCoins: credits, coins: newCoins, transRef });
     }
 
+    // ==================== WHEEL SPIN ====================
     if (path === "/wheel/spin" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนหมุนวงล้อ" }, 401);
       const { prize, index } = pickWeightedPrize();
-      let newCoins = user.coins;
+      let newCoins = Number(user.coins || 0);
       let couponCode = null;
       const stmts = [
         db.prepare("INSERT INTO spin_history (user_id, prize_id, prize_label, prize_type, prize_value) VALUES (?, ?, ?, ?, ?)")
@@ -445,7 +696,7 @@ export async function onRequest(context) {
       if (prize.type === "coin") {
         newCoins += prize.value;
         stmts.push(
-          db.prepare("UPDATE users SET coins = ?, last_active_at = datetime('now') WHERE id = ?").bind(newCoins, user.id),
+          db.prepare("UPDATE users SET coins = coins + ?, last_active_at = datetime('now') WHERE id = ?").bind(prize.value, user.id),
           db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'WHEEL', ?, ?, ?, ?)")
             .bind(user.id, prize.value, newCoins, `รางวัลวงล้อซานต้า: ${prize.label}`, "WHEEL-" + randomHex(3).toUpperCase())
         );
@@ -460,6 +711,7 @@ export async function onRequest(context) {
       return json({ ok: true, prize, index, coins: newCoins, couponCode });
     }
 
+    // ==================== ADMIN AUTH ====================
     if (path === "/admin/login" && method === "POST") {
       const body = await request.json();
       if (!env.ADMIN_PASSWORD || body.password !== env.ADMIN_PASSWORD) {
@@ -470,6 +722,13 @@ export async function onRequest(context) {
       return json({ ok: true, token }, 200, { "Set-Cookie": cookie });
     }
 
+    if (path === "/admin/logout" && method === "POST") {
+      const token = getBearerToken(request, "ids_admin_token");
+      if (token) await db.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+      return json({ ok: true }, 200, { "Set-Cookie": "ids_admin_token=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0" });
+    }
+
+    // ==================== ADMIN ROUTES ====================
     if (path.startsWith("/admin/")) {
       const isAdmin = await verifyAdmin(request, env);
       if (!isAdmin) return json({ ok: false, error: "Unauthorized" }, 401);
@@ -479,20 +738,10 @@ export async function onRequest(context) {
         return json({ ok: true, products: results || [] });
       }
 
-      if (path === "/admin/products" && method === "POST") {
+      if (path === "/admin/products" && (method === "POST" || method === "PATCH" || method === "PUT")) {
         const b = await request.json();
-        const id = b.id || ("p_" + randomHex(5));
-        await db.prepare(
-          `INSERT INTO products (id, sku, name, model_code, sub_tag, category, price, sale_price, coin_price, stock, cover_image, description, active, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-           ON CONFLICT(id) DO UPDATE SET sku=excluded.sku, name=excluded.name, category=excluded.category,
-           price=excluded.price, sale_price=excluded.sale_price, coin_price=excluded.coin_price,
-           stock=excluded.stock, cover_image=excluded.cover_image, description=excluded.description,
-           active=excluded.active, updated_at=datetime('now')`
-        ).bind(id, b.sku, b.name, b.modelCode || b.name.toUpperCase(), b.subTag || b.cat, b.cat || "other",
-          Number(b.price) || 0, Number(b.salePrice) || 0, Number(b.coinPrice) || 0, Number(b.stock) || 0,
-          b.img || "", b.desc || "", b.active ? 1 : 0).run();
-        return json({ ok: true, id });
+        const saved = await upsertProduct(db, b);
+        return json({ ok: true, ...saved });
       }
 
       if (path === "/admin/products" && method === "DELETE") {
@@ -507,7 +756,6 @@ export async function onRequest(context) {
         return json({ ok: true, orders: results || [] });
       }
 
-      // อัปเดตสถานะออเดอร์ พร้อมคืนคอยน์อัตโนมัติเมื่อยกเลิก
       if (path === "/admin/orders" && method === "PATCH") {
         const b = await request.json();
         const existingOrder = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(b.id).first();
@@ -522,7 +770,7 @@ export async function onRequest(context) {
             .bind(nextStatus || null, b.courier || null, b.tracking ?? null, b.id)
         ];
 
-        // คืนคอยน์อัตโนมัติหากเปลี่ยนเป็น CANCELLED และยังไม่เคยถูกยกเลิกมาก่อน
+        // คืนคอยน์และคืนสต็อกอัตโนมัติเมื่อยกเลิก (กันคืนซ้ำด้วยเช็ก prevStatus)
         if (nextStatus === "CANCELLED" && prevStatus !== "CANCELLED") {
           const user = await db.prepare("SELECT * FROM users WHERE id = ?").bind(existingOrder.user_id).first();
           const refundAmt = Math.max(0, Math.floor(Number(existingOrder.total) || 0));
@@ -530,12 +778,31 @@ export async function onRequest(context) {
             const newCoins = Number(user.coins || 0) + refundAmt;
             refundedCoins = refundAmt;
             stmts.push(
-              db.prepare("UPDATE users SET coins = ?, total_spent = MAX(0, total_spent - ?), last_active_at = datetime('now') WHERE id = ?")
-                .bind(newCoins, refundAmt, user.id),
+              db.prepare("UPDATE users SET coins = coins + ?, total_spent = MAX(0, total_spent - ?), last_active_at = datetime('now') WHERE id = ?")
+                .bind(refundAmt, refundAmt, user.id),
               db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'REFUND', ?, ?, ?, ?)")
                 .bind(user.id, refundAmt, newCoins, `คืนคอยน์จากการยกเลิกออเดอร์ ${existingOrder.id}`, existingOrder.id)
             );
           }
+          // คืนสต็อกสินค้าที่เคยตัดไป
+          try {
+            const orderItems = JSON.parse(existingOrder.items_json || "[]");
+            for (const it of orderItems) {
+              const qty = Math.max(0, Math.floor(Number(it.qty) || 0));
+              if (!qty || !it.productId) continue;
+              if (it.variantCode) {
+                stmts.push(
+                  db.prepare("UPDATE product_variants SET stock = stock + ? WHERE product_id = ? AND code = ?")
+                    .bind(qty, it.productId, it.variantCode)
+                );
+              } else {
+                stmts.push(
+                  db.prepare("UPDATE products SET stock = stock + ?, updated_at = datetime('now') WHERE id = ?")
+                    .bind(qty, it.productId)
+                );
+              }
+            }
+          } catch (e) {}
         }
 
         await db.batch(stmts);
@@ -556,9 +823,26 @@ export async function onRequest(context) {
       }
 
       if (path === "/admin/members" && method === "GET") {
-        const { results: members } = await db.prepare("SELECT id, member_code, name, email, phone, coins, total_topup, total_spent, status, joined_at, last_active_at FROM users ORDER BY coins DESC LIMIT 300").all();
-        const { results: txs } = await db.prepare("SELECT * FROM coin_transactions ORDER BY id DESC LIMIT 500").all();
-        return json({ ok: true, members: members || [], transactions: txs || [] });
+        const { results: members } = await db.prepare(
+          "SELECT id, member_code, name, email, phone, coins, total_topup, total_spent, status, joined_at, last_active_at FROM users ORDER BY coins DESC LIMIT 300"
+        ).all();
+        const { results: txs } = await db.prepare(
+          `SELECT ct.*, u.member_code, u.name AS member_name
+           FROM coin_transactions ct
+           LEFT JOIN users u ON u.id = ct.user_id
+           ORDER BY ct.id DESC LIMIT 500`
+        ).all();
+        return json({ ok: true, members: members || [], transactions: txs || [], walletLogs: txs || [] });
+      }
+
+      if (path === "/admin/wallet-logs" && method === "GET") {
+        const { results: logs } = await db.prepare(
+          `SELECT ct.*, u.member_code, u.name AS member_name
+           FROM coin_transactions ct
+           LEFT JOIN users u ON u.id = ct.user_id
+           ORDER BY ct.id DESC LIMIT 500`
+        ).all();
+        return json({ ok: true, logs: logs || [], walletLogs: logs || [] });
       }
 
       if (path === "/admin/coins" && method === "POST") {
@@ -567,7 +851,7 @@ export async function onRequest(context) {
         if (!delta) return json({ ok: false, error: "จำนวนคอยน์ต้องไม่เป็น 0" }, 400);
         const user = await db.prepare("SELECT * FROM users WHERE id = ? OR member_code = ?").bind(b.memberId, b.memberId).first();
         if (!user) return json({ ok: false, error: "ไม่พบสมาชิก" }, 404);
-        const newCoins = user.coins + delta;
+        const newCoins = Number(user.coins || 0) + delta;
         if (newCoins < 0) return json({ ok: false, error: "ยอดคอยน์คงเหลือไม่พอ" }, 400);
         await db.batch([
           db.prepare("UPDATE users SET coins = ?, total_topup = total_topup + ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ?")
