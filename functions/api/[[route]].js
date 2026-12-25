@@ -261,8 +261,8 @@ export async function onRequest(context) {
       const endpoint = env.SMSKUB_API_URL || "https://console.sms-kub.com/api/v2/otp/request";
       const projectId = env.SMSKUB_PROJECT_ID || "668cc35202f3a7634f532266";
       const payload = {
-        to: phone,
-        project_id: projectId,
+        phone: phone,
+        project: projectId,
         otp: otp
       };
 
@@ -270,9 +270,7 @@ export async function onRequest(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "key": apiKey,
-          "Authorization": apiKey,
-          "X-API-Key": apiKey
+          "key": apiKey
         },
         body: JSON.stringify(payload)
       });
