@@ -14,12 +14,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#e4e4e7;--primary-soft:#f4f4f5;--accent:#10b981;--accent-deep:#059669;--sky:#7dd3fc;--gold:#fbbf24;--danger:#ef4444;--black:#09090b;--ink:#fafafa;--muted:rgba(228,228,231,0.68);--glass-border:rgba(244,244,245,0.16);--sidebar-w:290px}
+:root{
+  --primary:#e4e4e7;--primary-soft:#f4f4f5;--accent:#10b981;--accent-deep:#059669;
+  --sky:#7dd3fc;--gold:#fbbf24;--danger:#ef4444;--promo:#f43f5e;
+  --black:#09090b;--ink:#fafafa;--muted:rgba(228,228,231,0.68);
+  --glass-border:rgba(244,244,245,0.16);--sidebar-w:270px;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100dvh;width:100%;overflow:hidden;background:var(--black);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Plus Jakarta Sans','Kanit',sans-serif}
-.bg-blur{position:fixed;inset:-24px;z-index:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(16,185,129,0.22) 0%,transparent 46%),radial-gradient(circle at 82% 20%,rgba(251,191,36,0.14) 0%,transparent 42%),radial-gradient(circle at 50% 85%,rgba(16,185,129,0.10) 0%,rgba(9,9,11,0.96) 70%),#09090b}
-.wrap{position:relative;z-index:2;width:100%;height:100dvh;max-width:1400px;margin:0 auto;padding:10px;display:flex;flex-direction:column}
-.glass{background:linear-gradient(155deg,rgba(244,244,245,0.12) 0%,rgba(228,228,231,0.04) 45%,rgba(9,9,11,0.84) 100%);backdrop-filter:blur(26px) saturate(155%);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 18px 36px -14px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.18)}
+html,body{
+  height:100%;height:100dvh;width:100%;overflow:hidden;
+  background:var(--black);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Plus Jakarta Sans','Kanit',sans-serif;
+}
+.bg-blur{
+  position:fixed;inset:-24px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(16,185,129,0.22) 0%,transparent 46%),
+    radial-gradient(circle at 82% 20%,rgba(251,191,36,0.14) 0%,transparent 42%),
+    radial-gradient(circle at 50% 85%,rgba(16,185,129,0.10) 0%,rgba(9,9,11,0.96) 70%),
+    #09090b;
+}
+.wrap{
+  position:relative;z-index:2;width:100%;height:100%;height:100dvh;max-width:1400px;margin:0 auto;
+  padding-top:max(14px,calc(env(safe-area-inset-top) + 12px));
+  padding-right:max(12px,calc(env(safe-area-inset-right) + 10px));
+  padding-bottom:max(12px,calc(env(safe-area-inset-bottom) + 10px));
+  padding-left:max(12px,calc(env(safe-area-inset-left) + 10px));
+  display:flex;flex-direction:column;
+}
+.glass{
+  background:linear-gradient(155deg,rgba(244,244,245,0.12) 0%,rgba(228,228,231,0.04) 45%,rgba(9,9,11,0.84) 100%);
+  backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);
+  border:1px solid var(--glass-border);border-radius:18px;
+  box-shadow:0 18px 36px -14px rgba(0,0,0,0.75),inset 0 1px 0 rgba(255,255,255,0.18);
+}
 .login-box{width:100%;max-width:400px;margin:auto;padding:28px 22px;text-align:center}
 .brand-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
 .brand-logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--accent) 0%,#065f46 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
@@ -28,16 +56,17 @@ html,body{height:100dvh;width:100%;overflow:hidden;background:var(--black);color
 .app-layout{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .main-col{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;gap:10px}
 .locked-header{flex-shrink:0;display:flex;flex-direction:column;gap:8px}
-.content-scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:28px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap}
-.topbar-left{display:flex;align-items:center;gap:10px}
-.topbar-left h1{font-size:.94rem;font-weight:800}
+.content-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;flex-wrap:wrap;position:relative;z-index:10}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar-left h1{font-size:.94rem;font-weight:800;white-space:nowrap}
 .topbar-left span{font-size:.67rem;color:var(--muted);display:block}
 .kpi-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .kpi-card{padding:9px 11px;border-radius:14px}
 .kpi-card span{font-size:.67rem;color:var(--muted);display:block}
 .kpi-card strong{font-size:1.02rem;font-weight:800;display:block;margin-top:1px}
-.nav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-tabs::-webkit-scrollbar{display:none}
 .tab-btn{min-height:38px;padding:8px 13px;border-radius:12px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.68);color:var(--muted);font-family:inherit;font-size:.77rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .tab-btn.active{background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border-color:rgba(255,255,255,0.34)}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
@@ -48,6 +77,7 @@ html,body{height:100dvh;width:100%;overflow:hidden;background:var(--black);color
 .field{display:flex;flex-direction:column;gap:4px;position:relative}
 .field.full{grid-column:1/-1}
 .field label{font-size:.72rem;color:var(--muted)}
+.field-hint{font-size:.64rem;color:rgba(228,228,231,0.52);line-height:1.35}
 input,select,textarea{width:100%;min-height:39px;padding:8px 11px;border-radius:12px;border:1px solid rgba(244,244,245,0.18);background:rgba(9,9,11,0.65);color:#fff;font-family:inherit;font-size:.82rem;outline:none}
 textarea{min-height:66px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
@@ -60,15 +90,17 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .btn.xs{min-height:30px;padding:4px 10px;font-size:.69rem;border-radius:9px}
 .list{display:flex;flex-direction:column;gap:10px}
 .item{background:rgba(9,9,11,0.52);border:1px solid rgba(244,244,245,0.13);border-radius:15px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item.promo-item{border-color:rgba(244,63,94,0.38);background:linear-gradient(135deg,rgba(244,63,94,0.08),rgba(9,9,11,0.58))}
 .pill{font-size:.64rem;padding:2px 8px;border-radius:99px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.46);color:#d1fae5;font-weight:600;display:inline-flex;align-items:center;gap:4px}
 .pill.gold{background:rgba(251,191,36,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a}
 .pill.sky{background:rgba(125,211,252,0.16);border-color:rgba(125,211,252,0.42);color:#e0f2fe}
 .pill.red{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.45);color:#fecaca}
+.pill.promo{background:rgba(244,63,94,0.22);border-color:rgba(244,63,94,0.58);color:#fecdd3}
 .pill.muted{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.18);color:var(--primary-soft)}
 .msg{margin-top:6px;font-size:.75rem;min-height:18px;color:var(--muted)}
 .msg.ok{color:#6ee7b7}.msg.err{color:#fca5a5}
 .hidden{display:none!important}
-.member-sidebar{display:none;flex-direction:column;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto}
+.member-sidebar{display:none;flex-direction:column;min-height:0;height:100%;background:linear-gradient(170deg,rgba(24,24,27,0.97),rgba(9,9,11,0.98));border:1px solid var(--glass-border);border-radius:18px;padding:12px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(9,9,11,0.55);border:1px solid rgba(244,244,245,0.16)}
 .switch-row.closed{border-color:rgba(239,68,68,0.55);background:rgba(239,68,68,0.09)}
 .toggle-switch{position:relative;display:inline-block;width:48px;height:28px;flex-shrink:0}
@@ -80,9 +112,14 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .event-admin-card{background:rgba(9,9,11,0.56);border:1px solid rgba(244,244,245,0.16);border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .event-admin-card.primary{border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.07)}
 .event-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.status-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:8px}
-.status-tab{min-height:32px;padding:5px 12px;border-radius:99px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.6);color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.status-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:8px}
+.status-tabs::-webkit-scrollbar{display:none}
+.status-tab{min-height:32px;padding:5px 12px;border-radius:99px;border:1px solid rgba(244,244,245,0.16);background:rgba(9,9,11,0.6);color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .status-tab.active{background:#fff;color:var(--black);border-color:#fff}
+.status-tab.promo-tab.active{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border-color:rgba(255,255,255,0.35)}
+.status-tab .cnt{font-size:.64rem;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,0.12);color:inherit}
+.status-tab.active .cnt{background:rgba(9,9,11,0.16)}
+.status-tab.promo-tab.active .cnt{background:rgba(255,255,255,0.22)}
 .status-banner{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.38);color:#a7f3d0;padding:8px 12px;border-radius:12px;font-size:.74rem;margin-bottom:10px}
 .order-card{background:rgba(9,9,11,0.58);border:1px solid rgba(244,244,245,0.15);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px}
 .order-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -111,12 +148,19 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
 .member-stat-card{background:rgba(9,9,11,0.56);border:1px solid rgba(244,244,245,0.12);border-radius:12px;padding:10px}
 .member-stat-card span{font-size:.66rem;color:var(--muted);display:block}
 .member-stat-card strong{font-size:.95rem;font-weight:800;margin-top:2px;display:block}
+.price-line{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.price-strike{text-decoration:line-through;opacity:.62}
+.price-promo{color:#fda4af;font-weight:700}
+.prod-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(244,244,245,0.1);font-size:.74rem;font-weight:700;color:var(--primary-soft);margin-top:4px}
 @media(min-width:900px){
-  .app-layout{grid-template-columns:minmax(0,1fr) var(--sidebar-w)}
+  .app-layout{grid-template-columns:minmax(0,1fr) 250px}
   .kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
   .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .member-sidebar{display:flex}
+}
+@media(min-width:1180px){
+  .app-layout{grid-template-columns:minmax(0,1fr) var(--sidebar-w)}
 }
 .pwa-toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(16px);background:#18181b;border:1px solid rgba(16,185,129,0.4);color:#fafafa;padding:9px 16px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:all .2s ease;z-index:120;white-space:nowrap}
 .pwa-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -194,9 +238,17 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                   <div style="display:flex;gap:8px"><input id="pSku" placeholder="MBAR10K-BLUE-ICE" style="flex:1"><button type="button" class="btn ghost xs" id="skuPickerBtn">เลือก ▼</button></div>
                   <div class="picker-drawer" id="skuPickerDrawer"><div class="picker-grid" id="skuPickerGrid"></div></div>
                 </div>
-                <div class="field"><label>ราคาขายจริง (บาท)</label><input type="number" id="pSalePrice" placeholder="320"></div>
-                <div class="field"><label>ราคาเต็มก่อนลด (บาท)</label><input type="number" id="pOrigPrice" placeholder="350"></div>
-                <div class="field"><label>ราคาคอยน์ (เว้นว่าง = เท่าราคาขายจริง)</label><input type="number" id="pCoinPrice" placeholder="320"></div>
+                <div class="field">
+                  <label>ราคาขายจริง (บาท)</label>
+                  <input type="number" id="pOrigPrice" placeholder="350">
+                  <span class="field-hint">ราคาหลักของสินค้า (จะแสดงราคาเต็มเมื่อไม่มีโปรโมชั่น)</span>
+                </div>
+                <div class="field">
+                  <label>ราคาโปรโมชั่น (บาท)</label>
+                  <input type="number" id="pSalePrice" placeholder="เว้นว่างถ้าไม่มีโปร">
+                  <span class="field-hint">ถ้าต่ำกว่าราคาขายจริง จะแสดงราคาโปรทั้งในหมวดหลักและหมวด <b>สินค้าโปรโมชั่น</b> อัตโนมัติ</span>
+                </div>
+                <div class="field"><label>ราคาคอยน์ (เว้นว่าง = เท่าราคาที่ขายจริง)</label><input type="number" id="pCoinPrice" placeholder="320"></div>
                 <div class="field"><label>สต็อก</label><input type="number" id="pStock" min="0" value="20"></div>
                 <div class="field">
                   <label>Path รูปสินค้า</label>
@@ -205,11 +257,15 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
                 <div class="field"><label>สถานะสินค้า</label><select id="pActive"><option value="1">พร้อมส่ง (แสดงหน้าร้าน)</option><option value="0">สินค้าหมด</option></select></div>
                 <div class="field full"><label>รายละเอียด</label><input id="pDesc" placeholder="รายละเอียดสั้นๆ"></div>
               </div>
-              <button type="button" class="btn accent" id="saveProdBtn" style="margin-top:12px">บันทึกสินค้า</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button type="button" class="btn accent" id="saveProdBtn">บันทึกสินค้า</button>
+                <button type="button" class="btn warn hidden" id="clearPromoBtn">ยกเลิกโปร (กลับราคาขายจริง)</button>
+              </div>
               <div class="msg" id="prodMsg"></div>
             </div>
             <div class="glass panel">
               <div class="panel-head"><h2 id="prodListTitle">รายการสินค้า</h2><input id="prodSearch" placeholder="ค้นหาชื่อสินค้า, SKU..." style="max-width:240px;min-height:34px;font-size:.76rem"></div>
+              <div class="status-tabs" id="prodCatTabs"></div>
               <div class="list" id="prodList"></div>
             </div>
           </div>
@@ -273,7 +329,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             </div>
           </div>
 
-          <!-- TAB: SETTINGS (WITH STORE OPEN/MAINTENANCE SWITCH) -->
+          <!-- TAB: SETTINGS -->
           <div id="tab-settings" class="grid hidden">
             <div class="glass panel">
               <div class="panel-head"><h2>สวิตช์เปิด-ปิดร้าน (ป้ายปรับปรุงระบบ)</h2></div>
@@ -397,12 +453,18 @@ let allOrders = [];
 let allMembers = [];
 let allWalletLogs = [];
 let editingProdId = null;
+let activeProdCatFilter = "ALL";
 let activeOrderFilter = "ALL";
 let activeHistoryFilter = "ALL";
 let adminEvents = [{ isPrimary: true, title: "ปักตะกร้ารับค่าคอมมิชชั่น", desc: "", image: "", link: "https://idont-smoke.pages.dev" }];
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function isPromoProd(p) {
+  const regular = Number(p.price ?? 0);
+  const sale = Number(p.sale_price ?? regular);
+  return regular > 0 && sale > 0 && sale < regular;
 }
 function showAdminToast(msg) {
   const t = $("pwaToast"); if (!t) return;
@@ -532,52 +594,133 @@ $("typePickerBtn").onclick = () => { renderTypePicker(); $("typePickerDrawer").c
 $("skuPickerBtn").onclick = () => { renderSkuPicker(); $("skuPickerDrawer").classList.toggle("open"); };
 
 function resetProdForm() {
-  editingProdId = null; $("prodFormTitle").textContent = "เพิ่มสินค้าใหม่"; $("cancelEditBtn").classList.add("hidden"); $("saveProdBtn").textContent = "บันทึกสินค้า";
+  editingProdId = null; $("prodFormTitle").textContent = "เพิ่มสินค้าใหม่";
+  $("cancelEditBtn").classList.add("hidden"); $("clearPromoBtn").classList.add("hidden");
+  $("saveProdBtn").textContent = "บันทึกสินค้า";
   ["pName","pSku","pSalePrice","pOrigPrice","pCoinPrice","pImg","pDesc"].forEach(id => $(id).value = "");
   $("pStock").value = "20"; $("pCat").value = "disposable"; $("pType").value = "marbo_10k"; $("pActive").value = "1";
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
 }
 $("cancelEditBtn").onclick = resetProdForm;
 
+$("clearPromoBtn").onclick = () => {
+  const regular = Number($("pOrigPrice").value) || 0;
+  $("pSalePrice").value = "";
+  if (regular > 0) $("pCoinPrice").value = String(regular);
+  showAdminToast("ล้างราคาโปรแล้ว กด \"อัปเดตสินค้า\" เพื่อบันทึก");
+};
+
+function renderProdCatTabs() {
+  const box = $("prodCatTabs"); if (!box) return;
+  const counts = { ALL: allProds.length, PROMO: allProds.filter(isPromoProd).length };
+  CATEGORIES.forEach(c => { counts[c.key] = allProds.filter(p => (p.category || "disposable") === c.key).length; });
+
+  const tabs = [
+    { key: "ALL", label: "ทั้งหมด", count: counts.ALL },
+    { key: "PROMO", label: "สินค้าโปรโมชั่น", count: counts.PROMO, promo: true },
+    ...CATEGORIES.map(c => ({ key: c.key, label: c.label, count: counts[c.key] }))
+  ];
+  box.innerHTML = tabs.map(t => `<button type="button" class="status-tab ${t.promo ? 'promo-tab' : ''} ${activeProdCatFilter === t.key ? 'active' : ''}" onclick="setProdCatFilter('${t.key}')">${esc(t.label)} <span class="cnt">${t.count}</span></button>`).join("");
+}
+window.setProdCatFilter = key => { activeProdCatFilter = key; renderProdCatTabs(); renderProdList(); };
+
+function buildProdItemHtml(p) {
+  const st = Number(p.stock ?? 0);
+  const out = st <= 0 || p.active === 0 || p.active === false;
+  const regular = Number(p.price ?? p.sale_price ?? 0);
+  const sale = Number(p.sale_price ?? regular);
+  const promo = isPromoProd(p);
+  const cp = Number(p.coin_price || (promo ? sale : regular));
+  const catLabel = CAT_MAP[p.category || "disposable"] || (p.category || "-");
+  const discountPct = promo ? Math.round(((regular - sale) / regular) * 100) : 0;
+
+  return `<div class="item ${promo ? 'promo-item' : ''}" style="${out?'opacity:.76':''}">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+      <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0">
+        ${p.cover_image ? `<img src="${esc(p.cover_image)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : ''}
+      </div>
+      <div style="min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <b>${esc(p.name)}</b>
+          <span class="pill muted">${esc(catLabel)}</span>
+          <span class="pill sky">${esc(p.sku || '-')}</span>
+          ${promo ? `<span class="pill promo">โปร -${discountPct}%</span>` : ''}
+          ${out ? '<span class="pill red">หมด</span>' : `<span class="pill">สต็อก ${st}</span>`}
+        </div>
+        <div class="price-line">
+          ${promo
+            ? `<span class="price-promo">ราคาโปร ${sale.toLocaleString()} ฿</span><span class="price-strike">ราคาจริง ${regular.toLocaleString()} ฿</span>`
+            : `<span>ราคาขายจริง ${regular.toLocaleString()} ฿</span>`}
+          <span>• คอยน์ ${cp.toLocaleString()}</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn xs ghost" onclick="editProd('${esc(p.id)}')">แก้ไข</button>
+      <button type="button" class="btn xs danger" onclick="delProd('${esc(p.id)}')">ลบ</button>
+    </div>
+  </div>`;
+}
+
 function renderProdList() {
+  renderProdCatTabs();
   const q = ($("prodSearch").value || "").trim().toLowerCase();
-  const list = q ? allProds.filter(p => `${p.name} ${p.sku} ${p.category || ""}`.toLowerCase().includes(q)) : allProds;
-  $("prodListTitle").textContent = `รายการสินค้าทั้งหมด (${list.length})`;
-  $("prodList").innerHTML = list.map(p => {
-    const st = Number(p.stock ?? 0);
-    const out = st <= 0 || p.active === 0 || p.active === false;
-    const sp = Number(p.sale_price ?? p.price ?? 0);
-    const cp = Number(p.coin_price || sp);
-    return `<div class="item" style="${out?'opacity:.78':''}">
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
-        <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.06);overflow:hidden;flex-shrink:0">
-          ${p.cover_image ? `<img src="${esc(p.cover_image)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">` : ''}
-        </div>
-        <div style="min-width:0">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <b>${esc(p.name)}</b><span class="pill">${esc(p.sku || '-')}</span>
-            ${out ? '<span class="pill red">หมด</span>' : `<span class="pill">สต็อก ${st}</span>`}
-          </div>
-          <div style="font-size:.72rem;color:var(--muted)">ขาย ${sp.toLocaleString()} ฿ • คอยน์ ${cp.toLocaleString()}</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn xs ghost" onclick="editProd('${esc(p.id)}')">แก้ไข</button>
-        <button type="button" class="btn xs danger" onclick="delProd('${esc(p.id)}')">ลบ</button>
-      </div>
-    </div>`;
-  }).join("");
+  const list = allProds.filter(p => {
+    const cat = p.category || "disposable";
+    const matchCat = activeProdCatFilter === "ALL"
+      || (activeProdCatFilter === "PROMO" && isPromoProd(p))
+      || cat === activeProdCatFilter;
+    if (!matchCat) return false;
+    if (!q) return true;
+    return `${p.name} ${p.sku} ${cat} ${CAT_MAP[cat] || ""}`.toLowerCase().includes(q);
+  });
+
+  const filterTitle = activeProdCatFilter === "ALL"
+    ? "ทั้งหมด"
+    : activeProdCatFilter === "PROMO"
+      ? "สินค้าโปรโมชั่น"
+      : (CAT_MAP[activeProdCatFilter] || activeProdCatFilter);
+  $("prodListTitle").textContent = `รายการสินค้า • ${filterTitle} (${list.length})`;
+
+  if (!list.length) {
+    $("prodList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:22px;font-size:.82rem">ไม่พบสินค้าในหมวดนี้</div>`;
+    return;
+  }
+
+  if (activeProdCatFilter === "ALL" && !q) {
+    const sections = [];
+    CATEGORIES.forEach(c => {
+      const items = list.filter(p => (p.category || "disposable") === c.key);
+      if (!items.length) return;
+      sections.push(`<div class="prod-group-head"><span>${esc(c.label)} <small style="color:var(--muted);font-weight:500">(${esc(c.sub)})</small></span><span class="pill muted">${items.length} รายการ</span></div>`);
+      sections.push(items.map(buildProdItemHtml).join(""));
+    });
+    const knownKeys = new Set(CATEGORIES.map(c => c.key));
+    const others = list.filter(p => !knownKeys.has(p.category || "disposable"));
+    if (others.length) {
+      sections.push(`<div class="prod-group-head"><span>อื่นๆ</span><span class="pill muted">${others.length} รายการ</span></div>`);
+      sections.push(others.map(buildProdItemHtml).join(""));
+    }
+    $("prodList").innerHTML = sections.join("");
+  } else {
+    $("prodList").innerHTML = list.map(buildProdItemHtml).join("");
+  }
 }
 
 window.editProd = id => {
   const p = allProds.find(x => String(x.id) === String(id)); if (!p) return;
   editingProdId = p.id; $("prodFormTitle").textContent = `แก้ไขสินค้า: ${p.name}`;
   $("cancelEditBtn").classList.remove("hidden"); $("saveProdBtn").textContent = "อัปเดตสินค้า";
+  const regular = Number(p.price ?? p.sale_price ?? 0);
+  const sale = Number(p.sale_price ?? regular);
+  const promo = isPromoProd(p);
   $("pName").value = p.name || ""; $("pSku").value = p.sku || ""; $("pCat").value = p.category || "disposable";
-  $("pSalePrice").value = p.sale_price ?? p.price ?? ""; $("pOrigPrice").value = p.price ?? "";
-  $("pCoinPrice").value = p.coin_price || p.sale_price || p.price || "";
+  $("pOrigPrice").value = regular || "";
+  $("pSalePrice").value = promo ? sale : "";
+  $("pCoinPrice").value = p.coin_price || (promo ? sale : regular) || "";
   $("pStock").value = Number(p.stock ?? 0); $("pImg").value = p.cover_image || "";
   $("pDesc").value = p.description || ""; $("pActive").value = (Number(p.stock ?? 0) <= 0 || p.active === 0) ? "0" : "1";
+  $("clearPromoBtn").classList.toggle("hidden", !promo);
   renderCatPicker(); renderTypePicker(); renderSkuPicker(); updateImgPreview();
   document.querySelector(".content-scroll").scrollTo({ top: 0, behavior: "smooth" });
 };
@@ -589,17 +732,24 @@ window.delProd = async id => {
 };
 
 $("saveProdBtn").onclick = async () => {
-  const salePrice = Number($("pSalePrice").value) || 0;
-  const origPrice = Number($("pOrigPrice").value) || salePrice;
-  const coinPrice = Number($("pCoinPrice").value) || salePrice;
+  const regularPrice = Number($("pOrigPrice").value) || 0;
+  const rawPromo = $("pSalePrice").value.trim();
+  const promoPrice = rawPromo === "" ? regularPrice : (Number(rawPromo) || 0);
+  const effectiveSalePrice = (regularPrice > 0 && promoPrice > 0 && promoPrice < regularPrice) ? promoPrice : regularPrice;
+  const finalRegularPrice = regularPrice > 0 ? regularPrice : effectiveSalePrice;
+  const coinPrice = Number($("pCoinPrice").value) || effectiveSalePrice;
   const stock = $("pActive").value === "0" ? 0 : Math.max(0, Math.floor(Number($("pStock").value) || 0));
+
   const body = {
     ...(editingProdId ? { id: editingProdId } : {}),
     name: $("pName").value.trim(),
     sku: $("pSku").value.trim().toUpperCase(),
     cat: $("pCat").value,
     category: $("pCat").value,
-    salePrice, price: origPrice, coinPrice, stock,
+    salePrice: effectiveSalePrice,
+    price: finalRegularPrice,
+    coinPrice,
+    stock,
     img: $("pImg").value.trim(),
     desc: $("pDesc").value.trim(),
     active: true
