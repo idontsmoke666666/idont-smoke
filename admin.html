@@ -429,7 +429,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               </div>
               <div id="eventsManagerList"></div>
             </div>
-<!-- เพิ่มอัพเดททดสอบแจ้งเตือน ######
+
             <div class="glass panel">
               <div class="panel-head"><h2>ระบบแจ้งเตือน by devdek developer team</h2></div>
               <div id="adminPushStatusText" style="font-size:.78rem;color:var(--muted);margin-bottom:10px">กำลังตรวจสอบสถานะระบบแจ้งเตือน...</div>
@@ -439,7 +439,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
               </div>
               <div class="msg" id="adminPushMsg"></div>
             </div>
-<!-- ########################
+
             <div class="glass panel">
               <div class="panel-head"><h2>ตั้งค่าร้านและการรับเงิน (ใช้ตรวจบัญชี Slip2Go ด้วย)</h2></div>
               <div class="form-grid">
@@ -1313,7 +1313,10 @@ async function boot() {
     $("stBankAccName").value = s.bankAccountName || "";
     $("stPaypal").value = s.paypalEmail || "";
   } catch (e) {}
+
+  refreshAdminPushStatus();
 }
+
 function urlBase64ToUint8Array(base64String) {
   const clean = String(base64String || "").trim().replace(/-/g, "+").replace(/_/g, "/");
   const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
