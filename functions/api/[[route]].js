@@ -811,10 +811,21 @@ export async function onRequest(context) {
         summaryParts.push(`${prod.name} (${variantLabel}) x${qty}`);
       }
 
-      const discount = (discountMinQty > 0 && discountAmount > 0 && totalQty >= discountMinQty)
-        ? Math.min(subtotal, discountAmount)
+      const discountBundles = (discountMinQty > 0 && discountAmount > 0)
+        ? Math.floor(totalQty / discountMinQty)
         : 0;
-      const total = Math.max(0, subtotal - discount);
+      const discount = Math.min(subtotal, discountBundles * discountAmount);
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const shipMode = String(settings.shipMode || "included").toLowerCase();
+      const baseShipFee = Math.max(0, Number(settings.shipFee) || 0);
+      const freeShipMin = Math.max(0, Number(settings.freeShipMin) || 0);
+      const shipFee = shipMode === "separate"
+        ? (freeShipMin > 0 && afterDiscount >= freeShipMin ? 0 : baseShipFee)
+        : 0;
+      const total = Math.max(0, afterDiscount + shipFee);
+      const discountNote = discount > 0
+        ? `ลดซื้อครบทุก ${discountMinQty} ชิ้น x${discountBundles} (-${discount} คอยน์)`
+        : "";
 
       const deduct = await db.prepare(
         "UPDATE users SET coins = coins - ?, total_spent = total_spent + ?, last_active_at = datetime('now') WHERE id = ? AND coins >= ?"
@@ -832,12 +843,12 @@ export async function onRequest(context) {
 
       const stmts = [
         db.prepare(
-          "INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, subtotal, ship_fee, discount, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 'PENDING')"
+          "INSERT INTO orders (id, user_id, member_code, customer_name, phone, address, items_json, items_summary, subtotal, ship_fee, discount, total, paid_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING')"
         ).bind(
           orderId, user.id, user.member_code, custName, custPhone, custAddr,
           JSON.stringify(verifiedItems), summaryParts.join(", "),
-          subtotal, discount, total,
-          discount > 0 ? `ชำระด้วยคอยน์ ${total} (ลดค่าส่ง -${discount} คอยน์)` : `ชำระด้วยคอยน์ ${total}`
+          subtotal, shipFee, discount, total,
+          discount > 0 ? `ชำระด้วยคอยน์ ${total} (${discountNote})` : `ชำระด้วยคอยน์ ${total}`
         ),
         db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'SPEND', ?, ?, ?, ?)")
           .bind(user.id, -total, newCoins, `สั่งซื้อออเดอร์ ${orderId}`, orderId)
@@ -864,14 +875,26 @@ export async function onRequest(context) {
         fields: [
           { name: "ลูกค้า", value: `${custName} (${user.member_code || "-"})`, inline: true },
           { name: "เบอร์โทร", value: custPhone || "-", inline: true },
-          { name: "ยอดสุทธิ", value: `${total.toLocaleString()} คอยน์${discount > 0 ? ` (ลดค่าส่ง -${discount})` : ""}`, inline: true },
+          { name: "ยอดสุทธิ", value: `${total.toLocaleString()} คอยน์${discount > 0 ? ` (${discountNote})` : ""}`, inline: true },
           { name: "รายการสินค้า", value: summaryParts.join("\n"), inline: false },
           { name: "ที่อยู่จัดส่ง", value: custAddr || "-", inline: false }
         ],
         timestamp: new Date().toISOString()
       });
 
-      return json({ ok: true, orderId, coins: newCoins, subtotal, discount, total });
+      return json({
+        ok: true,
+        orderId,
+        coins: newCoins,
+        totalQty,
+        subtotal,
+        shipFee,
+        discountMinQty,
+        discountAmount,
+        discountBundles,
+        discount,
+        total
+      });
     }
 
     if (path === "/wallet/topup" && method === "POST") {
@@ -1194,10 +1217,25 @@ export async function onRequest(context) {
 
       if (path === "/admin/settings" && method === "POST") {
         const b = await request.json();
-        const stmts = Object.entries(b).map(([k, v]) =>
-          db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')")
-            .bind(k, String(v))
-        );
+        const nonNegativeKeys = new Set([
+          "shipFee",
+          "freeShipMin",
+          "wholesaleMinQty",
+          "shipDiscountMinQty",
+          "shipDiscountAmount"
+        ]);
+        const stmts = Object.entries(b || {}).map(([k, v]) => {
+          const cleanKey = String(k || "").trim();
+          if (!cleanKey) return null;
+          let storeVal = v === null || v === undefined ? "" : String(v);
+          if (nonNegativeKeys.has(cleanKey)) {
+            const n = Math.max(0, Math.floor(Number(v) || 0));
+            storeVal = String(cleanKey === "wholesaleMinQty" ? Math.max(1, n) : n);
+          }
+          return db.prepare(
+            "INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=datetime('now')"
+          ).bind(cleanKey, storeVal);
+        }).filter(Boolean);
         if (stmts.length) await db.batch(stmts);
         return json({ ok: true });
       }
