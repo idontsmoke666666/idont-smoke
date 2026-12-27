@@ -748,7 +748,7 @@
   .f-tag-new { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; background: #fef3c7; color: #b45309; }
   .f-tag-out { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--danger-bg); color: var(--danger); }
 
-  .toast { position: fixed; bottom: calc(146px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(30, 25, 44, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); z-index: 150; white-space: nowrap; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.14); }
+  .toast { position: fixed; top: calc(76px + env(safe-area-inset-top)); bottom: auto; left: 50%; transform: translateX(-50%) translateY(-16px); max-width: calc(100vw - 32px); background: rgba(30, 25, 44, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1); z-index: 150; white-space: normal; overflow-wrap: anywhere; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.14); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .copy-btn { background: var(--primary); color: #fff; border: none; border-radius: 11px; padding: 8px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
   .hidden { display: none !important; }
@@ -1598,6 +1598,8 @@
     font-family: inherit;
   }
   .slip-drop.drag-over { border-style: solid; background: var(--primary-soft); }
+  .slip-drop { overflow: hidden; }
+  #slipFileLabel { overflow-wrap: anywhere; word-break: break-word; padding: 0 4px; }
   .slip-drop.has-file { border-color: var(--success); }
   .slip-preview-img { margin: 8px auto 0; object-fit: contain; }
   .slip-meta-row { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
@@ -3685,7 +3687,14 @@ function pickSetting(sources, keys) {
 }
 
 function getPaymentSettings() {
-  const sources = [STORE_SETTINGS, SITE_CFG.payment, SITE_CFG];
+  const fbRaw = SITE_CFG.fallbackBank && typeof SITE_CFG.fallbackBank === "object" ? SITE_CFG.fallbackBank : null;
+  const fbSafe = fbRaw ? {
+    bankName: fbRaw.bankName,
+    bankAccount: fbRaw.bankAccount,
+    bankAccountName: fbRaw.bankAccountName,
+    paypalEmail: fbRaw.paypalEmail && !/\.example$/i.test(String(fbRaw.paypalEmail).trim()) ? fbRaw.paypalEmail : ""
+  } : null;
+  const sources = [STORE_SETTINGS, SITE_CFG.payment, SITE_CFG, fbSafe];
   return {
     promptpayId: pickSetting(sources, ["promptpayId", "promptpay_id", "promptpay", "ppId", "pp_id"]),
     ewalletId: pickSetting(sources, [
@@ -4345,7 +4354,12 @@ async function confirmTopup() {
     } else if (!res.ok || !data || !data.ok) {
       showToast((data && (data.error || data.message)) || `เติมเงินไม่สำเร็จ (HTTP ${res.status})`);
     } else {
-      showToast(data.message || `เติมเงินสำเร็จ +${Number(data.credited || topupAmount).toLocaleString()} คอยน์`);
+      const added = Number(data.credited ?? data.addedCoins ?? topupAmount);
+      if (typeof data.coins === "number" && currentUser) {
+        currentUser.coins = data.coins;
+        syncUI();
+      }
+      showToast(data.message || `เติมเงินสำเร็จ +${added.toLocaleString()} คอยน์`);
       closePayChannel();
       await loadBootstrap(false);
     }
@@ -4383,7 +4397,7 @@ function openCartFromNav() { renderCart(); openModal("cartModal"); }
 function openLoginModal() { openModal("loginModal"); }
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2200); }
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); const dur = String(msg || "").length > 28 ? 3600 : 2400; window._tt = setTimeout(() => t.classList.remove("show"), dur); }
 function copyText(txt) {
   const str = String(txt ?? "");
   if (!str) return showToast("ไม่มีข้อมูลให้คัดลอก");
