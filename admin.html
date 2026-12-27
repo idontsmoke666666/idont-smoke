@@ -441,16 +441,87 @@ input:focus,select:focus,textarea:focus{border-color:rgba(16,185,129,0.65)}
             </div>
 
             <div class="glass panel">
-              <div class="panel-head"><h2>ตั้งค่าร้านและการรับเงิน (ใช้ตรวจบัญชี Slip2Go ด้วย)</h2></div>
+              <div class="panel-head"><h2>โปรโมชั่นส่วนลดกลางทั้งร้าน (นับรวมทั้งตะกร้า)</h2></div>
               <div class="form-grid">
-                <div class="field"><label>ค่าส่งเริ่มต้น (บาท)</label><input type="number" id="stShipFee"></div>
-                <div class="field"><label>ยอดส่งฟรี (บาท)</label><input type="number" id="stFreeShipMin"></div>
-                <div class="field"><label>ขั้นต่ำเริ่มต้นหมวดตัวแทน (ชิ้น)</label><input type="text" inputmode="numeric" pattern="[0-9]*" id="stWholesaleMinQty" value="10" placeholder="10"></div>
+                <div class="field">
+                  <label>จำนวนชิ้นต่อรอบ (ใส่ 0 เพื่อปิดส่วนลด)</label>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="stDiscountMinQty" value="0" placeholder="3">
+                  <span class="field-hint">นับจำนวนชิ้นรวมทุกสินค้าในตะกร้า เช่น ตั้ง 3 ซื้อ 6 ชิ้นจะได้ส่วนลด 2 รอบ</span>
+                </div>
+                <div class="field">
+                  <label>ส่วนลดต่อรอบ (คอยน์/บาท)</label>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="stDiscountAmount" value="0" placeholder="20">
+                  <span class="field-hint">ทวีคูณทุกๆ รอบ เช่น 3 ชิ้น ลด 20 / 6 ชิ้น ลด 40 / 9 ชิ้น ลด 60</span>
+                </div>
+                <div class="field">
+                  <label>รูปแบบค่าจัดส่ง</label>
+                  <select id="stShipMode">
+                    <option value="included">รวมค่าส่งในราคาสินค้าแล้ว (ไม่บวกเพิ่ม)</option>
+                    <option value="separate">คิดค่าส่งแยกตามค่าด้านล่าง</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>ป้ายกำกับค่าส่งหน้าร้าน</label>
+                  <input id="stShipIncludedLabel" placeholder="รวมค่าส่งแล้ว">
+                </div>
+                <div class="field"><label>ค่าส่งเริ่มต้น (ใช้เมื่อแยกค่าส่ง)</label><input type="number" id="stShipFee" min="0"></div>
+                <div class="field"><label>ยอดส่งฟรี (ใช้เมื่อแยกค่าส่ง)</label><input type="number" id="stFreeShipMin" min="0"></div>
+                <div class="field">
+                  <label>ขั้นต่ำเริ่มต้นหมวดตัวแทน (ชิ้น)</label>
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" id="stWholesaleMinQty" value="10" placeholder="10">
+                </div>
+                <div class="field">
+                  <label>ตัวอย่างคำนวณสด</label>
+                  <div id="discountPreviewBox" class="field-hint" style="padding:10px 12px;border-radius:10px;border:1px solid var(--border);color:#6ee7b7"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass panel">
+              <div class="panel-head"><h2>ตั้งค่าแบรนด์ หน้าเว็บ PWA &amp; แบนเนอร์สไลด์</h2></div>
+              <div class="form-grid">
+                <div class="field"><label>ชื่อร้าน</label><input id="stBrandName" placeholder="Idont Smoke"></div>
+                <div class="field"><label>คำโปรยใต้ชื่อร้าน</label><input id="stBrandSub" placeholder="Vape Store"></div>
+                <div class="field"><label>Path โลโก้ร้าน</label><input id="stLogoUrl" placeholder="img/logo.png"></div>
+                <div class="field"><label>หน่วยเงิน/คอยน์</label><input id="stCoinUnit" placeholder="คอยน์"></div>
+                <div class="field"><label>ข้อความอัตราคอยน์</label><input id="stCoinRateText" placeholder="1 คอยน์ = 1 บาท"></div>
+                <div class="field"><label>ปุ่มลัดยอดเติมคอยน์ (คั่นด้วย ,)</label><input id="stTopupPresets" placeholder="100,300,500"></div>
+                <div class="field"><label>ข้อความสถานะเปิดร้าน</label><input id="stOpenText" placeholder="เปิดทำการปกติ"></div>
+                <div class="field"><label>ข้อความสถานะปิดร้าน</label><input id="stClosedText" placeholder="อัพเดทระบบชั่วคราว"></div>
+                <div class="field"><label>หัวข้อป้ายปรับปรุง</label><input id="stMaintTitle" placeholder="ปรับปรุงอัพเดทระบบ"></div>
+                <div class="field"><label>ข้อความติดต่อตอนปิดร้าน</label><input id="stMaintSub" placeholder="หากต้องการสั่งสินค้าเร่งด่วน..."></div>
+                <div class="field"><label>ชื่อปุ่มติดต่อตอนปิดร้าน</label><input id="stMaintContactLabel" placeholder="ติดต่อพ่อค้า"></div>
+                <div class="field"><label>ลิงก์ติดต่อตอนปิดร้าน</label><input id="stMaintContactUrl" placeholder="https://line.me/..."></div>
+                <div class="field"><label>การ์ดติดตั้งแอป (PWA)</label><select id="stPwaEnabled"><option value="true">เปิดแสดง</option><option value="false">ปิดแสดง</option></select></div>
+                <div class="field"><label>หัวข้อการ์ดติดตั้งแอป</label><input id="stPwaTitle" placeholder="ติดตั้งแอป Idont Smoke"></div>
+                <div class="field"><label>ข้อความย่อยการ์ด PWA</label><input id="stPwaSub" placeholder="IOS | Android"></div>
+                <div class="field"><label>ข้อความปุ่มการ์ด PWA</label><input id="stPwaBtnText" placeholder="ติดตั้ง"></div>
+                <div class="field full"><label>รายชื่อขนส่ง (คั่นด้วย ,)</label><input id="stCouriers" placeholder="Flash Express,Kerry Express,J&T Express,SPX Express,ไปรษณีย์ไทย EMS,LINE MAN / Grab"></div>
+                <div class="field full">
+                  <label>รายการแบนเนอร์หน้าแรก (JSON array)</label>
+                  <textarea id="stHeroSlidesJson" rows="4" placeholder='[{"image":"https://...","alt":"Banner","action":"event"}]'></textarea>
+                  <span class="field-hint">action รองรับ: <code>event</code>, <code>pwa</code>, <code>wallet</code>, <code>orders</code>, <code>account</code>, <code>cat:promo</code> หรือ <code>url</code> (ใส่ฟิลด์ <code>"url"</code> เพิ่ม)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass panel">
+              <div class="panel-head"><h2>ช่องทางการรับเงิน &amp; ตรวจบัญชี Slip2Go</h2></div>
+              <div class="form-grid">
                 <div class="field"><label>เลขพร้อมเพย์ (เบอร์โทร/เลขบัตร ปปช.)</label><input id="stPromptpay" placeholder="0891234567"></div>
+                <div class="field"><label>ชื่อบัญชีพร้อมเพย์</label><input id="stPromptpayName" placeholder="Idont Smoke Shop"></div>
+                <div class="field full"><label>URL รูป QR พร้อมเพย์ (สำรอง)</label><input id="stPromptpayQrUrl" placeholder="https://..."></div>
+                <div class="field"><label>E-Wallet ID (15 หลัก / เบอร์)</label><input id="stEwalletId" placeholder=""></div>
+                <div class="field"><label>ชื่อบัญชี E-Wallet</label><input id="stEwalletName" placeholder=""></div>
+                <div class="field full"><label>URL รูป QR E-Wallet (สำรอง)</label><input id="stEwalletQrUrl" placeholder="https://..."></div>
                 <div class="field"><label>ชื่อธนาคาร</label><input id="stBankName" placeholder="ธนาคารไทยพาณิชย์ (SCB)"></div>
                 <div class="field"><label>เลขบัญชี</label><input id="stBankAccount" placeholder="444-0-67899-6"></div>
-                <div class="field"><label>ชื่อบัญชี</label><input id="stBankAccName" placeholder="Idont Smoke Shop"></div>
-                <div class="field full"><label>อีเมล PayPal</label><input id="stPaypal" placeholder="อีเมลรับเงิน PayPal (ถ้ามี)"></div>
+                <div class="field"><label>ชื่อบัญชีธนาคาร</label><input id="stBankAccName" placeholder="Idont Smoke Shop"></div>
+                <div class="field"><label>อีเมล PayPal</label><input id="stPaypal" placeholder="pay@example.com"></div>
+                <div class="field"><label>เปิดช่องทาง QR</label><select id="stEnableQr"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
+                <div class="field"><label>เปิดช่องทางธนาคาร</label><select id="stEnableBank"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
+                <div class="field"><label>เปิดช่องทาง TrueMoney</label><select id="stEnableTruemoney"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
+                <div class="field"><label>เปิดช่องทาง PayPal</label><select id="stEnablePaypal"><option value="true">เปิด</option><option value="false">ปิด</option></select></div>
               </div>
               <button type="button" class="btn accent" id="saveSettingsBtn" style="margin-top:12px">บันทึกตั้งค่าทั้งหมด</button>
               <div class="msg" id="settingsMsg"></div>
@@ -652,7 +723,7 @@ const FLAVOR_PRESETS = {
   }));
 });
 let defaultWholesaleMinQty = 10;
-const COURIER_LIST = ["Flash Express", "Kerry Express", "J&T Express", "SPX Express", "ไปรษณีย์ไทย EMS", "LINE MAN / Grab"];
+let COURIER_LIST = ["Flash Express", "Kerry Express", "J&T Express", "SPX Express", "ไปรษณีย์ไทย EMS", "LINE MAN / Grab"];
 const ORDER_STATUS_LABEL = {
   PENDING: "รอตรวจสอบ", PENDING_VERIFY: "รอตรวจสอบ", TO_SHIP: "รอจัดส่ง",
   SHIPPING: "กำลังจัดส่ง", SHIPPED: "สำเร็จ", COMPLETED: "สำเร็จ", CANCELLED: "ยกเลิก (คืนคอยน์แล้ว)"
@@ -851,6 +922,28 @@ $("pMinQty").onkeydown = blockNonDigitKey;
 $("pMinQty").oninput = e => { e.target.value = e.target.value.replace(/\D+/g, ""); };
 $("stWholesaleMinQty").onkeydown = blockNonDigitKey;
 $("stWholesaleMinQty").oninput = e => { e.target.value = e.target.value.replace(/\D+/g, ""); };
+function updateDiscountPreview() {
+  const n = Math.max(0, Math.floor(Number(($("stDiscountMinQty")?.value || "").replace(/\D+/g, "")) || 0));
+  const d = Math.max(0, Math.floor(Number(($("stDiscountAmount")?.value || "").replace(/\D+/g, "")) || 0));
+  const box = $("discountPreviewBox");
+  if (!box) return;
+  if (n <= 0 || d <= 0) {
+    box.style.color = "var(--muted)";
+    box.textContent = "ปิดใช้งานส่วนลดทั้งร้านอยู่";
+    return;
+  }
+  box.style.color = "#6ee7b7";
+  box.textContent = `ซื้อ ${n} ชิ้น ลด ${d} • ซื้อ ${n * 2} ชิ้น ลด ${d * 2} • ซื้อ ${n * 3} ชิ้น ลด ${d * 3}`;
+}
+["stDiscountMinQty", "stDiscountAmount"].forEach(id => {
+  const el = $(id);
+  if (!el) return;
+  el.onkeydown = blockNonDigitKey;
+  el.oninput = e => {
+    e.target.value = e.target.value.replace(/\D+/g, "");
+    updateDiscountPreview();
+  };
+});
 window.selectCategory = key => {
   $("pCat").value = key;
   $("pType").value = (PRODUCT_TYPES[key]?.[0]?.key) || "";
@@ -1051,6 +1144,7 @@ $("saveProdBtn").onclick = async () => {
     ...(editingProdId ? { id: editingProdId } : {}),
     name: $("pName").value.trim(),
     sku: $("pSku").value.trim().toUpperCase(),
+    type: $("pType").value || typeObj?.key || "",
     modelCode: typeObj?.modelCode || "",
     subTag: typeObj?.subTag || "",
     cat: $("pCat").value,
@@ -1060,6 +1154,7 @@ $("saveProdBtn").onclick = async () => {
     coinPrice,
     stock,
     minQty,
+    shipFee: 0,
     img: $("pImg").value.trim(),
     desc: $("pDesc").value.trim(),
     active: true
@@ -1206,6 +1301,17 @@ $("applyCoinBtn").onclick = async () => {
 };
 
 $("saveSettingsBtn").onclick = async () => {
+  const rawHero = $("stHeroSlidesJson").value.trim();
+  if (rawHero) {
+    try {
+      const parsed = JSON.parse(rawHero);
+      if (!Array.isArray(parsed)) throw new Error("not array");
+    } catch (_) {
+      $("settingsMsg").textContent = "รูปแบบ JSON ของแบนเนอร์สไลด์ไม่ถูกต้อง";
+      $("settingsMsg").className = "msg err";
+      return;
+    }
+  }
   const eventsPayload = JSON.stringify({
     __ids_events: true,
     enabled: $("stEventsEnabled").checked,
@@ -1217,25 +1323,68 @@ $("saveSettingsBtn").onclick = async () => {
       ...(i === 0 || ev.isPrimary ? { link: String(ev.link || "").trim() } : {})
     }))
   });
+  const discMin = Math.max(0, Math.floor(Number($("stDiscountMinQty").value.replace(/\D+/g, "")) || 0));
+  const discAmt = Math.max(0, Math.floor(Number($("stDiscountAmount").value.replace(/\D+/g, "")) || 0));
+  const wsMin = Math.max(1, Math.floor(Number($("stWholesaleMinQty").value.replace(/\D+/g, "")) || 10));
+  const couriersRaw = $("stCouriers").value.trim();
+  if (couriersRaw) {
+    COURIER_LIST = couriersRaw.split(",").map(s => s.trim()).filter(Boolean);
+  }
   const res = await apiFetch("/settings", {
     method: "POST",
     body: JSON.stringify({
       storeOpen: $("stStoreOpen").checked,
+      storeOpenText: $("stOpenText").value.trim(),
+      storeClosedText: $("stClosedText").value.trim(),
+      maintenanceTitle: $("stMaintTitle").value.trim(),
       maintenanceMessage: $("stMaintMsg").value.trim(),
+      maintenanceSubtext: $("stMaintSub").value.trim(),
+      maintenanceContactLabel: $("stMaintContactLabel").value.trim(),
+      maintenanceContactUrl: $("stMaintContactUrl").value.trim(),
       announcement: eventsPayload,
-      shipFee: Number($("stShipFee").value) || 0,
-      freeShipMin: Number($("stFreeShipMin").value) || 0,
-      wholesaleMinQty: Math.max(1, Math.floor(Number($("stWholesaleMinQty").value.replace(/\D+/g, "")) || 10)),
+      brandName: $("stBrandName").value.trim(),
+      brandSubtitle: $("stBrandSub").value.trim(),
+      logoUrl: $("stLogoUrl").value.trim(),
+      coinUnitLabel: $("stCoinUnit").value.trim() || "คอยน์",
+      coinRateText: $("stCoinRateText").value.trim() || "1 คอยน์ = 1 บาท",
+      topupPresets: $("stTopupPresets").value.trim() || "100,300,500",
+      pwaEnabled: $("stPwaEnabled").value === "true",
+      pwaTitle: $("stPwaTitle").value.trim(),
+      pwaSubtitle: $("stPwaSub").value.trim(),
+      pwaButtonText: $("stPwaBtnText").value.trim(),
+      couriers: couriersRaw,
+      heroSlidesJson: rawHero,
+      shipMode: $("stShipMode").value,
+      shipIncludedLabel: $("stShipIncludedLabel").value.trim() || "รวมค่าส่งแล้ว",
+      shipFee: Math.max(0, Math.floor(Number($("stShipFee").value) || 0)),
+      freeShipMin: Math.max(0, Math.floor(Number($("stFreeShipMin").value) || 0)),
+      wholesaleMinQty: wsMin,
+      shipDiscountMinQty: discMin,
+      shipDiscountAmount: discAmt,
       promptpayId: $("stPromptpay").value.trim(),
+      promptpayName: $("stPromptpayName").value.trim(),
+      promptpayQrUrl: $("stPromptpayQrUrl").value.trim(),
+      ewalletId: $("stEwalletId").value.trim(),
+      ewalletName: $("stEwalletName").value.trim(),
+      ewalletQrUrl: $("stEwalletQrUrl").value.trim(),
       bankName: $("stBankName").value.trim(),
       bankAccount: $("stBankAccount").value.trim(),
       bankAccountName: $("stBankAccName").value.trim(),
-      paypalEmail: $("stPaypal").value.trim()
+      paypalEmail: $("stPaypal").value.trim(),
+      enableQr: $("stEnableQr").value === "true",
+      enableBank: $("stEnableBank").value === "true",
+      enableTruemoney: $("stEnableTruemoney").value === "true",
+      enablePaypal: $("stEnablePaypal").value === "true"
     })
   });
   $("settingsMsg").textContent = res.ok ? "บันทึกการตั้งค่าเรียบร้อย" : "บันทึกไม่สำเร็จ";
   $("settingsMsg").className = res.ok ? "msg ok" : "msg err";
-  syncStoreSwitchUI();
+  if (res.ok) {
+    defaultWholesaleMinQty = wsMin;
+    updateDiscountPreview();
+    syncStoreSwitchUI();
+    renderOrderList();
+  }
 };
 
 $("loginBtn").onclick = async () => {
@@ -1300,18 +1449,54 @@ async function boot() {
     const cfg = await (await fetch(`/api/config?_t=${Date.now()}`, { cache: "no-store" })).json();
     const s = cfg.settings || {};
     $("stStoreOpen").checked = s.storeOpen !== false;
+    $("stOpenText").value = s.storeOpenText || "เปิดทำการปกติ";
+    $("stClosedText").value = s.storeClosedText || "อัพเดทระบบชั่วคราว";
+    $("stMaintTitle").value = s.maintenanceTitle || "ปรับปรุงอัพเดทระบบ";
     $("stMaintMsg").value = s.maintenanceMessage || "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก";
+    $("stMaintSub").value = s.maintenanceSubtext || "หากต้องการสั่งสินค้าเร่งด่วน\nสามารถติดต่อพ่อค้าโดยตรง";
+    $("stMaintContactLabel").value = s.maintenanceContactLabel || "ติดต่อพ่อค้า";
+    $("stMaintContactUrl").value = s.maintenanceContactUrl || "";
     syncStoreSwitchUI();
     loadEventsFromAnnouncement(s.announcement || "");
-    $("stShipFee").value = s.shipFee ?? 40;
-    $("stFreeShipMin").value = s.freeShipMin ?? 800;
+    $("stBrandName").value = s.brandName || "Idont Smoke";
+    $("stBrandSub").value = s.brandSubtitle || "Vape Store";
+    $("stLogoUrl").value = s.logoUrl || "img/logo.png";
+    $("stCoinUnit").value = s.coinUnitLabel || "คอยน์";
+    $("stCoinRateText").value = s.coinRateText || "1 คอยน์ = 1 บาท";
+    $("stTopupPresets").value = s.topupPresets || "100,300,500";
+    $("stPwaEnabled").value = s.pwaEnabled === false ? "false" : "true";
+    $("stPwaTitle").value = s.pwaTitle || "ติดตั้งแอป Idont Smoke";
+    $("stPwaSub").value = s.pwaSubtitle || "IOS | Android";
+    $("stPwaBtnText").value = s.pwaButtonText || "ติดตั้ง";
+    if (s.couriers) {
+      $("stCouriers").value = s.couriers;
+      COURIER_LIST = String(s.couriers).split(",").map(x => x.trim()).filter(Boolean);
+      renderOrderList();
+    }
+    $("stHeroSlidesJson").value = s.heroSlidesJson || "";
+    $("stShipMode").value = s.shipMode === "separate" ? "separate" : "included";
+    $("stShipIncludedLabel").value = s.shipIncludedLabel || "รวมค่าส่งแล้ว";
+    $("stShipFee").value = s.shipFee ?? 0;
+    $("stFreeShipMin").value = s.freeShipMin ?? 0;
     defaultWholesaleMinQty = Math.max(1, Math.floor(Number(s.wholesaleMinQty) || 10));
     $("stWholesaleMinQty").value = String(defaultWholesaleMinQty);
+    $("stDiscountMinQty").value = String(Math.max(0, Math.floor(Number(s.shipDiscountMinQty) || 0)));
+    $("stDiscountAmount").value = String(Math.max(0, Math.floor(Number(s.shipDiscountAmount) || 0)));
+    updateDiscountPreview();
     $("stPromptpay").value = s.promptpayId || "";
+    $("stPromptpayName").value = s.promptpayName || "";
+    $("stPromptpayQrUrl").value = s.promptpayQrUrl || "";
+    $("stEwalletId").value = s.ewalletId || "";
+    $("stEwalletName").value = s.ewalletName || "";
+    $("stEwalletQrUrl").value = s.ewalletQrUrl || "";
     $("stBankName").value = s.bankName || "";
     $("stBankAccount").value = s.bankAccount || "";
     $("stBankAccName").value = s.bankAccountName || "";
     $("stPaypal").value = s.paypalEmail || "";
+    $("stEnableQr").value = s.enableQr === false ? "false" : "true";
+    $("stEnableBank").value = s.enableBank === false ? "false" : "true";
+    $("stEnableTruemoney").value = s.enableTruemoney === false ? "false" : "true";
+    $("stEnablePaypal").value = s.enablePaypal === false ? "false" : "true";
   } catch (e) {}
 
   refreshAdminPushStatus();
