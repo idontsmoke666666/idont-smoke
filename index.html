@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script>
   (function () {
     const saved = localStorage.getItem("ids_theme") || "light";
@@ -1488,6 +1489,158 @@
   .bnav-btn.active::after {
     background: linear-gradient(90deg, #b894f6, #d4af37);
   }
+
+  .sr-file-input {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pay-slide-wrap.open { max-height: 1400px; }
+  .pay-sub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .pay-sub-tab {
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pay-sub-tab.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .qr-img-wrap {
+    background: #ffffff;
+    border: 1px solid rgba(58, 52, 68, 0.16);
+    border-radius: 14px;
+    padding: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 196px;
+    min-height: 196px;
+  }
+  .qr-img { width: 180px; height: 180px; display: block; object-fit: contain; }
+  .qr-status-msg {
+    font-size: 11.5px;
+    color: var(--danger);
+    max-width: 210px;
+    line-height: 1.45;
+  }
+  .qr-info-line {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    word-break: break-word;
+  }
+  .qr-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .bank-box {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .bank-acc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 2px 0;
+  }
+  .bank-acc-no {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    font-variant-numeric: tabular-nums;
+    user-select: all;
+    color: var(--text);
+  }
+  .pay-warn-box {
+    background: var(--danger-bg);
+    border: 1px solid rgba(225, 29, 72, 0.28);
+    color: var(--danger);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .btn-mini-ghost {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .slip-drop.drag-over { border-style: solid; background: var(--primary-soft); }
+  .slip-drop.has-file { border-color: var(--success); }
+  .slip-preview-img { margin: 8px auto 0; object-fit: contain; }
+  .slip-meta-row { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  .slip-clear-btn {
+    border: none;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .p-card {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    contain: layout style;
+  }
+  html[data-theme="dark"] .p-card {
+    background: rgba(30, 26, 38, 0.86);
+  }
+  .theme-mini-btn,
+  .wallet-pill,
+  .cart-btn,
+  .p-sub-badge,
+  .p-stock-mini,
+  .ws-ribbon,
+  .f-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @keyframes flameBreath {
+    0%, 100% { opacity: 0.78; }
+    50% { opacity: 1; }
+  }
+  .event-backdrop:not(.open) .flake-wrap,
+  .event-backdrop:not(.open) .flake-inner,
+  .event-backdrop:not(.open) .wave-layer-1,
+  .event-backdrop:not(.open) .wave-layer-2 {
+    animation-play-state: paused;
+  }
 </style>
 </head>
 <body>
@@ -1591,11 +1744,15 @@
 
           <div class="pay-slide-wrap" id="paySlideWrap">
             <div class="pay-detail-card" id="payDetailContent"></div>
-            <div class="slip-drop" id="slipDropZone" onclick="document.getElementById('slipFileInput').click()">
-              <input type="file" id="slipFileInput" accept="image/*" style="display:none" onchange="handleSlipSelected(event)">
+            <input type="file" id="slipFileInput" class="sr-file-input" accept="image/*" onchange="handleSlipSelected(event)">
+            <div class="slip-drop" id="slipDropZone" role="button" tabindex="0" onclick="triggerSlipPicker(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();triggerSlipPicker(event);}">
               <div style="font-size:12.5px;font-weight:800;color:var(--primary-dark)" id="slipUploadTitle">อัปโหลดสลิป / หลักฐานการโอน</div>
               <div style="font-size:11px;color:var(--muted);margin-top:3px" id="slipFileLabel">แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ)</div>
               <img id="slipPreviewImg" class="slip-preview-img" alt="slip preview">
+              <div class="slip-meta-row hidden" id="slipMetaRow">
+                <button type="button" class="btn-mini-ghost" onclick="event.stopPropagation();triggerSlipPicker(event)">เปลี่ยนรูป</button>
+                <button type="button" class="slip-clear-btn" onclick="event.stopPropagation();clearSlipUpload()">ลบรูป</button>
+              </div>
             </div>
             <div class="pay-actions">
               <button type="button" class="btn-soft-cancel" onclick="closePayChannel()">ยกเลิก</button>
@@ -2267,11 +2424,18 @@ let STORE_SETTINGS = {
   wholesaleMinQty: 10,
   announcement: "",
   promptpayId: "",
-  bankName: "ธนาคารกสิกรไทย (KBANK)",
-  bankAccount: "123-4-56789-0",
-  bankAccountName: "Idont Smoke Shop",
-  paypalEmail: "pay@idontsmoke.example"
+  ewalletId: "",
+  promptpayName: "",
+  ewalletName: "",
+  promptpayQrUrl: "",
+  ewalletQrUrl: "",
+  bankName: "",
+  bankAccount: "",
+  bankAccountName: "",
+  paypalEmail: ""
 };
+let configLoadedOk = false;
+let lastProductsSig = "";
 let selectedQty = 1;
 
 function isStoreCurrentlyOpen() {
@@ -2615,14 +2779,31 @@ async function loadBootstrap(triggerPopup = true) {
     const res = await fetch(`${API_BASE}/config`, { cache: "no-store" });
     if (res.ok) {
       const data = await res.json();
-      if (data.settings) STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
+      if (data.settings && typeof data.settings === "object") {
+        STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
+        configLoadedOk = true;
+      }
       if (Array.isArray(data.products)) PRODUCTS = data.products;
+    } else {
+      configLoadedOk = false;
     }
-  } catch (e) {}
-  GROUPED_PRODUCTS = buildGroupedProducts(PRODUCTS);
-  syncCartWithCatalog();
+  } catch (e) {
+    configLoadedOk = false;
+  }
+  let nextSig = "";
+  try { nextSig = `${STORE_SETTINGS.wholesaleMinQty}|${JSON.stringify(PRODUCTS)}`; } catch (_) {}
+  if (!GROUPED_PRODUCTS.length || !nextSig || nextSig !== lastProductsSig) {
+    lastProductsSig = nextSig;
+    GROUPED_PRODUCTS = buildGroupedProducts(PRODUCTS);
+    syncCartWithCatalog();
+    renderGrid();
+  } else {
+    syncCartWithCatalog();
+  }
   syncMaintenanceUI();
-  renderGrid();
+  if (activePayMethod && document.getElementById("paySlideWrap")?.classList.contains("open")) {
+    renderPayDetail(activePayMethod);
+  }
 
   try {
     const meRes = await fetch(`${API_BASE}/auth/me`, { credentials: "include" });
@@ -2761,7 +2942,7 @@ function renderGrid() {
             <span class="p-sub-badge">${escHtml(g.subTag)}</span>
             <span class="p-stock-mini ${outClass}">${stockText}</span>
             ${promoBadgeHtml}
-            ${g.coverImage ? `<img src="${escHtml(g.coverImage)}" alt="${escHtml(g.name)}" class="p-cover-img" loading="lazy" onerror="this.style.display='none'">` : SVG_ICONS.box}
+            ${g.coverImage ? `<img src="${escHtml(g.coverImage)}" alt="${escHtml(g.name)}" class="p-cover-img" loading="lazy" decoding="async" onerror="this.style.display='none'">` : SVG_ICONS.box}
           </div>
           <h3 class="p-title">${escHtml(g.name)}</h3>
           <p class="p-desc">${escHtml(descLine)}</p>
@@ -3456,17 +3637,433 @@ function saveAddressFromPrefix(prefix, silentWhenValid = false) {
   return true;
 }
 
+let activeQrMode = "promptpay";
+let uploadedSlipData = null;
+let pendingSlipPromise = null;
+let slipPreviewObjectUrl = "";
+let slipSelectSeq = 0;
+let isSubmittingTopup = false;
+
+function formatBaht(n) {
+  const num = Number(n || 0);
+  if (!Number.isFinite(num)) return "0";
+  return num.toLocaleString("th-TH", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function sanitizeDigits(val) {
+  return String(val || "").replace(/\D+/g, "");
+}
+
+function safeUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^(https?:\/\/|\/|data:image\/)/i.test(s)) return s;
+  return "";
+}
+
+function formatThaiPhone(d) {
+  const s = sanitizeDigits(d);
+  if (s.length === 10) return `${s.slice(0, 3)}-${s.slice(3, 6)}-${s.slice(6)}`;
+  return s;
+}
+
+function formatThaiTaxId(d) {
+  const s = sanitizeDigits(d);
+  if (s.length === 13) return `${s[0]}-${s.slice(1, 5)}-${s.slice(5, 10)}-${s.slice(10, 12)}-${s[12]}`;
+  return s;
+}
+
+function pickSetting(sources, keys) {
+  for (const src of sources) {
+    if (!src || typeof src !== "object") continue;
+    for (const k of keys) {
+      const v = src[k];
+      if (v !== null && v !== undefined && String(v).trim() !== "") return String(v).trim();
+    }
+  }
+  return "";
+}
+
+function getPaymentSettings() {
+  const sources = [STORE_SETTINGS, SITE_CFG.payment, SITE_CFG];
+  return {
+    promptpayId: pickSetting(sources, ["promptpayId", "promptpay_id", "promptpay", "ppId", "pp_id"]),
+    ewalletId: pickSetting(sources, [
+      "ewalletId", "ewallet_id", "eWalletId", "e_wallet_id", "ewallet",
+      "promptpayEwallet", "promptpay_ewallet", "promptpayEwalletId", "promptpay_ewallet_id",
+      "truemoneyWalletId", "truemoney_wallet_id", "walletPromptpayId", "wallet_promptpay_id"
+    ]),
+    promptpayName: pickSetting(sources, ["promptpayName", "promptpay_name", "ppName", "pp_name", "bankAccountName", "bank_account_name"]),
+    ewalletName: pickSetting(sources, ["ewalletName", "ewallet_name", "truemoneyName", "truemoney_name", "promptpayName", "promptpay_name", "bankAccountName", "bank_account_name"]),
+    promptpayQrUrl: pickSetting(sources, ["promptpayQrUrl", "promptpay_qr_url", "promptpayQr", "promptpay_qr", "qrImageUrl", "qr_image_url", "qrImage", "qr_image", "qrUrl", "qr_url"]),
+    ewalletQrUrl: pickSetting(sources, ["ewalletQrUrl", "ewallet_qr_url", "ewalletQr", "ewallet_qr", "truemoneyQrUrl", "truemoney_qr_url"]),
+    bankName: pickSetting(sources, ["bankName", "bank_name"]),
+    bankAccount: pickSetting(sources, ["bankAccount", "bank_account", "bankAccountNo", "bank_account_no", "accountNumber", "account_number", "accountNo", "account_no"]),
+    bankAccountName: pickSetting(sources, ["bankAccountName", "bank_account_name", "accountName", "account_name"]),
+    paypalEmail: pickSetting(sources, ["paypalEmail", "paypal_email", "paypal"])
+  };
+}
+
+function normalizePromptPayTarget(raw) {
+  const digits = sanitizeDigits(raw);
+  if (!digits) return null;
+  if (digits.length === 15) {
+    return { kind: "ewallet", subTag: "03", value: digits, display: digits, label: "E-Wallet ID (15 หลัก)" };
+  }
+  if (digits.length === 13 && digits.startsWith("0066")) {
+    const local = "0" + digits.slice(4);
+    return { kind: "phone", subTag: "01", value: digits, display: formatThaiPhone(local), label: "พร้อมเพย์เบอร์โทร" };
+  }
+  if (digits.length === 13) {
+    return { kind: "taxid", subTag: "02", value: digits, display: formatThaiTaxId(digits), label: "พร้อมเพย์เลขประจำตัว/นิติบุคคล" };
+  }
+  if (digits.length === 11 && digits.startsWith("66")) {
+    const intl = "00" + digits;
+    const local = "0" + digits.slice(2);
+    return { kind: "phone", subTag: "01", value: intl, display: formatThaiPhone(local), label: "พร้อมเพย์เบอร์โทร" };
+  }
+  if (digits.length === 10 && digits.startsWith("0")) {
+    const intl = "0066" + digits.slice(1);
+    return { kind: "phone", subTag: "01", value: intl, display: formatThaiPhone(digits), label: "พร้อมเพย์เบอร์โทร" };
+  }
+  return null;
+}
+
+function tlv(tag, value) {
+  const s = String(value);
+  return tag + String(s.length).padStart(2, "0") + s;
+}
+
+function crc16Ccitt(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= (str.charCodeAt(i) & 0xFF) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function buildPromptPayPayload(rawTarget, amount) {
+  const parsed = normalizePromptPayTarget(rawTarget);
+  if (!parsed) return "";
+  const amt = Number(amount);
+  const hasAmt = Number.isFinite(amt) && amt > 0;
+  const merchantInfo = tlv("00", "A000000677010111") + tlv(parsed.subTag, parsed.value);
+  const body =
+    tlv("00", "01") +
+    tlv("01", hasAmt ? "12" : "11") +
+    tlv("29", merchantInfo) +
+    tlv("53", "764") +
+    (hasAmt ? tlv("54", amt.toFixed(2)) : "") +
+    tlv("58", "TH") +
+    "6304";
+  return body + crc16Ccitt(body);
+}
+
+function createLocalQrDataUrl(payload) {
+  if (!payload || typeof window.qrcode !== "function") return "";
+  try {
+    const qr = window.qrcode(0, "M");
+    qr.addData(payload);
+    qr.make();
+    const count = qr.getModuleCount();
+    const margin = 4;
+    const scale = Math.max(4, Math.floor(320 / (count + margin * 2)));
+    const size = (count + margin * 2) * scale;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000000";
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+        }
+      }
+    }
+    const url = canvas.toDataURL("image/png");
+    canvas.width = 0;
+    canvas.height = 0;
+    return url;
+  } catch (_) {
+    return "";
+  }
+}
+
+function getQrModes(cfg) {
+  const modes = [];
+  const ppParsed = normalizePromptPayTarget(cfg.promptpayId);
+  const ewParsed = normalizePromptPayTarget(cfg.ewalletId);
+  const ppQr = safeUrl(cfg.promptpayQrUrl);
+  const ewQr = safeUrl(cfg.ewalletQrUrl);
+
+  if (ppParsed || ppQr) {
+    const isActuallyEw = ppParsed && ppParsed.kind === "ewallet";
+    modes.push({
+      mode: "promptpay",
+      btnLabel: isActuallyEw ? "E-Wallet" : "พร้อมเพย์",
+      parsed: ppParsed,
+      name: isActuallyEw ? (cfg.ewalletName || cfg.promptpayName) : cfg.promptpayName,
+      customQrUrl: ppQr
+    });
+  }
+  const isDuplicateTarget = ppParsed && ewParsed && ppParsed.value === ewParsed.value;
+  const isDuplicateQr = !ewParsed && ewQr && ppQr && ewQr === ppQr;
+  if ((ewParsed || ewQr) && !isDuplicateTarget && !isDuplicateQr) {
+    modes.push({
+      mode: "ewallet",
+      btnLabel: "E-Wallet",
+      parsed: ewParsed,
+      name: cfg.ewalletName || cfg.promptpayName,
+      customQrUrl: ewQr
+    });
+  }
+  return modes;
+}
+
+function switchQrMode(mode) {
+  activeQrMode = mode;
+  renderPayDetail("qr");
+}
+
+window.handleQrImgError = function (imgEl) {
+  let list = [];
+  try { list = JSON.parse(imgEl.dataset.fallbacks || "[]"); } catch (_) {}
+  const nextIdx = Number(imgEl.dataset.fbIdx || "0");
+  if (nextIdx < list.length) {
+    imgEl.dataset.fbIdx = String(nextIdx + 1);
+    imgEl.src = list[nextIdx];
+    return;
+  }
+  imgEl.style.display = "none";
+  const errBox = document.getElementById("qrErrBox");
+  if (errBox) errBox.classList.remove("hidden");
+  const saveBtn = document.getElementById("qrSaveBtn");
+  if (saveBtn) saveBtn.disabled = true;
+};
+
+async function saveCurrentQrImage() {
+  const img = document.getElementById("activeQrImg");
+  if (!img || !img.src || img.style.display === "none") return showToast("ยังไม่มีรูป QR ให้บันทึก");
+  const fileName = `qr-${activeQrMode}-${Number(topupAmount || 0).toFixed(2)}.png`;
+  const triggerDownload = (href) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  try {
+    if (img.src.startsWith("data:")) {
+      triggerDownload(img.src);
+      return showToast(isIosDevice() ? "กดค้างที่รูป QR เพื่อบันทึกลงรูปภาพ" : "บันทึกรูป QR แล้ว");
+    }
+    const resp = await fetch(img.src, { mode: "cors" });
+    if (!resp.ok) throw new Error("fetch_fail");
+    const blob = await resp.blob();
+    const objUrl = URL.createObjectURL(blob);
+    triggerDownload(objUrl);
+    setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+    showToast(isIosDevice() ? "กดค้างที่รูป QR เพื่อบันทึกลงรูปภาพ" : "บันทึกรูป QR แล้ว");
+  } catch (_) {
+    showToast("กดค้างที่รูป QR เพื่อบันทึกลงเครื่อง");
+  }
+}
+
+async function refreshPaymentSettings() {
+  showToast("กำลังโหลดข้อมูลการชำระเงิน...");
+  await loadBootstrap(false);
+  if (activePayMethod) renderPayDetail(activePayMethod);
+}
+
 function selectTopupAmount(amt, el) {
-  topupAmount = Number(amt) || 0;
+  const raw = Number(amt) || 0;
+  topupAmount = raw > 0 ? Math.round(raw * 100) / 100 : 0;
   document.getElementById("customTopupInput").value = topupAmount > 0 ? String(topupAmount) : "";
   document.querySelectorAll(".topup-chip").forEach(c => c.classList.remove("active"));
   if (el) el.classList.add("active");
-  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${topupAmount.toLocaleString()} Baht`;
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${formatBaht(topupAmount)} Baht`;
+  if (activePayMethod && document.getElementById("paySlideWrap")?.classList.contains("open")) {
+    renderPayDetail(activePayMethod);
+  }
 }
+
 function onCustomTopupInput() {
-  topupAmount = Math.max(0, Number(document.getElementById("customTopupInput").value) || 0);
+  const raw = Number(document.getElementById("customTopupInput").value);
+  topupAmount = Number.isFinite(raw) && raw > 0 ? Math.round(raw * 100) / 100 : 0;
   document.querySelectorAll(".topup-chip").forEach(c => c.classList.remove("active"));
-  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${topupAmount.toLocaleString()} Baht`;
+  document.getElementById("topupSelectedLabel").textContent = `ยอดเติม: ${formatBaht(topupAmount)} Baht`;
+  clearTimeout(window._qrAmtDebounce);
+  window._qrAmtDebounce = setTimeout(() => {
+    if (activePayMethod && document.getElementById("paySlideWrap")?.classList.contains("open")) {
+      renderPayDetail(activePayMethod);
+    }
+  }, 220);
+}
+
+function updateSlipTextForMethod(method) {
+  const uploadTitle = document.getElementById("slipUploadTitle");
+  const uploadSub = document.getElementById("slipFileLabel");
+  if (!uploadTitle || !uploadSub) return;
+  if (method === "qr") {
+    uploadTitle.textContent = "อัปโหลดสลิปการโอนเงิน";
+    if (!uploadedSlipData) uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
+  } else if (method === "bank") {
+    uploadTitle.textContent = "อัปโหลดสลิปโอนเงินธนาคาร";
+    if (!uploadedSlipData) uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
+  } else if (method === "truemoney") {
+    uploadTitle.textContent = "แนบรูปซองอั่งเปา (ถ้ามี)";
+    if (!uploadedSlipData) uploadSub.textContent = "หรือกรอกลิงก์ซองอั่งเปาในช่องด้านบน";
+  } else if (method === "paypal") {
+    uploadTitle.textContent = "อัปโหลดหลักฐานการชำระ PayPal";
+    if (!uploadedSlipData) uploadSub.textContent = "แนบภาพหน้าจอการโอน PayPal เพื่อตรวจสอบ";
+  }
+}
+
+function renderPayDetail(method) {
+  const detail = document.getElementById("payDetailContent");
+  if (!detail) return;
+  const cfg = getPaymentSettings();
+  const prevAngpao = document.getElementById("angpaoLinkInput")?.value || "";
+  updateSlipTextForMethod(method);
+
+  if (method === "qr") {
+    if (!topupAmount || topupAmount < 1) {
+      detail.innerHTML = `<div class="pay-warn-box"><span>กรุณาเลือกหรือกรอกยอดเติมเงินอย่างน้อย 1 บาท เพื่อสร้าง QR Code</span></div>`;
+      return;
+    }
+    const modes = getQrModes(cfg);
+    if (!modes.length) {
+      const msg = configLoadedOk
+        ? "ยังไม่ได้ตั้งค่าหมายเลขพร้อมเพย์ / E-Wallet ในระบบหลังบ้าน"
+        : "โหลดข้อมูล QR ชำระเงินไม่สำเร็จ กรุณากดลองใหม่อีกครั้ง";
+      detail.innerHTML = `
+        <div class="pay-warn-box">
+          <span>${escHtml(msg)}</span>
+          <button type="button" class="btn-mini-ghost" onclick="refreshPaymentSettings()">ลองโหลดข้อมูลใหม่</button>
+        </div>`;
+      return;
+    }
+    const current = modes.find(m => m.mode === activeQrMode) || modes[0];
+    activeQrMode = current.mode;
+
+    const switcherHtml = modes.length > 1
+      ? `<div class="pay-sub-tabs">${modes.map(m => `<button type="button" class="pay-sub-tab ${m.mode === current.mode ? "active" : ""}" onclick="switchQrMode('${m.mode}')">${escHtml(m.btnLabel)}</button>`).join("")}</div>`
+      : "";
+
+    let qrPrimarySrc = "";
+    let fallbackList = [];
+    let infoLine = "";
+    let copyVal = "";
+    let headingLabel = current.mode === "ewallet" ? "สแกน QR E-Wallet" : "สแกน QR PromptPay";
+
+    if (current.parsed) {
+      const p = current.parsed;
+      const payload = buildPromptPayPayload(p.value, topupAmount);
+      const encPayload = encodeURIComponent(payload);
+      const amtStr = Number(topupAmount).toFixed(2);
+      const ppIoId = p.kind === "phone" ? ("0" + p.value.slice(4)) : p.value;
+      const localUrl = createLocalQrDataUrl(payload);
+      const remoteFallbacks = [
+        `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=12&ecc=M&format=png&data=${encPayload}`,
+        `https://quickchart.io/qr?size=280&margin=2&ecLevel=M&format=png&text=${encPayload}`,
+        `https://promptpay.io/${encodeURIComponent(ppIoId)}/${encodeURIComponent(amtStr)}.png`
+      ];
+      if (current.customQrUrl) remoteFallbacks.push(current.customQrUrl);
+
+      if (localUrl) {
+        qrPrimarySrc = localUrl;
+        fallbackList = remoteFallbacks;
+      } else {
+        qrPrimarySrc = remoteFallbacks[0];
+        fallbackList = remoteFallbacks.slice(1);
+      }
+      copyVal = ppIoId;
+      const typeLabel = current.mode === "ewallet" && p.kind === "phone" ? "E-Wallet (พร้อมเพย์เบอร์โทร)" : p.label;
+      if (p.kind === "ewallet") headingLabel = "สแกน QR E-Wallet";
+      infoLine = `${escHtml(typeLabel)}: <b>${escHtml(p.display)}</b>` + (current.name ? `<br>ชื่อบัญชี: <b>${escHtml(current.name)}</b>` : "");
+    } else if (current.customQrUrl) {
+      qrPrimarySrc = current.customQrUrl;
+      infoLine = current.name ? `ชื่อบัญชี: <b>${escHtml(current.name)}</b>` : "กรุณาโอนตามยอดที่ระบุให้ตรง";
+    }
+
+    detail.innerHTML = `
+      ${switcherHtml}
+      <div class="qr-box">
+        <div style="font-weight:800">${escHtml(headingLabel)} ยอด ${formatBaht(topupAmount)} บาท</div>
+        <div class="qr-info-line">${infoLine}</div>
+        <div class="qr-img-wrap">
+          <img id="activeQrImg" class="qr-img" src="${escHtml(qrPrimarySrc)}" alt="${escHtml(headingLabel)}" referrerpolicy="no-referrer" data-fb-idx="0" data-fallbacks="${escHtml(JSON.stringify(fallbackList))}" onerror="handleQrImgError(this)">
+          <div id="qrErrBox" class="qr-status-msg hidden">
+            โหลดรูป QR ไม่สำเร็จ กรุณาลองกดสร้างใหม่ หรือคัดลอกเลขไปโอนแทน
+          </div>
+        </div>
+        <div class="qr-actions">
+          <button type="button" class="copy-btn" id="qrSaveBtn" onclick="saveCurrentQrImage()">บันทึกรูป QR</button>
+          ${copyVal ? `<button type="button" class="btn-mini-ghost" data-copy="${escHtml(copyVal)}" onclick="copyText(this.dataset.copy)">คัดลอกเลข</button>` : ""}
+          <button type="button" class="btn-mini-ghost" onclick="refreshPaymentSettings()">รีเฟรช</button>
+        </div>
+      </div>`;
+  } else if (method === "bank") {
+    const bankDigits = sanitizeDigits(cfg.bankAccount);
+    if (bankDigits.length < 9 || bankDigits.length > 16) {
+      const msg = configLoadedOk
+        ? "ยังไม่ได้ตั้งค่าเลขบัญชีธนาคารที่ถูกต้องในระบบหลังบ้าน"
+        : "โหลดข้อมูลเลขบัญชีธนาคารไม่สำเร็จ กรุณากดลองใหม่อีกครั้ง";
+      detail.innerHTML = `
+        <div class="pay-warn-box">
+          <span>${escHtml(msg)}</span>
+          <button type="button" class="btn-mini-ghost" onclick="refreshPaymentSettings()">ลองโหลดข้อมูลใหม่</button>
+        </div>`;
+      return;
+    }
+    detail.innerHTML = `
+      <div style="font-weight:800;margin-bottom:6px">โอนเข้าบัญชีธนาคาร ยอด ${formatBaht(topupAmount)} บาท</div>
+      <div class="bank-box">
+        <div>ธนาคาร: <b>${escHtml(cfg.bankName || "-")}</b></div>
+        <div class="bank-acc-row">
+          <span class="bank-acc-no">${escHtml(cfg.bankAccount)}</span>
+          <button type="button" class="copy-btn" style="padding:5px 10px" data-copy="${escHtml(bankDigits)}" onclick="copyText(this.dataset.copy)">คัดลอกเลข</button>
+        </div>
+        <div>ชื่อบัญชี: <b>${escHtml(cfg.bankAccountName || "-")}</b></div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:4px">* คัดลอกเฉพาะตัวเลข เพื่อวางในแอปธนาคารได้ทันที</div>
+      </div>`;
+  } else if (method === "truemoney") {
+    detail.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px">เติมผ่านซองอั่งเปา TrueMoney Wallet</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">ยอดเติมที่เลือก: <b>${formatBaht(topupAmount)} บาท</b> • วางลิงก์ซองด้านล่างหรือแนบรูปซอง</div>
+      <input type="text" id="angpaoLinkInput" class="pay-input" placeholder="วางลิงก์ซองอั่งเปา https://gift.truemoney.com/campaign/?v=...">`;
+    if (prevAngpao) document.getElementById("angpaoLinkInput").value = prevAngpao;
+  } else if (method === "paypal") {
+    if (!cfg.paypalEmail) {
+      const msg = configLoadedOk
+        ? "ยังไม่ได้ตั้งค่าบัญชี PayPal ในระบบหลังบ้าน"
+        : "โหลดข้อมูลบัญชี PayPal ไม่สำเร็จ กรุณากดลองใหม่อีกครั้ง";
+      detail.innerHTML = `
+        <div class="pay-warn-box">
+          <span>${escHtml(msg)}</span>
+          <button type="button" class="btn-mini-ghost" onclick="refreshPaymentSettings()">ลองโหลดข้อมูลใหม่</button>
+        </div>`;
+      return;
+    }
+    detail.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px">ชำระผ่าน PayPal ยอด ${formatBaht(topupAmount)} บาท</div>
+      <div class="bank-box">
+        <div style="margin-bottom:4px">บัญชีรับเงิน PayPal:</div>
+        <div class="bank-acc-row">
+          <b style="word-break:break-all">${escHtml(cfg.paypalEmail)}</b>
+          <button type="button" class="copy-btn" style="padding:5px 10px" data-copy="${escHtml(cfg.paypalEmail)}" onclick="copyText(this.dataset.copy)">คัดลอก</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">โอนเสร็จแล้วแนบสลิป/หลักฐานการชำระเงินด้านล่าง</div>
+      </div>`;
+  }
 }
 
 function openPayChannel(method, tabEl) {
@@ -3474,25 +4071,13 @@ function openPayChannel(method, tabEl) {
   if (!topupAmount || topupAmount < 1) return showToast("กรุณาเลือกหรือกรอกยอดเงินก่อน");
   activePayMethod = method;
   document.querySelectorAll(".pay-tab").forEach(t => t.classList.toggle("active", t === tabEl));
-  const detail = document.getElementById("payDetailContent");
-  const uploadTitle = document.getElementById("slipUploadTitle");
-  const uploadSub = document.getElementById("slipFileLabel");
-
   if (method === "qr") {
-    const ppId = STORE_SETTINGS.promptpayId || "";
-    const qrSrc = ppId ? `https://promptpay.io/${encodeURIComponent(ppId)}/${encodeURIComponent(topupAmount)}.png` : "";
-    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">สแกน QR PromptPay ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${ppId ? `พร้อมเพย์: ${ppId}` : "กำลังโหลด QR ชำระเงิน..."}</div>${qrSrc ? `<div style="text-align:center"><img src="${qrSrc}" alt="QR PromptPay" style="width:170px;height:170px;border-radius:12px;background:#fff;padding:6px;border:1px solid var(--border)"></div>` : ""}`;
-    uploadTitle.textContent = "อัปโหลดสลิปการโอนเงิน"; uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
-  } else if (method === "bank") {
-    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">โอนเข้าบัญชีธนาคาร ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:12px;line-height:1.55">ธนาคาร: <b>${STORE_SETTINGS.bankName}</b><br>เลขบัญชี: <b>${STORE_SETTINGS.bankAccount}</b> <button type="button" class="copy-btn" style="padding:3px 8px;margin-left:6px" onclick="copyText('${STORE_SETTINGS.bankAccount}')">คัดลอก</button><br>ชื่อบัญชี: <b>${STORE_SETTINGS.bankAccountName}</b></div>`;
-    uploadTitle.textContent = "อัปโหลดสลิปโอนเงินธนาคาร"; uploadSub.textContent = "ระบบตรวจสลิปและเติมคอยน์ให้อัตโนมัติ";
-  } else if (method === "truemoney") {
-    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">เติมผ่านซองอั่งเปา TrueMoney Wallet</div><div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">ยอดเติมที่เลือก: <b>${topupAmount.toLocaleString()} บาท</b> • วางลิงก์ซองด้านล่างหรือแนบรูปซอง</div><input type="text" id="angpaoLinkInput" class="pay-input" placeholder="วางลิงก์ซองอั่งเปา https://gift.truemoney.com/campaign/?v=...">`;
-    uploadTitle.textContent = "แนบรูปซองอั่งเปา (ถ้ามี)"; uploadSub.textContent = "หรือกรอกลิงก์ซองอั่งเปาในช่องด้านบน";
-  } else if (method === "paypal") {
-    detail.innerHTML = `<div style="font-weight:800;margin-bottom:4px">ชำระผ่าน PayPal ยอด ${topupAmount.toLocaleString()} บาท</div><div style="font-size:12px;line-height:1.5">บัญชีรับเงิน PayPal: <b>${STORE_SETTINGS.paypalEmail}</b> <button type="button" class="copy-btn" style="padding:3px 8px;margin-left:6px" onclick="copyText('${STORE_SETTINGS.paypalEmail}')">คัดลอก</button><br><span style="font-size:11px;color:var(--muted)">โอนเสร็จแล้วแนบสลิป/หลักฐานการชำระเงินด้านล่าง</span></div>`;
-    uploadTitle.textContent = "อัปโหลดหลักฐานการชำระ PayPal"; uploadSub.textContent = "แนบภาพหน้าจอการโอน PayPal เพื่อตรวจสอบ";
+    const modes = getQrModes(getPaymentSettings());
+    if (modes.length && !modes.some(m => m.mode === activeQrMode)) {
+      activeQrMode = modes[0].mode;
+    }
   }
+  renderPayDetail(method);
   document.getElementById("paySlideWrap").classList.add("open");
 }
 
@@ -3500,56 +4085,281 @@ function closePayChannel() {
   activePayMethod = null;
   document.querySelectorAll(".pay-tab").forEach(t => t.classList.remove("active"));
   document.getElementById("paySlideWrap").classList.remove("open");
+  clearSlipUpload();
 }
 
-function handleSlipSelected(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  uploadedSlipFile = file;
-  document.getElementById("slipFileLabel").textContent = file.name;
+function triggerSlipPicker(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const input = document.getElementById("slipFileInput");
+  if (input) input.click();
+}
+
+function revokeSlipPreviewUrl() {
+  if (slipPreviewObjectUrl) {
+    try { URL.revokeObjectURL(slipPreviewObjectUrl); } catch (_) {}
+    slipPreviewObjectUrl = "";
+  }
+}
+
+function clearSlipUpload() {
+  slipSelectSeq++;
+  uploadedSlipFile = null;
+  uploadedSlipData = null;
+  pendingSlipPromise = null;
+  const input = document.getElementById("slipFileInput");
+  if (input) input.value = "";
   const img = document.getElementById("slipPreviewImg");
-  img.src = URL.createObjectURL(file); img.style.display = "block";
+  if (img) {
+    img.style.display = "none";
+    img.removeAttribute("src");
+  }
+  revokeSlipPreviewUrl();
+  const drop = document.getElementById("slipDropZone");
+  if (drop) drop.classList.remove("has-file", "drag-over");
+  const meta = document.getElementById("slipMetaRow");
+  if (meta) meta.classList.add("hidden");
+  updateSlipTextForMethod(activePayMethod);
 }
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-    reader.onerror = reject; reader.readAsDataURL(file);
+    reader.onerror = () => reject(reader.error || new Error("read_fail"));
+    reader.readAsDataURL(file);
   });
 }
 
+function inferImageMime(file) {
+  if (file.type && file.type.startsWith("image/")) return file.type;
+  const n = String(file.name || "").toLowerCase();
+  if (n.endsWith(".png")) return "image/png";
+  if (n.endsWith(".webp")) return "image/webp";
+  if (n.endsWith(".gif")) return "image/gif";
+  if (n.endsWith(".heic") || n.endsWith(".heif")) return "image/heic";
+  return "image/jpeg";
+}
+
+function isLikelyImageFile(file) {
+  if (!file) return false;
+  if (file.type && file.type.startsWith("image/")) return true;
+  return /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(String(file.name || ""));
+}
+
+function encodeCanvasToJpeg(img, maxSide, quality) {
+  const natW = img.naturalWidth || img.width || 0;
+  const natH = img.naturalHeight || img.height || 0;
+  if (!natW || !natH) return "";
+  let w = natW;
+  let h = natH;
+  if (Math.max(w, h) > maxSide) {
+    const ratio = maxSide / Math.max(w, h);
+    w = Math.max(1, Math.round(w * ratio));
+    h = Math.max(1, Math.round(h * ratio));
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const dataUrl = canvas.toDataURL("image/jpeg", quality);
+  canvas.width = 0;
+  canvas.height = 0;
+  return String(dataUrl || "").split(",")[1] || "";
+}
+
+async function prepareSlipPayload(file) {
+  const origMime = inferImageMime(file);
+  if ((origMime === "image/jpeg" || origMime === "image/png") && file.size <= 450 * 1024) {
+    const rawB64 = await fileToBase64(file);
+    if (!rawB64) throw new Error("empty_file");
+    return { base64: rawB64, mime: origMime, name: file.name || "slip.jpg", size: file.size };
+  }
+  try {
+    const tempUrl = URL.createObjectURL(file);
+    try {
+      const imgEl = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error("img_decode_fail"));
+        im.src = tempUrl;
+      });
+      let b64 = encodeCanvasToJpeg(imgEl, 1440, 0.88);
+      if (b64 && b64.length * 0.75 > 900 * 1024) {
+        const smaller = encodeCanvasToJpeg(imgEl, 1100, 0.78);
+        if (smaller) b64 = smaller;
+      }
+      if (b64 && b64.length * 0.75 > 1400 * 1024) {
+        const smallest = encodeCanvasToJpeg(imgEl, 960, 0.7);
+        if (smallest) b64 = smallest;
+      }
+      if (b64) {
+        return { base64: b64, mime: "image/jpeg", name: file.name || "slip.jpg", size: Math.floor(b64.length * 0.75) };
+      }
+    } finally {
+      URL.revokeObjectURL(tempUrl);
+    }
+  } catch (_) {}
+
+  const fallbackB64 = await fileToBase64(file);
+  if (!fallbackB64) throw new Error("empty_file");
+  return { base64: fallbackB64, mime: origMime, name: file.name || "slip.jpg", size: file.size };
+}
+
+function processSlipFile(file) {
+  if (!file) return;
+  if (!isLikelyImageFile(file)) {
+    return showToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG / PNG / WebP)");
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    return showToast("ไฟล์รูปใหญ่เกิน 25 MB กรุณาเลือกรูปที่เล็กลง");
+  }
+  const mySeq = ++slipSelectSeq;
+  uploadedSlipFile = file;
+  uploadedSlipData = null;
+
+  const lbl = document.getElementById("slipFileLabel");
+  const img = document.getElementById("slipPreviewImg");
+  const drop = document.getElementById("slipDropZone");
+  const meta = document.getElementById("slipMetaRow");
+
+  if (lbl) lbl.textContent = "กำลังเตรียมรูปสลิป...";
+  revokeSlipPreviewUrl();
+  slipPreviewObjectUrl = URL.createObjectURL(file);
+  if (img) {
+    img.onerror = () => {
+      img.style.display = "none";
+      if (mySeq === slipSelectSeq && uploadedSlipData && lbl) {
+        const kb = Math.max(1, Math.round(uploadedSlipData.size / 1024));
+        lbl.textContent = `${uploadedSlipData.name} (${kb} KB) • แนบไฟล์แล้ว (ไม่แสดงตัวอย่าง)`;
+      }
+    };
+    img.src = slipPreviewObjectUrl;
+    img.style.display = "block";
+  }
+  if (meta) meta.classList.remove("hidden");
+
+  pendingSlipPromise = prepareSlipPayload(file)
+    .then(data => {
+      if (mySeq !== slipSelectSeq) return;
+      uploadedSlipData = data;
+      if (drop) drop.classList.add("has-file");
+      const kb = Math.max(1, Math.round(data.size / 1024));
+      if (lbl) lbl.textContent = `${data.name} (${kb} KB) • พร้อมส่ง`;
+    })
+    .catch(() => {
+      if (mySeq !== slipSelectSeq) return;
+      clearSlipUpload();
+      showToast("ไม่สามารถอ่านไฟล์รูปนี้ได้ กรุณาแคปหน้าจอสลิปเป็น JPG/PNG แล้วลองใหม่");
+    })
+    .finally(() => {
+      if (mySeq === slipSelectSeq) pendingSlipPromise = null;
+    });
+}
+
+function handleSlipSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  processSlipFile(file);
+}
+
+(function bindSlipDragDrop() {
+  const drop = document.getElementById("slipDropZone");
+  if (!drop) return;
+  ["dragenter", "dragover"].forEach(ev => {
+    drop.addEventListener(ev, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach(ev => {
+    drop.addEventListener(ev, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove("drag-over");
+    });
+  });
+  drop.addEventListener("drop", e => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) processSlipFile(file);
+  });
+})();
+
 async function confirmTopup() {
+  if (isSubmittingTopup) return;
   if (!currentUser) return openLoginModal();
   if (!activePayMethod) return showToast("กรุณาเลือกช่องทางเติมเงิน");
   if (!topupAmount || topupAmount < 1) return showToast("ยอดเติมเงินไม่ถูกต้อง");
+
   const btn = document.getElementById("confirmTopupBtn");
-  btn.disabled = true; btn.textContent = "กำลังตรวจสอบ...";
+  isSubmittingTopup = true;
+  btn.disabled = true;
+
   try {
-    let slipBase64 = "", slipMime = "";
-    if (uploadedSlipFile) { slipBase64 = await fileToBase64(uploadedSlipFile); slipMime = uploadedSlipFile.type || "image/jpeg"; }
+    if (pendingSlipPromise) {
+      btn.textContent = "กำลังเตรียมรูปสลิป...";
+      await pendingSlipPromise;
+    }
+    btn.textContent = "กำลังตรวจสอบ...";
+
+    const slipBase64 = uploadedSlipData?.base64 || "";
+    const slipMime = uploadedSlipData?.mime || "image/jpeg";
     const voucherUrl = document.getElementById("angpaoLinkInput")?.value?.trim() || "";
+
     if ((activePayMethod === "qr" || activePayMethod === "bank" || activePayMethod === "paypal") && !slipBase64) {
-      btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน"; return showToast("กรุณาอัปโหลดสลิปก่อนยืนยัน");
+      return showToast("กรุณาอัปโหลดสลิปก่อนยืนยัน");
     }
     if (activePayMethod === "truemoney" && !voucherUrl && !slipBase64) {
-      btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน"; return showToast("กรุณาวางลิงก์ซองอั่งเปาหรือแนบรูป");
+      return showToast("กรุณาวางลิงก์ซองอั่งเปาหรือแนบรูป");
     }
-    const res = await fetch(`${API_BASE}/wallet/topup`, {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ method: activePayMethod, amount: topupAmount, slipBase64, slipMime, voucherUrl })
-    });
-    const data = await res.json();
-    if (!data.ok) { showToast(data.error || "เติมเงินไม่สำเร็จ"); }
-    else {
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
+    let res;
+    try {
+      res = await fetch(`${API_BASE}/wallet/topup`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ method: activePayMethod, amount: topupAmount, slipBase64, slipMime, voucherUrl }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const rawText = await res.text();
+    let data = null;
+    try { data = JSON.parse(rawText); } catch (_) {}
+
+    if (res.status === 413) {
+      showToast("ไฟล์สลิปมีขนาดใหญ่เกินไป กรุณาแคปหน้าจอสลิปแล้วลองใหม่");
+    } else if (res.status === 401) {
+      showToast("เซสชันหมดอายุ กรุณาล็อกอินใหม่");
+      openLoginModal();
+    } else if (!res.ok || !data || !data.ok) {
+      showToast((data && (data.error || data.message)) || `เติมเงินไม่สำเร็จ (HTTP ${res.status})`);
+    } else {
       showToast(data.message || `เติมเงินสำเร็จ +${Number(data.credited || topupAmount).toLocaleString()} คอยน์`);
-      uploadedSlipFile = null; document.getElementById("slipFileInput").value = "";
-      document.getElementById("slipPreviewImg").style.display = "none";
-      document.getElementById("slipFileLabel").textContent = "แตะเพื่อเลือกรูปสลิป (ตรวจสอบอัตโนมัติ)";
-      closePayChannel(); await loadBootstrap(false);
+      closePayChannel();
+      await loadBootstrap(false);
     }
-  } catch (e) { showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ"); }
-  btn.disabled = false; btn.textContent = "ยืนยันการเติมเงิน";
+  } catch (err) {
+    if (err && err.name === "AbortError") {
+      showToast("เชื่อมต่อนานเกินไป กรุณาตรวจสอบเน็ตแล้วลองใหม่อีกครั้ง");
+    } else {
+      showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    }
+  } finally {
+    isSubmittingTopup = false;
+    btn.disabled = false;
+    btn.textContent = "ยืนยันการเติมเงิน";
+  }
 }
 
 function renderWallet() {
@@ -3574,7 +4384,34 @@ function openLoginModal() { openModal("loginModal"); }
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2200); }
-function copyText(txt) { navigator.clipboard?.writeText(txt).catch(() => {}); showToast("คัดลอกแล้ว"); }
+function copyText(txt) {
+  const str = String(txt ?? "");
+  if (!str) return showToast("ไม่มีข้อมูลให้คัดลอก");
+  const fallbackCopy = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, str.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      showToast(ok ? "คัดลอกแล้ว" : "คัดลอกไม่สำเร็จ กรุณากดค้างเพื่อคัดลอก");
+    } catch (_) {
+      showToast("คัดลอกไม่สำเร็จ กรุณากดค้างเพื่อคัดลอก");
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(str)
+      .then(() => showToast("คัดลอกแล้ว"))
+      .catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
 
 document.getElementById("catTabs").addEventListener("click", e => {
   const btn = e.target.closest(".cat-tab"); if (!btn) return;
