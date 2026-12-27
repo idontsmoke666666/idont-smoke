@@ -1,5 +1,11 @@
 (function (global) {
-  const API_BASE = (global.IDS_CONFIG && global.IDS_CONFIG.apiBase) || "/api";
+  let apiBase = "/api";
+
+  function configure(opts = {}) {
+    if (opts && typeof opts.apiBase === "string" && opts.apiBase.trim()) {
+      apiBase = opts.apiBase.trim().replace(/\/$/, "");
+    }
+  }
 
   function readFileAsBase64(file) {
     return new Promise((resolve, reject) => {
@@ -32,7 +38,7 @@
       throw new Error("กรุณาอัปโหลดรูปสลิปก่อนยืนยัน");
     }
 
-    const res = await fetch(`${API_BASE}/wallet/topup`, {
+    const res = await fetch(`${apiBase}/wallet/topup`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -57,7 +63,7 @@
     fd.append("file", file);
     fd.append("amount", String(Math.floor(Number(amount) || 0)));
 
-    const res = await fetch(`${API_BASE}/topup/verify-slip`, {
+    const res = await fetch(`${apiBase}/topup/verify-slip`, {
       method: "POST",
       credentials: "include",
       body: fd
@@ -71,6 +77,7 @@
   }
 
   global.IdsPay = {
+    configure,
     readFileAsBase64,
     submitTopup,
     submitSlipMultipart
