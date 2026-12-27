@@ -306,6 +306,153 @@ async function notifyRolePush(db, env, role, payloadObj, memberCode = null) {
   return { ok: sent > 0 || subs.length === 0, total: subs.length, sent, failed, removed };
 }
 
+function extractPartyName(party) {
+  const n = party?.account?.name;
+  if (!n) return "";
+  if (typeof n === "string") return n.trim();
+  return String(n.th || n.en || "").trim();
+}
+
+function decodeBase64ToBlob(rawBase64, rawMime) {
+  let clean = String(rawBase64 || "").trim();
+  let detectedMime = String(rawMime || "").trim().toLowerCase();
+  const dataUriMatch = clean.match(/^data:([^;]+);base64,(.+)$/is);
+  if (dataUriMatch) {
+    if (!detectedMime) detectedMime = dataUriMatch[1].trim().toLowerCase();
+    clean = dataUriMatch[2];
+  }
+  clean = clean.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  if (!clean) return null;
+  let bin;
+  try {
+    bin = atob(clean);
+  } catch (_) {
+    return null;
+  }
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const allowed = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  };
+  const safeMime = allowed[detectedMime] ? (detectedMime === "image/jpg" ? "image/jpeg" : detectedMime) : "image/jpeg";
+  const ext = allowed[safeMime] || "jpg";
+  return { blob: new Blob([bytes], { type: safeMime }), fileName: `slip.${ext}`, size: bytes.length };
+}
+
+async function handleSlip2GoTopup({ db, env, context, user, fileObj, fileName, expectedAmount, payMethod }) {
+  if (!env.SLIP2GO_SECRET_KEY) {
+    return json({ ok: false, error: "ยังไม่ได้ตั้งค่า SLIP2GO_SECRET_KEY ใน Cloudflare" }, 500);
+  }
+  const apiUrl = String(env.SLIP2GO_API_URL || "https://connect.slip2go.com/api/verify-slip/qr-image/info").trim();
+  const s2gForm = new FormData();
+  if (fileName) s2gForm.append("file", fileObj, fileName);
+  else s2gForm.append("file", fileObj);
+
+  const s2gRes = await fetch(apiUrl, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + env.SLIP2GO_SECRET_KEY },
+    body: s2gForm
+  });
+  const s2gText = await s2gRes.text();
+  let s2gData = null;
+  try { s2gData = JSON.parse(s2gText); } catch (_) { s2gData = null; }
+
+  const codeStr = s2gData?.code !== undefined && s2gData?.code !== null ? String(s2gData.code) : "";
+  const codeNum = Number(codeStr);
+  const isCodeErr = codeStr !== "" && Number.isFinite(codeNum) && codeNum >= 400 && codeNum < 600;
+  if (!s2gRes.ok || !s2gData || s2gData.ok === false || s2gData.success === false || isCodeErr || !s2gData.data) {
+    const errMsg = s2gData?.message || s2gData?.error || (
+      s2gRes.status === 404
+        ? "ไม่พบ Endpoint ตรวจสลิป (ตรวจสอบ SLIP2GO_API_URL)"
+        : "ไม่สามารถตรวจสอบสลิปได้"
+    );
+    return json({ ok: false, error: errMsg, code: codeStr || s2gRes.status, raw: s2gData || s2gText.slice(0, 300) }, 400);
+  }
+
+  const info = s2gData.data;
+  const transRef = String(info.transRef || info.referenceId || "").trim();
+  const paidAmount = Number(info.amount || 0);
+  if (!transRef || paidAmount <= 0) {
+    return json({ ok: false, error: "ข้อมูลสลิปไม่สมบูรณ์" }, 400);
+  }
+
+  if (expectedAmount > 0 && Math.abs(paidAmount - expectedAmount) > 0.01) {
+    return json({ ok: false, error: `ยอดโอนในสลิป (${paidAmount} ฿) ไม่ตรงกับที่ระบุ (${expectedAmount} ฿)` }, 400);
+  }
+
+  const dup = await db.prepare("SELECT id FROM slip_logs WHERE trans_ref = ?").bind(transRef).first();
+  if (dup) return json({ ok: false, error: "สลิปนี้ถูกใช้งานไปแล้ว" }, 409);
+
+  const credits = Math.floor(paidAmount);
+  if (credits <= 0) {
+    return json({ ok: false, error: `ยอดโอนขั้นต่ำ 1 บาท (ในสลิปคือ ${paidAmount} บาท)` }, 400);
+  }
+  const senderName = extractPartyName(info.sender);
+  const receiverName = extractPartyName(info.receiver);
+  const slipMethod = payMethod === "bank" ? "slip2go_bank" : "slip2go";
+
+  try {
+    await db.batch([
+      db.prepare("INSERT INTO slip_logs (user_id, trans_ref, amount, method, sender_name, receiver_name) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(user.id, transRef, paidAmount, slipMethod, senderName, receiverName),
+      db.prepare("UPDATE users SET coins = coins + ?, total_topup = total_topup + ?, last_active_at = datetime('now') WHERE id = ?")
+        .bind(credits, credits, user.id),
+      db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'TOPUP', ?, (SELECT coins FROM users WHERE id = ?), ?, ?)")
+        .bind(user.id, credits, user.id, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
+    ]);
+  } catch (dbErr) {
+    if (/UNIQUE constraint/i.test(String(dbErr?.message || ""))) {
+      return json({ ok: false, error: "สลิปนี้ถูกใช้งานไปแล้ว" }, 409);
+    }
+    throw dbErr;
+  }
+
+  const freshUser = await db.prepare("SELECT coins FROM users WHERE id = ?").bind(user.id).first();
+  const newCoins = Number(freshUser?.coins ?? (Number(user.coins || 0) + credits));
+
+  runBg(context, notifyRolePush(db, env, "admin", {
+    title: "มีรายการเติมเงินใหม่",
+    body: `${user.name} (${user.member_code || "-"}) เติม +${credits.toLocaleString()} คอยน์`,
+    url: "/admin.html",
+    tag: `admin-topup-${transRef}`
+  }));
+  if (user.member_code) {
+    runBg(context, notifyRolePush(db, env, "customer", {
+      title: "เติมคอยน์สำเร็จ",
+      body: `ได้รับ +${credits.toLocaleString()} คอยน์ (คงเหลือ ${newCoins.toLocaleString()} คอยน์)`,
+      url: "/",
+      tag: `cust-topup-${transRef}`
+    }, user.member_code));
+  }
+
+  runBg(context, sendDiscordWebhook(env.DISCORD_WEBHOOK_SLIP || env.DISCORD_WEBHOOK_URL, {
+    title: "แจ้งเตือนเติมเงินสำเร็จ (Slip2Go)",
+    color: 0x10b981,
+    fields: [
+      { name: "สมาชิก", value: `${user.name} (${user.member_code || "-"})`, inline: true },
+      { name: "ยอดเงิน", value: `${paidAmount.toLocaleString()} บาท (+${credits} คอยน์)`, inline: true },
+      { name: "ผู้โอน", value: senderName || "-", inline: true },
+      { name: "ผู้รับ", value: receiverName || "-", inline: true },
+      { name: "ยอดคอยน์คงเหลือ", value: `${newCoins.toLocaleString()} คอยน์`, inline: true },
+      { name: "เลขอ้างอิง (TransRef)", value: transRef, inline: false }
+    ],
+    timestamp: new Date().toISOString()
+  }));
+
+  return json({
+    ok: true,
+    credited: credits,
+    addedCoins: credits,
+    coins: newCoins,
+    transRef,
+    message: `เติมเงินสำเร็จ +${credits.toLocaleString()} คอยน์`
+  });
+}
+
 export async function onRequest(context) {
   const { request, env, params } = context;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -640,85 +787,70 @@ export async function onRequest(context) {
       return json({ ok: true, orderId, coins: newCoins, total });
     }
 
+    if (path === "/wallet/topup" && method === "POST") {
+      const user = await getAuthUser(request, db);
+      if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนแจ้งเติมเงิน" }, 401);
+
+      let body = null;
+      try { body = await request.json(); } catch (_) { body = null; }
+      if (!body || typeof body !== "object") {
+        return json({ ok: false, error: "รูปแบบข้อมูลไม่ถูกต้อง" }, 400);
+      }
+
+      const payMethod = String(body.method || "qr").trim().toLowerCase();
+      const expectedAmount = Number(body.amount || 0);
+      if (!Number.isFinite(expectedAmount) || expectedAmount < 1) {
+        return json({ ok: false, error: "ยอดเติมเงินไม่ถูกต้อง" }, 400);
+      }
+
+      if (payMethod === "qr" || payMethod === "bank") {
+        const decoded = decodeBase64ToBlob(body.slipBase64, body.slipMime);
+        if (!decoded) {
+          return json({ ok: false, error: "กรุณาอัปโหลดรูปสลิปที่ถูกต้องก่อนยืนยัน" }, 400);
+        }
+        if (decoded.size > 5 * 1024 * 1024) {
+          return json({ ok: false, error: "ไฟล์สลิปมีขนาดใหญ่เกินไป กรุณาแคปหน้าจอสลิปแล้วลองใหม่" }, 413);
+        }
+        return await handleSlip2GoTopup({
+          db,
+          env,
+          context,
+          user,
+          fileObj: decoded.blob,
+          fileName: decoded.fileName,
+          expectedAmount,
+          payMethod
+        });
+      }
+
+      if (payMethod === "truemoney") {
+        return json({ ok: false, error: "ช่องทางซองอั่งเปา TrueMoney ยังไม่เปิดตรวจสอบอัตโนมัติในระบบหลังบ้าน กรุณาใช้ QR Code หรือโอนเข้าบัญชีธนาคาร" }, 400);
+      }
+      if (payMethod === "paypal") {
+        return json({ ok: false, error: "ช่องทาง PayPal ยังไม่เปิดตรวจสอบอัตโนมัติในระบบหลังบ้าน กรุณาใช้ QR Code หรือโอนเข้าบัญชีธนาคาร" }, 400);
+      }
+      return json({ ok: false, error: "ไม่รองรับช่องทางชำระเงินนี้" }, 400);
+    }
+
     if (path === "/topup/verify-slip" && method === "POST") {
       const user = await getAuthUser(request, db);
       if (!user) return json({ ok: false, error: "กรุณาล็อกอินก่อนแจ้งเติมเงิน" }, 401);
-      if (!env.SLIP2GO_SECRET_KEY) return json({ ok: false, error: "SLIP2GO_SECRET_KEY not configured" }, 500);
 
       const formData = await request.formData();
       const file = formData.get("file");
       const expectedAmount = Number(formData.get("amount") || 0);
       if (!file) return json({ ok: false, error: "กรุณาแนบไฟล์รูปสลิป" }, 400);
 
-      const apiUrl = env.SLIP2GO_API_URL || "https://connect.slip2go.com/api/verify-slip/qr-image/info";
-      const s2gForm = new FormData();
-      s2gForm.append("file", file);
-
-      const s2gRes = await fetch(apiUrl, {
-        method: "POST",
-        headers: { Authorization: "Bearer " + env.SLIP2GO_SECRET_KEY },
-        body: s2gForm
+      return await handleSlip2GoTopup({
+        db,
+        env,
+        context,
+        user,
+        fileObj: file,
+        fileName: typeof file.name === "string" ? file.name : "slip.jpg",
+        expectedAmount,
+        payMethod: "qr"
       });
-      const s2gText = await s2gRes.text();
-      let s2gData = null;
-      try { s2gData = JSON.parse(s2gText); } catch (_) { s2gData = null; }
-      if (!s2gRes.ok || !s2gData || s2gData.code === "400" || !s2gData.data) {
-        return json({ ok: false, error: s2gData?.message || "ไม่สามารถตรวจสอบสลิปได้", raw: s2gData || s2gText }, 400);
-      }
-
-      const info = s2gData.data;
-      const transRef = String(info.transRef || info.referenceId || "");
-      const paidAmount = Number(info.amount || 0);
-      if (!transRef || paidAmount <= 0) return json({ ok: false, error: "ข้อมูลสลิปไม่สมบูรณ์" }, 400);
-
-      if (expectedAmount > 0 && Math.abs(paidAmount - expectedAmount) > 0.01) {
-        return json({ ok: false, error: `ยอดโอนในสลิป (${paidAmount} ฿) ไม่ตรงกับที่ระบุ (${expectedAmount} ฿)` }, 400);
-      }
-
-      const dup = await db.prepare("SELECT id FROM slip_logs WHERE trans_ref = ?").bind(transRef).first();
-      if (dup) return json({ ok: false, error: "สลิปนี้ถูกใช้งานไปแล้ว" }, 409);
-
-      const credits = Math.floor(paidAmount);
-      const newCoins = user.coins + credits;
-      await db.batch([
-        db.prepare("INSERT INTO slip_logs (user_id, trans_ref, amount, method, sender_name, receiver_name) VALUES (?, ?, ?, 'slip2go', ?, ?)")
-          .bind(user.id, transRef, paidAmount, info.sender?.account?.name?.th || "", info.receiver?.account?.name?.th || ""),
-        db.prepare("UPDATE users SET coins = coins + ?, total_topup = total_topup + ?, last_active_at = datetime('now') WHERE id = ?")
-          .bind(credits, credits, user.id),
-        db.prepare("INSERT INTO coin_transactions (user_id, type, amount, balance_after, note, ref) VALUES (?, 'TOPUP', ?, ?, ?, ?)")
-          .bind(user.id, credits, newCoins, `เติมคอยน์ผ่าน Slip2Go (+${credits})`, transRef)
-      ]);
-
-      runBg(context, notifyRolePush(db, env, "admin", {
-        title: "มีรายการเติมเงินใหม่",
-        body: `${user.name} (${user.member_code || "-"}) เติม +${credits.toLocaleString()} คอยน์`,
-        url: "/admin.html",
-        tag: `admin-topup-${transRef}`
-      }));
-      if (user.member_code) {
-        runBg(context, notifyRolePush(db, env, "customer", {
-          title: "เติมคอยน์สำเร็จ",
-          body: `ได้รับ +${credits.toLocaleString()} คอยน์ (คงเหลือ ${newCoins.toLocaleString()} คอยน์)`,
-          url: "/",
-          tag: `cust-topup-${transRef}`
-        }, user.member_code));
-      }
-
-      await sendDiscordWebhook(env.DISCORD_WEBHOOK_SLIP || env.DISCORD_WEBHOOK_URL, {
-        title: "แจ้งเตือนเติมเงินสำเร็จ (Slip2Go)",
-        color: 0x10b981,
-        fields: [
-          { name: "สมาชิก", value: `${user.name} (${user.member_code || "-"})`, inline: true },
-          { name: "ยอดเงิน", value: `${paidAmount.toLocaleString()} บาท (+${credits} คอยน์)`, inline: true },
-          { name: "ผู้โอน", value: info.sender?.account?.name?.th || "-", inline: true },
-          { name: "ผู้รับ", value: info.receiver?.account?.name?.th || "-", inline: true },
-          { name: "ยอดคอยน์คงเหลือ", value: `${newCoins.toLocaleString()} คอยน์`, inline: true },
-          { name: "เลขอ้างอิง (TransRef)", value: transRef, inline: false }
-        ],
-        timestamp: new Date().toISOString()
-      });
-
-      return json({ ok: true, addedCoins: credits, coins: newCoins, transRef });
     }
 
     if (path === "/wheel/spin" && method === "POST") {
