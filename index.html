@@ -16,7 +16,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script>
   (function () {
@@ -2354,25 +2353,8 @@ function toggleTheme() {
   applyTheme(current === "dark" ? "light" : "dark");
 }
 
-const SITE_CFG = window.IDONT_CONFIG || {};
 function applySiteConfig() {
-  if (SITE_CFG.brand) {
-    const bt = document.querySelector(".brand-title");
-    const bs = document.querySelector(".brand-sub");
-    const eb = document.getElementById("eventBrandName");
-    if (bt && SITE_CFG.brand.name) bt.textContent = SITE_CFG.brand.name;
-    if (bs && SITE_CFG.brand.subtitle) bs.textContent = SITE_CFG.brand.subtitle;
-    if (eb && SITE_CFG.brand.name) eb.textContent = SITE_CFG.brand.name;
-    if (SITE_CFG.brand.name) document.title = `${SITE_CFG.brand.name} • ${SITE_CFG.brand.subtitle || "Store"}`;
-  }
-  if (SITE_CFG.pwa) {
-    const pt = document.getElementById("pwaTitle");
-    const ps = document.getElementById("pwaSub");
-    const pb = document.getElementById("pwaInstallBtn");
-    if (pt && SITE_CFG.pwa.title) pt.textContent = SITE_CFG.pwa.title;
-    if (ps && SITE_CFG.pwa.subtitle) ps.textContent = SITE_CFG.pwa.subtitle;
-    if (pb && SITE_CFG.pwa.buttonText) pb.textContent = SITE_CFG.pwa.buttonText;
-  }
+  applyDynamicStoreConfig();
 }
 
 let deferredPrompt = null;
@@ -2385,7 +2367,7 @@ function isIosDevice() {
 function showPwaCard() {
   const card = document.getElementById("pwaFloatCard");
   if (!card) return;
-  if (SITE_CFG.features && SITE_CFG.features.pwaInstallCard === false) return;
+  if (STORE_SETTINGS.pwaEnabled === false) return;
   if (isStandaloneMode()) return;
   card.classList.add("show");
 }
@@ -2415,15 +2397,36 @@ function dismissPwaCard() {
   if (card) card.classList.remove("show");
 }
 
-const API_BASE = SITE_CFG.apiBase || "/api";
+const API_BASE = "/api";
 let PRODUCTS = [];
 let GROUPED_PRODUCTS = [];
 let STORE_SETTINGS = {
   storeOpen: true,
+  storeOpenText: "เปิดทำการปกติ",
+  storeClosedText: "อัพเดทระบบชั่วคราว",
+  maintenanceTitle: "ปรับปรุงอัพเดทระบบ",
   maintenanceMessage: "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก",
-  shipFee: 40,
-  freeShipMin: 800,
+  maintenanceSubtext: "หากต้องการสั่งสินค้าเร่งด่วน\nสามารถติดต่อพ่อค้าโดยตรง",
+  maintenanceContactLabel: "ติดต่อพ่อค้า",
+  maintenanceContactUrl: "",
+  brandName: "Idont Smoke",
+  brandSubtitle: "Vape Store",
+  logoUrl: "img/logo.png",
+  coinUnitLabel: "คอยน์",
+  coinRateText: "1 คอยน์ = 1 บาท",
+  topupPresets: "100,300,500",
+  pwaEnabled: true,
+  pwaTitle: "ติดตั้งแอป Idont Smoke",
+  pwaSubtitle: "IOS | Android",
+  pwaButtonText: "ติดตั้ง",
+  heroSlidesJson: "",
+  shipMode: "included",
+  shipIncludedLabel: "รวมค่าส่งแล้ว",
+  shipFee: 0,
+  freeShipMin: 0,
   wholesaleMinQty: 10,
+  shipDiscountMinQty: 0,
+  shipDiscountAmount: 0,
   announcement: "",
   promptpayId: "",
   ewalletId: "",
@@ -2434,7 +2437,11 @@ let STORE_SETTINGS = {
   bankName: "",
   bankAccount: "",
   bankAccountName: "",
-  paypalEmail: ""
+  paypalEmail: "",
+  enableQr: true,
+  enableBank: true,
+  enableTruemoney: true,
+  enablePaypal: true
 };
 let configLoadedOk = false;
 let lastProductsSig = "";
@@ -2445,10 +2452,88 @@ function isStoreCurrentlyOpen() {
   return v !== false && v !== 0 && String(v).toLowerCase() !== "false" && String(v) !== "0";
 }
 
+function applyDynamicStoreConfig() {
+  const brandName = String(STORE_SETTINGS.brandName || "Idont Smoke").trim();
+  const brandSub = String(STORE_SETTINGS.brandSubtitle || "Vape Store").trim();
+  const bt = document.querySelector(".brand-title");
+  const bs = document.querySelector(".brand-sub");
+  const eb = document.getElementById("eventBrandName");
+  if (bt) bt.textContent = brandName;
+  if (bs) bs.textContent = brandSub;
+  if (eb) eb.textContent = brandName;
+  document.title = `${brandName} • ${brandSub}`;
+
+  const pt = document.getElementById("pwaTitle");
+  const ps = document.getElementById("pwaSub");
+  const pb = document.getElementById("pwaInstallBtn");
+  if (pt && STORE_SETTINGS.pwaTitle) pt.textContent = STORE_SETTINGS.pwaTitle;
+  if (ps && STORE_SETTINGS.pwaSubtitle) ps.textContent = STORE_SETTINGS.pwaSubtitle;
+  if (pb && STORE_SETTINGS.pwaButtonText) pb.textContent = STORE_SETTINGS.pwaButtonText;
+  if (STORE_SETTINGS.pwaEnabled === false) {
+    document.getElementById("pwaFloatCard")?.classList.remove("show");
+  }
+
+  const rawLogo = String(STORE_SETTINGS.logoUrl || "").trim();
+  if (rawLogo) {
+    document.querySelectorAll(".brand-avatar img").forEach(img => {
+      if (img.getAttribute("src") !== rawLogo) img.setAttribute("src", rawLogo);
+    });
+  }
+
+  const rawHero = STORE_SETTINGS.heroSlidesJson;
+  if (rawHero) {
+    try {
+      const parsed = Array.isArray(rawHero) ? rawHero : JSON.parse(rawHero);
+      if (Array.isArray(parsed) && parsed.length) {
+        ACTIVE_HERO_SLIDES = parsed;
+        if (heroIndex >= ACTIVE_HERO_SLIDES.length) heroIndex = 0;
+        renderHero();
+      }
+    } catch (_) {}
+  }
+  syncMaintenanceUI();
+}
+
+function runHeroAction(idx) {
+  const slides = Array.isArray(ACTIVE_HERO_SLIDES) && ACTIVE_HERO_SLIDES.length ? ACTIVE_HERO_SLIDES : HERO_SLIDES;
+  const s = slides[idx];
+  if (!s) return;
+  const act = String(s.action || "").trim();
+  if (act === "event" || act === "openEventPopup(true)") return openEventPopup(true);
+  if (act === "pwa" || act === "triggerPwaInstall()") return triggerPwaInstall();
+  if (act === "wallet" || act === "orders" || act === "account") return switchBottomTab(act);
+  if (act.startsWith("cat:")) return selectCategoryTab(act.slice(4));
+  if (act === "url" && s.url && /^https?:\/\//i.test(s.url)) return window.open(s.url, "_blank", "noopener");
+}
+
+function calcCartTotals(items) {
+  const safe = Array.isArray(items) ? items : [];
+  const totalQty = safe.reduce((s, i) => s + Math.max(0, Math.floor(Number(i.qty) || 0)), 0);
+  const subtotal = safe.reduce((s, i) => s + Math.max(0, Number(i.coinPrice ?? i.price ?? 0)) * Math.max(0, Math.floor(Number(i.qty) || 0)), 0);
+  const minQty = Math.max(0, Math.floor(Number(STORE_SETTINGS.shipDiscountMinQty) || 0));
+  const discPerBundle = Math.max(0, Math.floor(Number(STORE_SETTINGS.shipDiscountAmount) || 0));
+  const bundles = (minQty > 0 && discPerBundle > 0) ? Math.floor(totalQty / minQty) : 0;
+  const discount = Math.min(subtotal, bundles * discPerBundle);
+  const afterDiscount = Math.max(0, subtotal - discount);
+  const shipMode = String(STORE_SETTINGS.shipMode || "included").toLowerCase();
+  const baseShip = Math.max(0, Number(STORE_SETTINGS.shipFee) || 0);
+  const freeMin = Math.max(0, Number(STORE_SETTINGS.freeShipMin) || 0);
+  const shipFee = shipMode === "separate"
+    ? (freeMin > 0 && afterDiscount >= freeMin ? 0 : baseShip)
+    : 0;
+  const total = Math.max(0, afterDiscount + shipFee);
+  const remainToNext = (minQty > 0 && discPerBundle > 0) ? (minQty - (totalQty % minQty)) : 0;
+  return { totalQty, subtotal, minQty, discPerBundle, bundles, discount, shipMode, shipFee, freeMin, total, remainToNext };
+}
+
 function syncMaintenanceUI() {
   const open = isStoreCurrentlyOpen();
   const statusEl = document.getElementById("heroStatusText");
-  if (statusEl) statusEl.textContent = open ? "เปิดทำการปกติ" : "อัพเดทระบบชั่วคราว";
+  if (statusEl) {
+    statusEl.textContent = open
+      ? (STORE_SETTINGS.storeOpenText || "เปิดทำการปกติ")
+      : (STORE_SETTINGS.storeClosedText || "อัพเดทระบบชั่วคราว");
+  }
   const ov = document.getElementById("maintenanceOverlay");
   const desc = document.getElementById("maintDesc");
   if (desc) {
@@ -2531,30 +2616,33 @@ function initIcons() {
 }
 
 const HERO_SLIDES = [
-  { image: "https://i.postimg.cc/j5Wjv1Vc/Idonthero.jpg", alt: "Idont Smoke", action: "openEventPopup(true)" },
-  { image: "https://i.postimg.cc/6qpX6jw5/Spin-rewards.jpg", alt: "Idont Smoke", action: "openEventPopup(true)" },
-  { image: "https://i.postimg.cc/BQfTzrSS/app-rewards.jpg", alt: "ติดตั้งแอปพลิเคชั่น เพื่อรับคอยน์ฟรี", action: "triggerPwaInstall()" }
+  { image: "https://i.postimg.cc/j5Wjv1Vc/Idonthero.jpg", alt: "Idont Smoke", action: "event" },
+  { image: "https://i.postimg.cc/6qpX6jw5/Spin-rewards.jpg", alt: "Idont Smoke", action: "event" },
+  { image: "https://i.postimg.cc/BQfTzrSS/app-rewards.jpg", alt: "ติดตั้งแอปพลิเคชั่น เพื่อรับคอยน์ฟรี", action: "pwa" }
 ];
+let ACTIVE_HERO_SLIDES = HERO_SLIDES.slice();
 
 function renderHero() {
-  document.getElementById("heroTrack").innerHTML = HERO_SLIDES.map((s) => {
+  const slides = Array.isArray(ACTIVE_HERO_SLIDES) && ACTIVE_HERO_SLIDES.length ? ACTIVE_HERO_SLIDES : HERO_SLIDES;
+  if (heroIndex >= slides.length) heroIndex = 0;
+  document.getElementById("heroTrack").innerHTML = slides.map((s, idx) => {
     if (s.image) {
       return `
-        <div class="hero-slide hero-image-slide" onclick="${s.action || ""}">
+        <div class="hero-slide hero-image-slide" onclick="runHeroAction(${idx})">
           <img src="${escHtml(s.image)}" alt="${escHtml(s.alt || "Banner")}" class="hero-banner-img" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.opacity='0'">
         </div>`;
     }
     return `
-      <div class="hero-slide" style="background:${s.bg}" onclick="${s.action || ""}">
-        <span class="hero-badge ${s.badgeClass}">${s.badge}</span>
-        <h2 class="hero-title">${s.title}</h2>
-        <p class="hero-desc">${s.desc}</p>
-        <span class="hero-cta-link">${s.cta}</span>
-        <div class="hero-emblem"><img src="img/logo.png" alt="Logo" onerror="this.remove();this.parentElement.textContent='IS';"></div>
+      <div class="hero-slide" style="background:${s.bg || 'linear-gradient(135deg,#8b68c7,#5b21b6)'}" onclick="runHeroAction(${idx})">
+        <span class="hero-badge ${s.badgeClass || ''}">${escHtml(s.badge || '')}</span>
+        <h2 class="hero-title">${escHtml(s.title || '')}</h2>
+        <p class="hero-desc">${escHtml(s.desc || '')}</p>
+        <span class="hero-cta-link">${escHtml(s.cta || '')}</span>
+        <div class="hero-emblem"><img src="${escHtml(STORE_SETTINGS.logoUrl || 'img/logo.png')}" alt="Logo" onerror="this.remove();this.parentElement.textContent='IS';"></div>
       </div>`;
   }).join("");
-  document.getElementById("heroDots").innerHTML = HERO_SLIDES.length > 1
-    ? HERO_SLIDES.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" onclick="goHero(${i})"></button>`).join("")
+  document.getElementById("heroDots").innerHTML = slides.length > 1
+    ? slides.map((_,i)=>`<button class="hero-dot ${i===heroIndex?'active':''}" onclick="goHero(${i})"></button>`).join("")
     : "";
   updateHero();
 }
@@ -2784,6 +2872,7 @@ async function loadBootstrap(triggerPopup = true) {
       if (data.settings && typeof data.settings === "object") {
         STORE_SETTINGS = { ...STORE_SETTINGS, ...data.settings };
         configLoadedOk = true;
+        applyDynamicStoreConfig();
       }
       if (Array.isArray(data.products)) PRODUCTS = data.products;
     } else {
@@ -3206,67 +3295,58 @@ function getCartItemBounds(item) {
 }
 
 function renderCart() {
-  syncCartWithCatalog();
-  const listEl = document.getElementById("cartList");
-  const subEl = document.getElementById("cartSubtotal");
-  const shipEl = document.getElementById("cartShipFee");
-  const hintEl = document.getElementById("cartFreeShipHint");
-  const totalEl = document.getElementById("cartTotal");
-  syncCartAddressView();
+  const wrap = document.getElementById("cartItemsList");
+  const sumBox = document.getElementById("cartSummaryBox");
+  if (!wrap || !sumBox) return;
   if (!cart.length) {
-    listEl.innerHTML = `<p style="text-align:center;color:var(--muted);padding:20px 0">ยังไม่มีสินค้าในตะกร้า</p>`;
-    if (subEl) subEl.textContent = "฿0";
-    if (shipEl) { shipEl.textContent = "฿0"; shipEl.style.color = ""; }
-    if (hintEl) hintEl.style.display = "none";
-    totalEl.textContent = "฿0";
+    wrap.innerHTML = `<div class="empty-state">ยังไม่มีสินค้าในตะกร้า</div>`;
+    sumBox.innerHTML = "";
     return;
   }
-  const subtotal = cart.reduce((s, i) => s + Number(i.coinPrice ?? i.price ?? 0) * Number(i.qty || 0), 0);
-  const baseShip = Math.max(0, Number(STORE_SETTINGS.shipFee ?? 40));
-  const freeMin = Math.max(0, Number(STORE_SETTINGS.freeShipMin ?? 0));
-  const shipFee = (freeMin > 0 && subtotal >= freeMin) ? 0 : baseShip;
-  const grandTotal = subtotal + shipFee;
-
-  listEl.innerHTML = cart.map((item, i) => {
-    const unit = Number(item.coinPrice ?? item.price ?? 0);
-    const { minQty, maxStock } = getCartItemBounds(item);
-    const curQty = Math.max(minQty, Math.floor(Number(item.qty) || minQty));
-    const metaNote = minQty > 1
-      ? `ขั้นต่ำ ${minQty.toLocaleString()} • เหลือ ${maxStock.toLocaleString()}`
-      : `เหลือ ${maxStock.toLocaleString()} ชิ้น`;
-    const isStockLow = maxStock < minQty;
+  wrap.innerHTML = cart.map((it, idx) => {
+    const unitPrice = Number(it.coinPrice ?? it.price ?? 0);
+    const minQ = Math.max(1, Number(it.minQty || 1));
+    const maxS = Math.max(minQ, Number(it.maxStock || 9999));
     return `
-      <div class="cart-item-row">
-        <div class="cart-item-info">
-          <div style="font-size:13px;font-weight:800">${escHtml(item.name)}</div>
-          <div style="font-size:11.5px;color:var(--muted)">${escHtml(item.variant)} • ฿${unit.toLocaleString()}</div>
-          <div style="font-size:10.5px;color:${isStockLow ? "var(--danger)" : "var(--muted)"};margin-top:2px">${metaNote}</div>
+      <div class="cart-item">
+        <div class="cart-thumb">
+          ${it.image ? `<img src="${escHtml(it.image)}" alt="${escHtml(it.name)}" onerror="this.style.display='none'">` : SVG_ICONS.box}
         </div>
-        <div class="cart-item-controls">
-          <div class="qty-stepper">
-            <button type="button" class="qty-btn compact" ${curQty <= minQty || isStockLow ? "disabled" : ""} onclick="chgQty(${i},-1)" aria-label="ลดจำนวน">−</button>
-            <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input compact" value="${curQty}" ${isStockLow ? "disabled" : ""} onkeydown="return blockNonDigitKey(event)" oninput="onCartQtyInput(${i}, this)" onblur="commitCartQty(${i}, this)" aria-label="จำนวน ${escHtml(item.variant)}">
-            <button type="button" class="qty-btn compact" ${curQty >= maxStock || isStockLow ? "disabled" : ""} onclick="chgQty(${i},1)" aria-label="เพิ่มจำนวน">+</button>
+        <div class="cart-info">
+          <div class="cart-title">${escHtml(it.name)}</div>
+          <div class="cart-sub">${escHtml(it.variant || "-")} • ฿${unitPrice.toLocaleString()}/ชิ้น${minQ > 1 ? ` • ขั้นต่ำ ${minQ}` : ""}</div>
+          <div class="qty-ctrl" style="margin-top:8px">
+            <button class="qty-btn" type="button" onclick="changeCartQty(${idx}, -1)">-</button>
+            <span class="qty-val">${Number(it.qty || 1).toLocaleString()}</span>
+            <button class="qty-btn" type="button" ${Number(it.qty || 1) >= maxS ? "disabled" : ""} onclick="changeCartQty(${idx}, 1)">+</button>
           </div>
-          <button type="button" class="cart-del-btn" onclick="removeCartItem(${i})">ลบรายการ</button>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;font-size:13px">฿${(unitPrice * Number(it.qty || 1)).toLocaleString()}</div>
+          <button type="button" class="btn-ghost" style="padding:4px 8px;font-size:11px;margin-top:6px;color:var(--danger)" onclick="removeCartItem(${idx})">ลบ</button>
         </div>
       </div>`;
   }).join("");
 
-  if (subEl) subEl.textContent = `฿${subtotal.toLocaleString()}`;
-  if (shipEl) {
-    shipEl.textContent = shipFee === 0 ? "ส่งฟรี" : `฿${shipFee.toLocaleString()}`;
-    shipEl.style.color = shipFee === 0 ? "var(--success)" : "";
-  }
-  if (hintEl) {
-    if (freeMin > 0 && subtotal < freeMin) {
-      hintEl.textContent = `ซื้อเพิ่มอีก ฿${(freeMin - subtotal).toLocaleString()} ส่งฟรี`;
-      hintEl.style.display = "block";
-    } else {
-      hintEl.style.display = "none";
-    }
-  }
-  totalEl.textContent = `฿${grandTotal.toLocaleString()}`;
+  const t = calcCartTotals(cart);
+  const shipText = t.shipMode === "separate"
+    ? (t.shipFee === 0 ? "ฟรี" : `฿${t.shipFee.toLocaleString()}`)
+    : (STORE_SETTINGS.shipIncludedLabel || "รวมค่าส่งแล้ว");
+  const discountRow = t.discount > 0
+    ? `<div class="sum-row" style="color:var(--success,#10b981);font-weight:700"><span>ส่วนลดซื้อครบทุก ${t.minQty} ชิ้น (${t.bundles} รอบ)</span><span>-฿${t.discount.toLocaleString()}</span></div>`
+    : "";
+  const promoHint = (t.minQty > 0 && t.discPerBundle > 0)
+    ? `<div style="font-size:11.5px;color:var(--primary-dark,#6f4eb0);margin:6px 0 2px">โปรโมชั่น: ซื้อครบทุก ${t.minQty} ชิ้น ลด ${t.discPerBundle.toLocaleString()} คอยน์${t.remainToNext > 0 ? ` (เพิ่มอีก ${t.remainToNext} ชิ้น รับส่วนลดเพิ่ม)` : ""}</div>`
+    : "";
+
+  sumBox.innerHTML = `
+    <div class="sum-row"><span>จำนวนสินค้ารวม</span><span>${t.totalQty.toLocaleString()} ชิ้น</span></div>
+    <div class="sum-row"><span>ยอดรวมสินค้า</span><span>฿${t.subtotal.toLocaleString()}</span></div>
+    ${discountRow}
+    <div class="sum-row"><span>ค่าจัดส่ง</span><span>${escHtml(shipText)}</span></div>
+    ${promoHint}
+    <div class="sum-row total"><span>ยอดชำระสุทธิ</span><span>฿${t.total.toLocaleString()}</span></div>
+  `;
 }
 
 function chgQty(i, d) {
