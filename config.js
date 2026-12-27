@@ -14,12 +14,12 @@ window.IDONT_CONFIG = {
     surface: "#ffffff"
   },
   features: {
-    pwaInstallCard: true,
-    googleLogin: true,
-    phoneOtpLogin: true,
-    autoSlipVerify: true,
-    showHeroSlider: true,
-    showStatusBadge: true
+    pwaInstallCard: true,    // ระบบป็อปอัพติดตั้งแอป     true=เปิด | false=ปิด
+    googleLogin: true,      // ระบบล็อคอินด้วย Google   true=เปิด | false=ปิด
+    phoneOtpLogin: true,   // ระบบล็อคอินด้วยเบอร์มือถือ  true=เปิด | false=ปิด
+    autoSlipVerify: true, // ระบบตรวจสลิปออโต้            true=เปิด | false=ปิด
+    showHeroSlider: true,  // ระบบแบนด์เนอร์สไลด์กิจกรรม   true=เปิด | false=ปิด
+    showStatusBadge: true  // ระบบสเตตัส (( เปิดไว้ดีที่สุด ))
   },
   pwa: {
     title: "ติดตั้งแอป Idont Smoke",
@@ -33,37 +33,5 @@ window.IDONT_CONFIG = {
     bankAccount: "444-0-67899-6",
     bankAccountName: "ธนา",
     paypalEmail: "pay@idontsmoke.example"
-  }
-};
-
-window.IDS_CONFIG = {
-  apiBase: "/api",
-  currencyUnit: "คอยน์",
-  shipIncludedLabel: "รวมค่าส่งแล้ว",
-  defaults: {
-    storeOpen: true,
-    maintenanceMessage: "ระบบกำลังปรับปรุงชั่วคราว ขออภัยในความไม่สะดวก",
-    shipIncludedLabel: "รวมค่าส่งแล้ว",
-    shipDiscountMinQty: 2,
-    shipDiscountAmount: 20,
-    wholesaleMinQty: 10
-  },
-  calcCartSummary(items, settings = {}) {
-    const safeItems = Array.isArray(items) ? items : [];
-    const totalQty = safeItems.reduce((sum, it) => sum + Math.max(1, Number(it.qty) || 1), 0);
-    const subtotal = safeItems.reduce(
-      (sum, it) => sum + (Math.max(0, Number(it.price) || 0) * Math.max(1, Number(it.qty) || 1)),
-      0
-    );
-    const minQty = Math.max(0, Number(settings.shipDiscountMinQty ?? this.defaults.shipDiscountMinQty) || 0);
-    const discAmt = Math.max(0, Number(settings.shipDiscountAmount ?? this.defaults.shipDiscountAmount) || 0);
-    const discount = (minQty > 0 && discAmt > 0 && totalQty >= minQty) ? Math.min(subtotal, discAmt) : 0;
-    return {
-      totalQty,
-      subtotal,
-      discount,
-      total: Math.max(0, subtotal - discount),
-      shipIncludedLabel: settings.shipIncludedLabel || this.defaults.shipIncludedLabel
-    };
   }
 };
